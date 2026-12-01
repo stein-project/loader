@@ -11,6 +11,7 @@ package dev.xavier.stein.loader.hud;
 import dev.xavier.stein.bridge.hooks.VanillaHud;
 import dev.xavier.stein.loader.api.HudPlacement;
 import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.event.HudElementDraw;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -27,6 +28,11 @@ import java.util.List;
 
 /** The hotbar: the game's, or just the items, without the frame (the selected slot is marked). */
 final class HotbarPart extends VanillaPart {
+
+    @Override
+    HudElementDraw.Element hudPart() {
+        return HudElementDraw.Element.HOTBAR;
+    }
 
     HotbarPart() {
         super("hotbar");

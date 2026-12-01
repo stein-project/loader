@@ -12,6 +12,7 @@ import dev.xavier.stein.bridge.SteinBridge;
 import dev.xavier.stein.bridge.core.SteinLog;
 import dev.xavier.stein.loader.Loader;
 import dev.xavier.stein.loader.ModInfo;
+import dev.xavier.stein.loader.ModView;
 import dev.xavier.stein.loader.Remote;
 import dev.xavier.stein.loader.ServerControl;
 import dev.xavier.stein.loader.font.GameText;
@@ -308,7 +309,7 @@ public final class LoaderScreen extends GuiScreen {
                             : m.rejected() ? Theme.FAINT : on ? Theme.INK : Theme.MUTED);
             // The rejected one shows the reason where the others show version and author: it is
             // what matters about it.
-            if (m.update() != null) {
+            if (ModView.update(m) != null) {
                 Ui.rect(listX + listW - 31, y + 8, listX + listW - 28, y + 11, Theme.GOLD);
             }
             if (m.rejected()) {
@@ -382,7 +383,7 @@ public final class LoaderScreen extends GuiScreen {
                             Theme.GOLD);
         }
         updateY = -1;
-        String update = m.updateText();
+        String update = ModView.updateText(m);
         if (update != null) {
             updateY = y;
             y = line(update, y, Theme.GOLD);
@@ -414,14 +415,20 @@ public final class LoaderScreen extends GuiScreen {
             return "§c" + I18n.format("steinloader.state.rejected");
         }
         if (s == ModInfo.State.LOADED) {
+            // Turned off while running: it stopped at once (D13).
             return wanted
                     ? "§a" + I18n.format("steinloader.state.loaded")
-                    : "§e" + I18n.format("steinloader.state.disabling");
+                    : "§7" + I18n.format("steinloader.state.disabled");
         }
         if (s == ModInfo.State.DISABLED) {
-            return wanted
-                    ? "§e" + I18n.format("steinloader.state.enabling")
-                    : "§7" + I18n.format("steinloader.state.disabled");
+            if (wanted) {
+                return "§e"
+                        + I18n.format(
+                                m.hasMixins()
+                                        ? "steinloader.state.enablingMixins"
+                                        : "steinloader.state.enabling");
+            }
+            return "§7" + I18n.format("steinloader.state.disabled");
         }
         return wanted
                 ? "§c" + I18n.format("steinloader.state.failed")
@@ -619,7 +626,7 @@ public final class LoaderScreen extends GuiScreen {
                                 : "steinloader.button.enable");
         config.xPosition = dx + (dw - 4) / 2 + 4 > dx + 104 ? dx + 104 : dx + (dw - 4) / 2 + 4;
         config.yPosition = by;
-        config.enabled = m.state() == ModInfo.State.LOADED && m.hasConfig();
+        config.enabled = m.state() == ModInfo.State.LOADED && ModView.hasConfig(m);
     }
 
     /**
@@ -685,9 +692,9 @@ public final class LoaderScreen extends GuiScreen {
             if (page == 0 && updateY >= 0 && mx >= dx && mx < dx + dw) {
                 if (my >= updateY && my < updateY + 12) {
                     ModInfo m = selected();
-                    if (m.update() != null && !m.update().url.isEmpty()) {
+                    if (ModView.update(m) != null && !ModView.update(m).url.isEmpty()) {
                         Ui.click();
-                        Discord.open(m.update().url);
+                        Discord.open(ModView.update(m).url);
                         return;
                     }
                 }

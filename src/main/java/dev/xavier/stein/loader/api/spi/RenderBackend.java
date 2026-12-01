@@ -12,7 +12,7 @@ package dev.xavier.stein.loader.api.spi;
  *
  * <p><b>Not for mods.</b> The API classes build the geometry (thick lines, boxes, circles,
  * billboards) and hand it here as plain vertices; the Loader sends them through the game's own
- * drawing path, which works the same on Stein GFX and on the fixed-function pipeline.
+ * drawing path, which Stein GFX captures.
  *
  * <p>Vertices are packed in a {@code float[]}, one after the other: the position (x, y, z), then
  * the texture coordinate (u, v) when the format has one, then the color when the format has one (an

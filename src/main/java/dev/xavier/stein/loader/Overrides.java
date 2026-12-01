@@ -39,9 +39,17 @@ final class Overrides {
         return out.toArray(new SteinMod[0]);
     }
 
-    private static boolean overrides(SteinMod m, String name, Class<?>... params) {
+    /** Whether the mod's class declares {@code name(params)} itself. */
+    static boolean overrides(SteinMod m, String name, Class<?>... params) {
+        return overrides(m, SteinMod.class, name, params);
+    }
+
+    /**
+     * Whether the object's class declares {@code name(params)} instead of the interface's default.
+     */
+    static boolean overrides(Object o, Class<?> base, String name, Class<?>... params) {
         try {
-            return m.getClass().getMethod(name, params).getDeclaringClass() != SteinMod.class;
+            return o.getClass().getMethod(name, params).getDeclaringClass() != base;
         } catch (Throwable e) {
             // A class whose methods cannot be listed (a missing type in a signature): ask it, as
             // before, and let the dispatch report what goes wrong.

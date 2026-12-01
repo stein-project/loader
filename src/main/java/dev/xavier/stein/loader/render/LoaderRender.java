@@ -34,8 +34,8 @@ import java.util.Map;
 
 /**
  * The drawing behind the API's Render, WorldRender and Mesh: vertices through the game's
- * Tessellator and state through GlStateManager — the path Stein GFX captures and the fixed-function
- * pipeline runs as it is, so the same mod draws the same on both.
+ * Tessellator and state through GlStateManager — the path Stein GFX captures, so the same mod draws
+ * the same on both backends.
  *
  * <p>The state a drawing needs (blend, depth, cull; lighting off, alpha test at "greater than 0")
  * is set by {@link #beginState} and the game's is put back by {@link #endState}, read from
@@ -129,7 +129,7 @@ public final class LoaderRender implements RenderBackend {
             }
         } else {
             // A drawing without texture coordinates must not have a texture on (Stein GFX
-            // refuses it, and the fixed pipeline would sample garbage).
+            // refuses it).
             GlStateManager.disableTexture2D();
         }
         float ta = (tint >>> 24) / 255F;

@@ -1,0 +1,9 @@
+{
+  "id": "drawtest",
+  "name": "Draw Test",
+  "version": "1.0.0",
+  "author": "X4vieer",
+  "description": "Test of the drawing descriptions (bench only).",
+  "entry": "dev.xavier.stein.drawtest.DrawTest",
+  "loader": "0.1.24"
+}

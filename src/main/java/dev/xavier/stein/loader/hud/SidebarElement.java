@@ -11,6 +11,7 @@ package dev.xavier.stein.loader.hud;
 import dev.xavier.stein.bridge.hooks.VanillaHud;
 import dev.xavier.stein.loader.api.HudPlacement;
 import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.event.HudElementDraw;
 
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.resources.I18n;
@@ -31,6 +32,11 @@ import java.util.List;
  * suffix.
  */
 final class SidebarElement extends BuiltinElement {
+
+    @Override
+    HudElementDraw.Element hudPart() {
+        return HudElementDraw.Element.SCOREBOARD;
+    }
 
     private String title = "";
     private final List<String> lefts = new ArrayList<>();

@@ -13,7 +13,7 @@ next to this repository (they are included as composite builds; nothing to build
 ./gradlew spotlessApply                 # google-java-format --aosp on every Java file
 ./gradlew build                         # Loader, API jar, API/access/dependency tests, preflight
 ./gradlew runClient                     # plays the game with the Loader
-./gradlew verify -Pstein.world=<world>  # plays <world> with every verification mode on, both pipelines; fails on divergence
+./gradlew verify -Pstein.world=<world>  # plays <world> with every verification mode on, Vulkan and OpenGL; fails on divergence
 ```
 
 `./gradlew verify` needs a singleplayer world in `build/gamedir/saves/<world>` (any world works; one with some

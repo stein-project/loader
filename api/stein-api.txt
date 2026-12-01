@@ -68,6 +68,141 @@ C dev/xavier/stein/loader/api/Terrain$Visitor public interface super=java/lang/O
 C dev/xavier/stein/loader/api/Theme public final super=java/lang/Object itf= @Experimental
 C dev/xavier/stein/loader/api/Typeface public final super=java/lang/Enum itf= @Experimental
 C dev/xavier/stein/loader/api/WorldRender public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/BlockHighlight public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/BlockHighlight$Provider public interface super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/BlockModelRule public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/EntityAppearance public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/EntityAppearance$Provider public interface super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/EntityAppearance$Visibility public final super=java/lang/Enum itf= @Experimental
+C dev/xavier/stein/loader/api/draw/FogParams public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/FogParams$Provider public interface super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/ItemAppearance public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/ItemAppearance$Context public final super=java/lang/Enum itf= @Experimental
+C dev/xavier/stein/loader/api/draw/ItemAppearance$Glint public final super=java/lang/Enum itf= @Experimental
+C dev/xavier/stein/loader/api/draw/ItemAppearance$Provider public interface super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/NameLabelDecor public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/NameLabelDecor$Provider public interface super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/NameLabelStyle public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/Registration public interface super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/SkyColor public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/SkyColor$Provider public interface super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/WorldDraw public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/WorldDraw$Drawer public interface super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/draw/WorldDraw$Layer public final super=java/lang/Enum itf= @Experimental
+C dev/xavier/stein/loader/api/event/ArmorTexture public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/AtlasStitch public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/AttackEntity public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/BlockModelSelect public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/CameraSetup public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/CancellableEvent public abstract super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/Capability public final super=java/lang/Enum itf= @Experimental
+C dev/xavier/stein/loader/api/event/Chain public final super=java/lang/Enum itf= @Experimental
+C dev/xavier/stein/loader/api/event/ChatClick public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ChatLineAdded public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ChatReceived public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ChatRowDraw public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ChatSend public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ChunkLoaded public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ChunkUnloaded public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ClientTick public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/ClientTick$End public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ClientTick$Start public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/DebugText public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/DebugText$Side public final super=java/lang/Enum itf=
+C dev/xavier/stein/loader/api/event/EntityAdded public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/EntityDeath public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/EntityHurt public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/EntityRemoved public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/Event public abstract super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/EventContract public interface super=java/lang/Object itf=java/lang/annotation/Annotation @Experimental
+C dev/xavier/stein/loader/api/event/EventListener public interface super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/EventThread public final super=java/lang/Enum itf= @Experimental
+C dev/xavier/stein/loader/api/event/Events public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/FovCompute public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/FovFactor public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/FrameEnd public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/FrameStart public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/GameHitboxDraw public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/GameStarted public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/GameStarting public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/GameStopping public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/HandDraw public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/HealthChanged public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/HitSlowdown public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/HotbarSelect public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/HudDraw public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/HudDraw$Top public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/HudDraw$UnderGrid public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/HudElementDraw public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/HudElementDraw$Element public final super=java/lang/Enum itf=
+C dev/xavier/stein/loader/api/event/HudElementDraw$Post public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/HudElementDraw$Pre public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/HurtCamera public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/InteractBlock public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/InteractBlock$Click public final super=java/lang/Enum itf=
+C dev/xavier/stein/loader/api/event/InteractEntity public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ItemModelSelect public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/KeyInput public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/KeyInput$Post public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/KeyInput$Pre public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/LivingUpdate public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/LivingUpdate$Post public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/LivingUpdate$Pre public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/MainMenuBranding public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/MissPenalty public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/MouseInput public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/MouseInput$Post public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/MouseInput$Pre public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/MouseLook public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/MouseWheel public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/MovementInput public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/NameLabelText public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/PacketIn public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/PacketOut public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ParticleSpawn public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/Phase public final super=java/lang/Enum itf= @Experimental
+C dev/xavier/stein/loader/api/event/PlayerListDraw public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/PlayerListName public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/PluginMessage public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/PluginMessage$In public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/PluginMessage$Out public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ResourcesReloaded public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenAction public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenAction$Post public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenAction$Pre public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenBackground public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenBackground$Post public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenBackground$Pre public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenDraw public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenDraw$Post public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenDraw$Pre public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenInit public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenInit$Post public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenInit$Pre public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenKey public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenKey$Post public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenKey$Pre public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenMouse public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenMouse$Post public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenMouse$Pre public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ScreenOpen public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ServerConnecting public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ServerJoined public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/ServerLeft public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/SlotChanged public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/SoundPlay public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/SprintChange public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/Subscription public interface super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/TitleReceived public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/Tooltip public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/TooltipDraw public final super=java/lang/Object itf= @Experimental
+C dev/xavier/stein/loader/api/event/TooltipDraw$Post public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/TooltipDraw$Pre public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/UseItem public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/ViewBobbing public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/WindowClick public final super=dev/xavier/stein/loader/api/event/CancellableEvent itf= @Experimental
+C dev/xavier/stein/loader/api/event/WindowItems public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
+C dev/xavier/stein/loader/api/event/WorldChanged public final super=dev/xavier/stein/loader/api/event/Event itf= @Experimental
 F dev/xavier/stein/loader/api/Account$Kind.CHECKING:Ldev/xavier/stein/loader/api/Account$Kind; public static final ordinal=1
 F dev/xavier/stein/loader/api/Account$Kind.MICROSOFT:Ldev/xavier/stein/loader/api/Account$Kind; public static final ordinal=2
 F dev/xavier/stein/loader/api/Account$Kind.NOT_MICROSOFT:Ldev/xavier/stein/loader/api/Account$Kind; public static final ordinal=3
@@ -299,6 +434,91 @@ F dev/xavier/stein/loader/api/Typeface.ITALIC:Ldev/xavier/stein/loader/api/Typef
 F dev/xavier/stein/loader/api/Typeface.MONO:Ldev/xavier/stein/loader/api/Typeface; public static final ordinal=3 @Experimental
 F dev/xavier/stein/loader/api/Typeface.TEXT:Ldev/xavier/stein/loader/api/Typeface; public static final ordinal=1 @Experimental
 F dev/xavier/stein/loader/api/Typeface.TITLE:Ldev/xavier/stein/loader/api/Typeface; public static final ordinal=0 @Experimental
+F dev/xavier/stein/loader/api/draw/BlockHighlight.DEFAULT_PRIORITY:I public static final value=1000 @Experimental
+F dev/xavier/stein/loader/api/draw/BlockHighlight.GAME_COLOR:I public static final value=1711276032 @Experimental
+F dev/xavier/stein/loader/api/draw/BlockHighlight.GAME_WIDTH:F public static final value=0x1.0p1f @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance$Visibility.GHOST:Ldev/xavier/stein/loader/api/draw/EntityAppearance$Visibility; public static final ordinal=1 @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance$Visibility.HIDDEN:Ldev/xavier/stein/loader/api/draw/EntityAppearance$Visibility; public static final ordinal=2 @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance$Visibility.VISIBLE:Ldev/xavier/stein/loader/api/draw/EntityAppearance$Visibility; public static final ordinal=0 @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance.ARMOR:I public static final value=15 @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance.BOOTS:I public static final value=8 @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance.CAPE:I public static final value=32 @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance.CHESTPLATE:I public static final value=2 @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance.DEFAULT_GHOST_ALPHA:F public static final value=0x1.47ae14p-4f @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance.DEFAULT_PRIORITY:I public static final value=1000 @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance.GAME_HITBOX:I public static final value=128 @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance.HELD_ITEM:I public static final value=16 @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance.HELMET:I public static final value=1 @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance.LEGGINGS:I public static final value=4 @Experimental
+F dev/xavier/stein/loader/api/draw/EntityAppearance.NAME_LABEL:I public static final value=64 @Experimental
+F dev/xavier/stein/loader/api/draw/FogParams.DEFAULT_PRIORITY:I public static final value=1000 @Experimental
+F dev/xavier/stein/loader/api/draw/ItemAppearance$Context.FIRST_PERSON:Ldev/xavier/stein/loader/api/draw/ItemAppearance$Context; public static final ordinal=2 @Experimental
+F dev/xavier/stein/loader/api/draw/ItemAppearance$Context.GROUND:Ldev/xavier/stein/loader/api/draw/ItemAppearance$Context; public static final ordinal=4 @Experimental
+F dev/xavier/stein/loader/api/draw/ItemAppearance$Context.GUI:Ldev/xavier/stein/loader/api/draw/ItemAppearance$Context; public static final ordinal=1 @Experimental
+F dev/xavier/stein/loader/api/draw/ItemAppearance$Context.OTHER:Ldev/xavier/stein/loader/api/draw/ItemAppearance$Context; public static final ordinal=0 @Experimental
+F dev/xavier/stein/loader/api/draw/ItemAppearance$Context.THIRD_PERSON:Ldev/xavier/stein/loader/api/draw/ItemAppearance$Context; public static final ordinal=3 @Experimental
+F dev/xavier/stein/loader/api/draw/ItemAppearance$Glint.GAME:Ldev/xavier/stein/loader/api/draw/ItemAppearance$Glint; public static final ordinal=0 @Experimental
+F dev/xavier/stein/loader/api/draw/ItemAppearance$Glint.OFF:Ldev/xavier/stein/loader/api/draw/ItemAppearance$Glint; public static final ordinal=2 @Experimental
+F dev/xavier/stein/loader/api/draw/ItemAppearance$Glint.ON:Ldev/xavier/stein/loader/api/draw/ItemAppearance$Glint; public static final ordinal=1 @Experimental
+F dev/xavier/stein/loader/api/draw/ItemAppearance.DEFAULT_PRIORITY:I public static final value=1000 @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelDecor.DEFAULT_PRIORITY:I public static final value=1000 @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.MAX_CORNER_RADIUS:I public static final value=6 @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.MAX_PADDING:I public static final value=8 @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.VANILLA:Ldev/xavier/stein/loader/api/draw/NameLabelStyle; public static final @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.VANILLA_BACKGROUND:I public static final value=1056964608 @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.background:Z public final @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.backgroundColor:I public final @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.cornerRadius:I public final @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.heightOffset:F public final @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.paddingX:I public final @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.paddingY:I public final @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.plainText:Z public final @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.scale:F public final @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.textColor:I public final @Experimental
+F dev/xavier/stein/loader/api/draw/NameLabelStyle.textShadow:Z public final @Experimental
+F dev/xavier/stein/loader/api/draw/SkyColor.DEFAULT_PRIORITY:I public static final value=1000 @Experimental
+F dev/xavier/stein/loader/api/draw/WorldDraw$Layer.AFTER_ENTITIES:Ldev/xavier/stein/loader/api/draw/WorldDraw$Layer; public static final ordinal=2 @Experimental
+F dev/xavier/stein/loader/api/draw/WorldDraw$Layer.AFTER_OPAQUE:Ldev/xavier/stein/loader/api/draw/WorldDraw$Layer; public static final ordinal=1 @Experimental
+F dev/xavier/stein/loader/api/draw/WorldDraw$Layer.AFTER_SKY:Ldev/xavier/stein/loader/api/draw/WorldDraw$Layer; public static final ordinal=0 @Experimental
+F dev/xavier/stein/loader/api/draw/WorldDraw$Layer.AFTER_TRANSLUCENT:Ldev/xavier/stein/loader/api/draw/WorldDraw$Layer; public static final ordinal=3 @Experimental
+F dev/xavier/stein/loader/api/draw/WorldDraw$Layer.HAND:Ldev/xavier/stein/loader/api/draw/WorldDraw$Layer; public static final ordinal=5 @Experimental
+F dev/xavier/stein/loader/api/draw/WorldDraw$Layer.LAST:Ldev/xavier/stein/loader/api/draw/WorldDraw$Layer; public static final ordinal=4 @Experimental
+F dev/xavier/stein/loader/api/draw/WorldDraw.DEFAULT_PRIORITY:I public static final value=1000 @Experimental
+F dev/xavier/stein/loader/api/event/Capability.CANCEL:Ldev/xavier/stein/loader/api/event/Capability; public static final ordinal=3 @Experimental
+F dev/xavier/stein/loader/api/event/Capability.DRAW:Ldev/xavier/stein/loader/api/event/Capability; public static final ordinal=4 @Experimental
+F dev/xavier/stein/loader/api/event/Capability.MODIFY:Ldev/xavier/stein/loader/api/event/Capability; public static final ordinal=1 @Experimental
+F dev/xavier/stein/loader/api/event/Capability.OBSERVE:Ldev/xavier/stein/loader/api/event/Capability; public static final ordinal=0 @Experimental
+F dev/xavier/stein/loader/api/event/Capability.REPLACE:Ldev/xavier/stein/loader/api/event/Capability; public static final ordinal=2 @Experimental
+F dev/xavier/stein/loader/api/event/Chain.ALL:Ldev/xavier/stein/loader/api/event/Chain; public static final ordinal=0 @Experimental
+F dev/xavier/stein/loader/api/event/Chain.CHAIN:Ldev/xavier/stein/loader/api/event/Chain; public static final ordinal=1 @Experimental
+F dev/xavier/stein/loader/api/event/Chain.FIRST_WINS:Ldev/xavier/stein/loader/api/event/Chain; public static final ordinal=2 @Experimental
+F dev/xavier/stein/loader/api/event/DebugText$Side.LEFT:Ldev/xavier/stein/loader/api/event/DebugText$Side; public static final ordinal=0
+F dev/xavier/stein/loader/api/event/DebugText$Side.RIGHT:Ldev/xavier/stein/loader/api/event/DebugText$Side; public static final ordinal=1
+F dev/xavier/stein/loader/api/event/EventThread.CHUNK_BUILD:Ldev/xavier/stein/loader/api/event/EventThread; public static final ordinal=2 @Experimental
+F dev/xavier/stein/loader/api/event/EventThread.GAME:Ldev/xavier/stein/loader/api/event/EventThread; public static final ordinal=0 @Experimental
+F dev/xavier/stein/loader/api/event/EventThread.NETWORK:Ldev/xavier/stein/loader/api/event/EventThread; public static final ordinal=1 @Experimental
+F dev/xavier/stein/loader/api/event/EventThread.SHUTDOWN:Ldev/xavier/stein/loader/api/event/EventThread; public static final ordinal=3 @Experimental
+F dev/xavier/stein/loader/api/event/Events.DEFAULT_PRIORITY:I public static final value=1000 @Experimental
+F dev/xavier/stein/loader/api/event/Events.LENS_PRIORITY:I public static final value=0 @Experimental
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.ACTION_BAR:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=8
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.BOSS:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=6
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.CHAT:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=9
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.CROSSHAIR:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=0
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.DEBUG:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=13
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.EXPERIENCE:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=3
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.HOTBAR:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=1
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.ITEM_NAME:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=5
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.JUMP_BAR:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=4
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.PLAYER_LIST:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=10
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.PORTAL:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=12
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.PUMPKIN:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=11
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.SCOREBOARD:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=7
+F dev/xavier/stein/loader/api/event/HudElementDraw$Element.STATUS:Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static final ordinal=2
+F dev/xavier/stein/loader/api/event/InteractBlock$Click.LEFT:Ldev/xavier/stein/loader/api/event/InteractBlock$Click; public static final ordinal=0
+F dev/xavier/stein/loader/api/event/InteractBlock$Click.RIGHT:Ldev/xavier/stein/loader/api/event/InteractBlock$Click; public static final ordinal=1
+F dev/xavier/stein/loader/api/event/Phase.AT:Ldev/xavier/stein/loader/api/event/Phase; public static final ordinal=2 @Experimental
+F dev/xavier/stein/loader/api/event/Phase.POST:Ldev/xavier/stein/loader/api/event/Phase; public static final ordinal=1 @Experimental
+F dev/xavier/stein/loader/api/event/Phase.PRE:Ldev/xavier/stein/loader/api/event/Phase; public static final ordinal=0 @Experimental
 M dev/xavier/stein/loader/api/Account$Kind.valueOf(Ljava/lang/String;)Ldev/xavier/stein/loader/api/Account$Kind; public static
 M dev/xavier/stein/loader/api/Account$Kind.values()[Ldev/xavier/stein/loader/api/Account$Kind; public static
 M dev/xavier/stein/loader/api/Account.isLauncher()Z public static @Experimental
@@ -897,3 +1117,343 @@ M dev/xavier/stein/loader/api/WorldRender.scale(FFF)V public static @Experimenta
 M dev/xavier/stein/loader/api/WorldRender.throughWalls(Ljava/lang/Runnable;)V public static @Experimental
 M dev/xavier/stein/loader/api/WorldRender.translate(DDD)V public static @Experimental
 M dev/xavier/stein/loader/api/WorldRender.triangle(DDDDDDDDDI)V public static @Experimental
+M dev/xavier/stein/loader/api/draw/BlockHighlight$Provider.highlight(Ldev/xavier/stein/loader/api/draw/BlockHighlight;)V public abstract @Experimental
+M dev/xavier/stein/loader/api/draw/BlockHighlight.<init>()V public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockHighlight.color()I public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockHighlight.color(I)Ldev/xavier/stein/loader/api/draw/BlockHighlight; public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockHighlight.register(ILdev/xavier/stein/loader/api/draw/BlockHighlight$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/draw/BlockHighlight.register(Ldev/xavier/stein/loader/api/draw/BlockHighlight$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/draw/BlockHighlight.reset()V public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockHighlight.shown()Z public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockHighlight.shown(Z)Ldev/xavier/stein/loader/api/draw/BlockHighlight; public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockHighlight.width()F public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockHighlight.width(F)Ldev/xavier/stein/loader/api/draw/BlockHighlight; public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockModelRule.block()Lnet/minecraft/block/Block; public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockModelRule.conditions()I public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockModelRule.forBlock(Lnet/minecraft/block/Block;)Ldev/xavier/stein/loader/api/draw/BlockModelRule; public static @Experimental
+M dev/xavier/stein/loader/api/draw/BlockModelRule.hidden()Ldev/xavier/stein/loader/api/draw/BlockModelRule; public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockModelRule.isHidden()Z public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockModelRule.model()Lnet/minecraft/client/resources/model/IBakedModel; public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockModelRule.model(Lnet/minecraft/client/resources/model/IBakedModel;)Ldev/xavier/stein/loader/api/draw/BlockModelRule; public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockModelRule.property(I)Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockModelRule.register()Ldev/xavier/stein/loader/api/draw/Registration; public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockModelRule.value(I)Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/draw/BlockModelRule.when(Ljava/lang/String;Ljava/lang/String;)Ldev/xavier/stein/loader/api/draw/BlockModelRule; public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance$Provider.appearance(Lnet/minecraft/entity/Entity;Ldev/xavier/stein/loader/api/draw/EntityAppearance;)V public abstract @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance$Visibility.valueOf(Ljava/lang/String;)Ldev/xavier/stein/loader/api/draw/EntityAppearance$Visibility; public static @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance$Visibility.values()[Ldev/xavier/stein/loader/api/draw/EntityAppearance$Visibility; public static @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.<init>()V public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.ghost()Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.ghost(F)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.ghostAlpha()F public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.hidden()Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.hiddenParts()I public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.hide(I)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.outline()I public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.outline(I)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.register(ILdev/xavier/stein/loader/api/draw/EntityAppearance$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.register(Ldev/xavier/stein/loader/api/draw/EntityAppearance$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.reset()V public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.scale()F public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.scale(F)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.show(I)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.tint()I public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.tint(I)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.visibility()Ldev/xavier/stein/loader/api/draw/EntityAppearance$Visibility; public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.visible()Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/FogParams$Provider.fog(Ldev/xavier/stein/loader/api/draw/FogParams;)V public abstract @Experimental
+M dev/xavier/stein/loader/api/draw/FogParams.<init>()V public @Experimental
+M dev/xavier/stein/loader/api/draw/FogParams.color()I public @Experimental
+M dev/xavier/stein/loader/api/draw/FogParams.color(I)Ldev/xavier/stein/loader/api/draw/FogParams; public @Experimental
+M dev/xavier/stein/loader/api/draw/FogParams.end()F public @Experimental
+M dev/xavier/stein/loader/api/draw/FogParams.end(F)Ldev/xavier/stein/loader/api/draw/FogParams; public @Experimental
+M dev/xavier/stein/loader/api/draw/FogParams.register(ILdev/xavier/stein/loader/api/draw/FogParams$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/draw/FogParams.register(Ldev/xavier/stein/loader/api/draw/FogParams$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/draw/FogParams.reset(FFI)V public @Experimental
+M dev/xavier/stein/loader/api/draw/FogParams.start()F public @Experimental
+M dev/xavier/stein/loader/api/draw/FogParams.start(F)Ldev/xavier/stein/loader/api/draw/FogParams; public @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance$Context.valueOf(Ljava/lang/String;)Ldev/xavier/stein/loader/api/draw/ItemAppearance$Context; public static @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance$Context.values()[Ldev/xavier/stein/loader/api/draw/ItemAppearance$Context; public static @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance$Glint.valueOf(Ljava/lang/String;)Ldev/xavier/stein/loader/api/draw/ItemAppearance$Glint; public static @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance$Glint.values()[Ldev/xavier/stein/loader/api/draw/ItemAppearance$Glint; public static @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance$Provider.appearance(Lnet/minecraft/item/ItemStack;Ldev/xavier/stein/loader/api/draw/ItemAppearance;)V public abstract @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance.<init>()V public @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance.context()Ldev/xavier/stein/loader/api/draw/ItemAppearance$Context; public @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance.glint()Ldev/xavier/stein/loader/api/draw/ItemAppearance$Glint; public @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance.glint(Ldev/xavier/stein/loader/api/draw/ItemAppearance$Glint;)Ldev/xavier/stein/loader/api/draw/ItemAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance.model()Lnet/minecraft/client/resources/model/IBakedModel; public @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance.model(Lnet/minecraft/client/resources/model/IBakedModel;)Ldev/xavier/stein/loader/api/draw/ItemAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance.register(ILdev/xavier/stein/loader/api/draw/ItemAppearance$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance.register(Ldev/xavier/stein/loader/api/draw/ItemAppearance$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance.reset(Ldev/xavier/stein/loader/api/draw/ItemAppearance$Context;Lnet/minecraft/client/resources/model/IBakedModel;)V public @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance.tint()I public @Experimental
+M dev/xavier/stein/loader/api/draw/ItemAppearance.tint(I)Ldev/xavier/stein/loader/api/draw/ItemAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelDecor$Provider.decorate(Lnet/minecraft/entity/Entity;Ldev/xavier/stein/loader/api/draw/NameLabelDecor;)V public abstract @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelDecor.<init>()V public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelDecor.after()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelDecor.after(Ljava/lang/String;)Ldev/xavier/stein/loader/api/draw/NameLabelDecor; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelDecor.before()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelDecor.before(Ljava/lang/String;)Ldev/xavier/stein/loader/api/draw/NameLabelDecor; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelDecor.register(ILdev/xavier/stein/loader/api/draw/NameLabelDecor$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelDecor.register(Ldev/xavier/stein/loader/api/draw/NameLabelDecor$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelDecor.reset()V public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelDecor.secondLine()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelDecor.secondLine(Ljava/lang/String;)Ldev/xavier/stein/loader/api/draw/NameLabelDecor; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelDecor.style()Ldev/xavier/stein/loader/api/draw/NameLabelStyle; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelDecor.style(Ldev/xavier/stein/loader/api/draw/NameLabelStyle;)Ldev/xavier/stein/loader/api/draw/NameLabelDecor; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelStyle.withBackground(ZI)Ldev/xavier/stein/loader/api/draw/NameLabelStyle; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelStyle.withCornerRadius(I)Ldev/xavier/stein/loader/api/draw/NameLabelStyle; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelStyle.withHeightOffset(F)Ldev/xavier/stein/loader/api/draw/NameLabelStyle; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelStyle.withPadding(II)Ldev/xavier/stein/loader/api/draw/NameLabelStyle; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelStyle.withScale(F)Ldev/xavier/stein/loader/api/draw/NameLabelStyle; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelStyle.withShadow(Z)Ldev/xavier/stein/loader/api/draw/NameLabelStyle; public @Experimental
+M dev/xavier/stein/loader/api/draw/NameLabelStyle.withTextColor(IZ)Ldev/xavier/stein/loader/api/draw/NameLabelStyle; public @Experimental
+M dev/xavier/stein/loader/api/draw/Registration.remove()V public abstract @Experimental
+M dev/xavier/stein/loader/api/draw/SkyColor$Provider.sky(Ldev/xavier/stein/loader/api/draw/SkyColor;)V public abstract @Experimental
+M dev/xavier/stein/loader/api/draw/SkyColor.<init>()V public @Experimental
+M dev/xavier/stein/loader/api/draw/SkyColor.color()I public @Experimental
+M dev/xavier/stein/loader/api/draw/SkyColor.color(I)Ldev/xavier/stein/loader/api/draw/SkyColor; public @Experimental
+M dev/xavier/stein/loader/api/draw/SkyColor.register(ILdev/xavier/stein/loader/api/draw/SkyColor$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/draw/SkyColor.register(Ldev/xavier/stein/loader/api/draw/SkyColor$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/draw/SkyColor.reset(I)V public @Experimental
+M dev/xavier/stein/loader/api/draw/WorldDraw$Drawer.draw(F)V public abstract @Experimental
+M dev/xavier/stein/loader/api/draw/WorldDraw$Layer.valueOf(Ljava/lang/String;)Ldev/xavier/stein/loader/api/draw/WorldDraw$Layer; public static @Experimental
+M dev/xavier/stein/loader/api/draw/WorldDraw$Layer.values()[Ldev/xavier/stein/loader/api/draw/WorldDraw$Layer; public static @Experimental
+M dev/xavier/stein/loader/api/draw/WorldDraw.register(Ldev/xavier/stein/loader/api/draw/WorldDraw$Layer;ILdev/xavier/stein/loader/api/draw/WorldDraw$Drawer;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/draw/WorldDraw.register(Ldev/xavier/stein/loader/api/draw/WorldDraw$Layer;Ldev/xavier/stein/loader/api/draw/WorldDraw$Drawer;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
+M dev/xavier/stein/loader/api/event/ArmorTexture.layer()I public @Experimental
+M dev/xavier/stein/loader/api/event/ArmorTexture.overlay()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/event/ArmorTexture.stack()Lnet/minecraft/item/ItemStack; public @Experimental
+M dev/xavier/stein/loader/api/event/ArmorTexture.texture()Lnet/minecraft/util/ResourceLocation; public @Experimental
+M dev/xavier/stein/loader/api/event/ArmorTexture.texture(Lnet/minecraft/util/ResourceLocation;)V public @Experimental
+M dev/xavier/stein/loader/api/event/AtlasStitch.textureMap()Lnet/minecraft/client/renderer/texture/TextureMap; public @Experimental
+M dev/xavier/stein/loader/api/event/AttackEntity.target()Lnet/minecraft/entity/Entity; public @Experimental
+M dev/xavier/stein/loader/api/event/BlockModelSelect.hide()V public @Experimental
+M dev/xavier/stein/loader/api/event/BlockModelSelect.isHidden()Z public @Experimental
+M dev/xavier/stein/loader/api/event/BlockModelSelect.model()Lnet/minecraft/client/resources/model/IBakedModel; public @Experimental
+M dev/xavier/stein/loader/api/event/BlockModelSelect.model(Lnet/minecraft/client/resources/model/IBakedModel;)V public @Experimental
+M dev/xavier/stein/loader/api/event/BlockModelSelect.pos()Lnet/minecraft/util/BlockPos; public @Experimental
+M dev/xavier/stein/loader/api/event/BlockModelSelect.state()Lnet/minecraft/block/state/IBlockState; public @Experimental
+M dev/xavier/stein/loader/api/event/BlockModelSelect.world()Lnet/minecraft/world/IBlockAccess; public @Experimental
+M dev/xavier/stein/loader/api/event/CameraSetup.partialTicks()F public @Experimental
+M dev/xavier/stein/loader/api/event/CameraSetup.pitch()F public @Experimental
+M dev/xavier/stein/loader/api/event/CameraSetup.pitch(F)V public @Experimental
+M dev/xavier/stein/loader/api/event/CameraSetup.roll()F public @Experimental
+M dev/xavier/stein/loader/api/event/CameraSetup.roll(F)V public @Experimental
+M dev/xavier/stein/loader/api/event/CameraSetup.yaw()F public @Experimental
+M dev/xavier/stein/loader/api/event/CameraSetup.yaw(F)V public @Experimental
+M dev/xavier/stein/loader/api/event/CancellableEvent.cancel()V public final @Experimental
+M dev/xavier/stein/loader/api/event/CancellableEvent.isCancelled()Z public final @Experimental
+M dev/xavier/stein/loader/api/event/Capability.valueOf(Ljava/lang/String;)Ldev/xavier/stein/loader/api/event/Capability; public static @Experimental
+M dev/xavier/stein/loader/api/event/Capability.values()[Ldev/xavier/stein/loader/api/event/Capability; public static @Experimental
+M dev/xavier/stein/loader/api/event/Chain.valueOf(Ljava/lang/String;)Ldev/xavier/stein/loader/api/event/Chain; public static @Experimental
+M dev/xavier/stein/loader/api/event/Chain.values()[Ldev/xavier/stein/loader/api/event/Chain; public static @Experimental
+M dev/xavier/stein/loader/api/event/ChatClick.component()Lnet/minecraft/util/IChatComponent; public @Experimental
+M dev/xavier/stein/loader/api/event/ChatClick.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ChatLineAdded.id()I public @Experimental
+M dev/xavier/stein/loader/api/event/ChatLineAdded.message()Lnet/minecraft/util/IChatComponent; public @Experimental
+M dev/xavier/stein/loader/api/event/ChatLineAdded.message(Lnet/minecraft/util/IChatComponent;)V public @Experimental
+M dev/xavier/stein/loader/api/event/ChatReceived.message()Lnet/minecraft/util/IChatComponent; public @Experimental
+M dev/xavier/stein/loader/api/event/ChatReceived.message(Lnet/minecraft/util/IChatComponent;)V public @Experimental
+M dev/xavier/stein/loader/api/event/ChatReceived.type()I public @Experimental
+M dev/xavier/stein/loader/api/event/ChatRowDraw.alpha()I public @Experimental
+M dev/xavier/stein/loader/api/event/ChatRowDraw.message()Lnet/minecraft/util/IChatComponent; public @Experimental
+M dev/xavier/stein/loader/api/event/ChatRowDraw.width()I public @Experimental
+M dev/xavier/stein/loader/api/event/ChatRowDraw.x()I public @Experimental
+M dev/xavier/stein/loader/api/event/ChatRowDraw.y()I public @Experimental
+M dev/xavier/stein/loader/api/event/ChatSend.message()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/event/ChatSend.message(Ljava/lang/String;)V public @Experimental
+M dev/xavier/stein/loader/api/event/ChunkLoaded.chunk()Lnet/minecraft/world/chunk/Chunk; public @Experimental
+M dev/xavier/stein/loader/api/event/ChunkUnloaded.chunk()Lnet/minecraft/world/chunk/Chunk; public @Experimental
+M dev/xavier/stein/loader/api/event/DebugText$Side.valueOf(Ljava/lang/String;)Ldev/xavier/stein/loader/api/event/DebugText$Side; public static
+M dev/xavier/stein/loader/api/event/DebugText$Side.values()[Ldev/xavier/stein/loader/api/event/DebugText$Side; public static
+M dev/xavier/stein/loader/api/event/DebugText.lines()Ljava/util/List; public @Experimental
+M dev/xavier/stein/loader/api/event/DebugText.side()Ldev/xavier/stein/loader/api/event/DebugText$Side; public @Experimental
+M dev/xavier/stein/loader/api/event/EntityAdded.entity()Lnet/minecraft/entity/Entity; public @Experimental
+M dev/xavier/stein/loader/api/event/EntityDeath.entity()Lnet/minecraft/entity/Entity; public @Experimental
+M dev/xavier/stein/loader/api/event/EntityHurt.entity()Lnet/minecraft/entity/Entity; public @Experimental
+M dev/xavier/stein/loader/api/event/EntityRemoved.entity()Lnet/minecraft/entity/Entity; public @Experimental
+M dev/xavier/stein/loader/api/event/EventContract.capabilities()[Ldev/xavier/stein/loader/api/event/Capability; public abstract @Experimental
+M dev/xavier/stein/loader/api/event/EventContract.chain()Ldev/xavier/stein/loader/api/event/Chain; public abstract @Experimental
+M dev/xavier/stein/loader/api/event/EventContract.phase()Ldev/xavier/stein/loader/api/event/Phase; public abstract @Experimental
+M dev/xavier/stein/loader/api/event/EventContract.thread()Ldev/xavier/stein/loader/api/event/EventThread; public abstract @Experimental
+M dev/xavier/stein/loader/api/event/EventListener.on(Ljava/lang/Object;)V public abstract @Experimental
+M dev/xavier/stein/loader/api/event/EventThread.valueOf(Ljava/lang/String;)Ldev/xavier/stein/loader/api/event/EventThread; public static @Experimental
+M dev/xavier/stein/loader/api/event/EventThread.values()[Ldev/xavier/stein/loader/api/event/EventThread; public static @Experimental
+M dev/xavier/stein/loader/api/event/Events.hasListeners(Ljava/lang/Class;)Z public static @Experimental
+M dev/xavier/stein/loader/api/event/Events.on(Ljava/lang/Class;ILdev/xavier/stein/loader/api/event/EventListener;)Ldev/xavier/stein/loader/api/event/Subscription; public static @Experimental
+M dev/xavier/stein/loader/api/event/Events.on(Ljava/lang/Class;Ldev/xavier/stein/loader/api/event/EventListener;)Ldev/xavier/stein/loader/api/event/Subscription; public static @Experimental
+M dev/xavier/stein/loader/api/event/FovCompute.fov()F public @Experimental
+M dev/xavier/stein/loader/api/event/FovCompute.fov(F)V public @Experimental
+M dev/xavier/stein/loader/api/event/FovCompute.partialTicks()F public @Experimental
+M dev/xavier/stein/loader/api/event/FovCompute.useFovSetting()Z public @Experimental
+M dev/xavier/stein/loader/api/event/FovFactor.factor()F public @Experimental
+M dev/xavier/stein/loader/api/event/FovFactor.factor(F)V public @Experimental
+M dev/xavier/stein/loader/api/event/GameHitboxDraw.entity()Lnet/minecraft/entity/Entity; public @Experimental
+M dev/xavier/stein/loader/api/event/HandDraw.partialTicks()F public @Experimental
+M dev/xavier/stein/loader/api/event/HealthChanged.entity()Lnet/minecraft/entity/EntityLivingBase; public @Experimental
+M dev/xavier/stein/loader/api/event/HealthChanged.newAbsorption()F public @Experimental
+M dev/xavier/stein/loader/api/event/HealthChanged.newHealth()F public @Experimental
+M dev/xavier/stein/loader/api/event/HealthChanged.oldAbsorption()F public @Experimental
+M dev/xavier/stein/loader/api/event/HealthChanged.oldHealth()F public @Experimental
+M dev/xavier/stein/loader/api/event/HitSlowdown.keepSpeed()Z public @Experimental
+M dev/xavier/stein/loader/api/event/HitSlowdown.keepSpeed(Z)V public @Experimental
+M dev/xavier/stein/loader/api/event/HitSlowdown.keepSprint()Z public @Experimental
+M dev/xavier/stein/loader/api/event/HitSlowdown.keepSprint(Z)V public @Experimental
+M dev/xavier/stein/loader/api/event/HotbarSelect.previous()I public @Experimental
+M dev/xavier/stein/loader/api/event/HotbarSelect.slot()I public @Experimental
+M dev/xavier/stein/loader/api/event/HotbarSelect.slot(I)V public @Experimental
+M dev/xavier/stein/loader/api/event/HudDraw$Top.partialTicks()F public @Experimental
+M dev/xavier/stein/loader/api/event/HudDraw$UnderGrid.partialTicks()F public @Experimental
+M dev/xavier/stein/loader/api/event/HudElementDraw$Element.valueOf(Ljava/lang/String;)Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static
+M dev/xavier/stein/loader/api/event/HudElementDraw$Element.values()[Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public static
+M dev/xavier/stein/loader/api/event/HudElementDraw$Post.element()Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public @Experimental
+M dev/xavier/stein/loader/api/event/HudElementDraw$Post.height()I public @Experimental
+M dev/xavier/stein/loader/api/event/HudElementDraw$Post.partialTicks()F public @Experimental
+M dev/xavier/stein/loader/api/event/HudElementDraw$Post.width()I public @Experimental
+M dev/xavier/stein/loader/api/event/HudElementDraw$Post.x()I public @Experimental
+M dev/xavier/stein/loader/api/event/HudElementDraw$Post.y()I public @Experimental
+M dev/xavier/stein/loader/api/event/HudElementDraw$Pre.element()Ldev/xavier/stein/loader/api/event/HudElementDraw$Element; public @Experimental
+M dev/xavier/stein/loader/api/event/HudElementDraw$Pre.height()I public @Experimental
+M dev/xavier/stein/loader/api/event/HudElementDraw$Pre.partialTicks()F public @Experimental
+M dev/xavier/stein/loader/api/event/HudElementDraw$Pre.width()I public @Experimental
+M dev/xavier/stein/loader/api/event/HudElementDraw$Pre.x()I public @Experimental
+M dev/xavier/stein/loader/api/event/HudElementDraw$Pre.y()I public @Experimental
+M dev/xavier/stein/loader/api/event/HurtCamera.angle()F public @Experimental
+M dev/xavier/stein/loader/api/event/HurtCamera.angle(F)V public @Experimental
+M dev/xavier/stein/loader/api/event/InteractBlock$Click.valueOf(Ljava/lang/String;)Ldev/xavier/stein/loader/api/event/InteractBlock$Click; public static
+M dev/xavier/stein/loader/api/event/InteractBlock$Click.values()[Ldev/xavier/stein/loader/api/event/InteractBlock$Click; public static
+M dev/xavier/stein/loader/api/event/InteractBlock.click()Ldev/xavier/stein/loader/api/event/InteractBlock$Click; public @Experimental
+M dev/xavier/stein/loader/api/event/InteractBlock.face()Lnet/minecraft/util/EnumFacing; public @Experimental
+M dev/xavier/stein/loader/api/event/InteractBlock.pos()Lnet/minecraft/util/BlockPos; public @Experimental
+M dev/xavier/stein/loader/api/event/InteractEntity.target()Lnet/minecraft/entity/Entity; public @Experimental
+M dev/xavier/stein/loader/api/event/ItemModelSelect.model()Lnet/minecraft/client/resources/model/IBakedModel; public @Experimental
+M dev/xavier/stein/loader/api/event/ItemModelSelect.model(Lnet/minecraft/client/resources/model/IBakedModel;)V public @Experimental
+M dev/xavier/stein/loader/api/event/ItemModelSelect.stack()Lnet/minecraft/item/ItemStack; public @Experimental
+M dev/xavier/stein/loader/api/event/KeyInput$Post.character()C public @Experimental
+M dev/xavier/stein/loader/api/event/KeyInput$Post.down()Z public @Experimental
+M dev/xavier/stein/loader/api/event/KeyInput$Post.key()I public @Experimental
+M dev/xavier/stein/loader/api/event/KeyInput$Post.repeat()Z public @Experimental
+M dev/xavier/stein/loader/api/event/KeyInput$Pre.character()C public @Experimental
+M dev/xavier/stein/loader/api/event/KeyInput$Pre.down()Z public @Experimental
+M dev/xavier/stein/loader/api/event/KeyInput$Pre.key()I public @Experimental
+M dev/xavier/stein/loader/api/event/KeyInput$Pre.repeat()Z public @Experimental
+M dev/xavier/stein/loader/api/event/LivingUpdate$Post.player()Lnet/minecraft/client/entity/EntityPlayerSP; public @Experimental
+M dev/xavier/stein/loader/api/event/LivingUpdate$Pre.player()Lnet/minecraft/client/entity/EntityPlayerSP; public @Experimental
+M dev/xavier/stein/loader/api/event/MainMenuBranding.lines()Ljava/util/List; public @Experimental
+M dev/xavier/stein/loader/api/event/MouseInput$Post.button()I public @Experimental
+M dev/xavier/stein/loader/api/event/MouseInput$Post.down()Z public @Experimental
+M dev/xavier/stein/loader/api/event/MouseInput$Post.wheel()I public @Experimental
+M dev/xavier/stein/loader/api/event/MouseInput$Post.x()I public @Experimental
+M dev/xavier/stein/loader/api/event/MouseInput$Post.y()I public @Experimental
+M dev/xavier/stein/loader/api/event/MouseInput$Pre.button()I public @Experimental
+M dev/xavier/stein/loader/api/event/MouseInput$Pre.down()Z public @Experimental
+M dev/xavier/stein/loader/api/event/MouseInput$Pre.wheel()I public @Experimental
+M dev/xavier/stein/loader/api/event/MouseInput$Pre.x()I public @Experimental
+M dev/xavier/stein/loader/api/event/MouseInput$Pre.y()I public @Experimental
+M dev/xavier/stein/loader/api/event/MouseLook.pitch()F public @Experimental
+M dev/xavier/stein/loader/api/event/MouseLook.pitch(F)V public @Experimental
+M dev/xavier/stein/loader/api/event/MouseLook.yaw()F public @Experimental
+M dev/xavier/stein/loader/api/event/MouseLook.yaw(F)V public @Experimental
+M dev/xavier/stein/loader/api/event/MouseWheel.wheel()I public @Experimental
+M dev/xavier/stein/loader/api/event/MovementInput.input()Lnet/minecraft/util/MovementInput; public @Experimental
+M dev/xavier/stein/loader/api/event/NameLabelText.entity()Lnet/minecraft/entity/Entity; public @Experimental
+M dev/xavier/stein/loader/api/event/NameLabelText.name()Lnet/minecraft/util/IChatComponent; public @Experimental
+M dev/xavier/stein/loader/api/event/NameLabelText.name(Lnet/minecraft/util/IChatComponent;)V public @Experimental
+M dev/xavier/stein/loader/api/event/PacketIn.packet()Lnet/minecraft/network/Packet; public @Experimental
+M dev/xavier/stein/loader/api/event/PacketOut.packet()Lnet/minecraft/network/Packet; public @Experimental
+M dev/xavier/stein/loader/api/event/PacketOut.packet(Lnet/minecraft/network/Packet;)V public @Experimental
+M dev/xavier/stein/loader/api/event/ParticleSpawn.particle()Lnet/minecraft/client/particle/EntityFX; public @Experimental
+M dev/xavier/stein/loader/api/event/Phase.valueOf(Ljava/lang/String;)Ldev/xavier/stein/loader/api/event/Phase; public static @Experimental
+M dev/xavier/stein/loader/api/event/Phase.values()[Ldev/xavier/stein/loader/api/event/Phase; public static @Experimental
+M dev/xavier/stein/loader/api/event/PlayerListDraw.objective()Lnet/minecraft/scoreboard/ScoreObjective; public @Experimental
+M dev/xavier/stein/loader/api/event/PlayerListDraw.overlay()Lnet/minecraft/client/gui/GuiPlayerTabOverlay; public @Experimental
+M dev/xavier/stein/loader/api/event/PlayerListDraw.scoreboard()Lnet/minecraft/scoreboard/Scoreboard; public @Experimental
+M dev/xavier/stein/loader/api/event/PlayerListDraw.width()I public @Experimental
+M dev/xavier/stein/loader/api/event/PlayerListName.info()Lnet/minecraft/client/network/NetworkPlayerInfo; public @Experimental
+M dev/xavier/stein/loader/api/event/PlayerListName.name()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/event/PlayerListName.name(Ljava/lang/String;)V public @Experimental
+M dev/xavier/stein/loader/api/event/PluginMessage$In.channel()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/event/PluginMessage$In.data()[B public @Experimental
+M dev/xavier/stein/loader/api/event/PluginMessage$Out.channel()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/event/PluginMessage$Out.data()[B public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenAction$Post.button()Lnet/minecraft/client/gui/GuiButton; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenAction$Post.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenAction$Pre.button()Lnet/minecraft/client/gui/GuiButton; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenAction$Pre.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenBackground$Post.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenBackground$Pre.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenDraw$Post.mouseX()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenDraw$Post.mouseY()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenDraw$Post.partialTicks()F public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenDraw$Post.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenDraw$Pre.mouseX()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenDraw$Pre.mouseY()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenDraw$Pre.partialTicks()F public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenDraw$Pre.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenInit$Post.buttons()Ljava/util/List; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenInit$Post.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenInit$Pre.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenKey$Post.character()C public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenKey$Post.key()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenKey$Post.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenKey$Pre.character()C public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenKey$Pre.key()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenKey$Pre.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenMouse$Post.button()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenMouse$Post.down()Z public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenMouse$Post.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenMouse$Post.wheel()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenMouse$Post.x()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenMouse$Post.y()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenMouse$Pre.button()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenMouse$Pre.down()Z public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenMouse$Pre.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenMouse$Pre.wheel()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenMouse$Pre.x()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenMouse$Pre.y()I public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenOpen.current()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenOpen.screen()Lnet/minecraft/client/gui/GuiScreen; public @Experimental
+M dev/xavier/stein/loader/api/event/ScreenOpen.screen(Lnet/minecraft/client/gui/GuiScreen;)V public @Experimental
+M dev/xavier/stein/loader/api/event/ServerConnecting.address()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/event/ServerJoined.address()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/event/ServerLeft.address()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/event/ServerLeft.reason()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/event/SlotChanged.slot()I public @Experimental
+M dev/xavier/stein/loader/api/event/SlotChanged.stack()Lnet/minecraft/item/ItemStack; public @Experimental
+M dev/xavier/stein/loader/api/event/SlotChanged.windowId()I public @Experimental
+M dev/xavier/stein/loader/api/event/SoundPlay.sound()Lnet/minecraft/client/audio/ISound; public @Experimental
+M dev/xavier/stein/loader/api/event/SoundPlay.sound(Lnet/minecraft/client/audio/ISound;)V public @Experimental
+M dev/xavier/stein/loader/api/event/SprintChange.player()Lnet/minecraft/client/entity/EntityPlayerSP; public @Experimental
+M dev/xavier/stein/loader/api/event/SprintChange.sprinting()Z public @Experimental
+M dev/xavier/stein/loader/api/event/SprintChange.sprinting(Z)V public @Experimental
+M dev/xavier/stein/loader/api/event/Subscription.remove()V public abstract @Experimental
+M dev/xavier/stein/loader/api/event/TitleReceived.fadeIn()I public @Experimental
+M dev/xavier/stein/loader/api/event/TitleReceived.fadeIn(I)V public @Experimental
+M dev/xavier/stein/loader/api/event/TitleReceived.fadeOut()I public @Experimental
+M dev/xavier/stein/loader/api/event/TitleReceived.fadeOut(I)V public @Experimental
+M dev/xavier/stein/loader/api/event/TitleReceived.stay()I public @Experimental
+M dev/xavier/stein/loader/api/event/TitleReceived.stay(I)V public @Experimental
+M dev/xavier/stein/loader/api/event/TitleReceived.subtitle()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/event/TitleReceived.subtitle(Ljava/lang/String;)V public @Experimental
+M dev/xavier/stein/loader/api/event/TitleReceived.title()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/event/TitleReceived.title(Ljava/lang/String;)V public @Experimental
+M dev/xavier/stein/loader/api/event/Tooltip.advanced()Z public @Experimental
+M dev/xavier/stein/loader/api/event/Tooltip.lines()Ljava/util/List; public @Experimental
+M dev/xavier/stein/loader/api/event/Tooltip.stack()Lnet/minecraft/item/ItemStack; public @Experimental
+M dev/xavier/stein/loader/api/event/TooltipDraw$Post.lines()Ljava/util/List; public @Experimental
+M dev/xavier/stein/loader/api/event/TooltipDraw$Post.stack()Lnet/minecraft/item/ItemStack; public @Experimental
+M dev/xavier/stein/loader/api/event/TooltipDraw$Post.x()I public @Experimental
+M dev/xavier/stein/loader/api/event/TooltipDraw$Post.y()I public @Experimental
+M dev/xavier/stein/loader/api/event/TooltipDraw$Pre.lines()Ljava/util/List; public @Experimental
+M dev/xavier/stein/loader/api/event/TooltipDraw$Pre.stack()Lnet/minecraft/item/ItemStack; public @Experimental
+M dev/xavier/stein/loader/api/event/TooltipDraw$Pre.x()I public @Experimental
+M dev/xavier/stein/loader/api/event/TooltipDraw$Pre.y()I public @Experimental
+M dev/xavier/stein/loader/api/event/UseItem.stack()Lnet/minecraft/item/ItemStack; public @Experimental
+M dev/xavier/stein/loader/api/event/WindowClick.button()I public @Experimental
+M dev/xavier/stein/loader/api/event/WindowClick.mode()I public @Experimental
+M dev/xavier/stein/loader/api/event/WindowClick.slot()I public @Experimental
+M dev/xavier/stein/loader/api/event/WindowClick.windowId()I public @Experimental
+M dev/xavier/stein/loader/api/event/WindowItems.windowId()I public @Experimental
+M dev/xavier/stein/loader/api/event/WorldChanged.previous()Lnet/minecraft/client/multiplayer/WorldClient; public @Experimental
+M dev/xavier/stein/loader/api/event/WorldChanged.world()Lnet/minecraft/client/multiplayer/WorldClient; public @Experimental

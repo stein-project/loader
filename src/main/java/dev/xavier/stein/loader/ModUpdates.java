@@ -99,7 +99,7 @@ public final class ModUpdates {
                     continue;
                 }
                 for (ModInfo m : e.getValue()) {
-                    m.update = find(json, m.id, m.version, Loader.VERSION);
+                    ModView.update(m, find(json, m.id, m.version, Loader.VERSION));
                 }
             } catch (Exception | LinkageError ex) {
                 Log.info("loader", "update source " + e.getKey() + " unavailable: " + ex);

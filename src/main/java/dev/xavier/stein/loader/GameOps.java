@@ -225,6 +225,7 @@ final class GameOps {
             if (d != null && d.serverIP != null) {
                 connecting = ServerOps.host(d.serverIP);
             }
+            loader.connecting(connecting);
         } else if (screen instanceof GuiDisconnected g && g != disconnectedSeen) {
             disconnectedSeen = g;
             loader.disconnected(connecting, reason(g));

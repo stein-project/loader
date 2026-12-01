@@ -25,29 +25,58 @@ public interface SteinMod {
     /**
      * Before Minecraft.startGame: the game exists, nothing has been loaded yet (e.g. register a
      * resource pack).
+     *
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.GameStarting} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default void beforeStartGame() {}
 
     /**
      * After startGame: window, resources and options are ready (equivalent to
      * FMLInitializationEvent).
+     *
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.GameStarted} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default void afterStartGame() {}
 
-    /** End of each client tick (TickEvent.ClientTickEvent, END phase). */
+    /**
+     * End of each client tick (TickEvent.ClientTickEvent, END phase).
+     *
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.ClientTick.End} event; this
+     *     callback is called through it until it is removed.
+     */
+    @Deprecated
     default void onTickEnd() {}
 
-    /** After each keyboard event handled by the game (InputEvent.KeyInputEvent). */
+    /**
+     * After each keyboard event handled by the game (InputEvent.KeyInputEvent).
+     *
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.KeyInput.Post} event (it has the
+     *     key); this callback is called through it until it is removed.
+     */
+    @Deprecated
     default void onKeyInput() {}
 
-    /** After each mouse event handled by the game (InputEvent.MouseInputEvent). */
+    /**
+     * After each mouse event handled by the game (InputEvent.MouseInputEvent).
+     *
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.MouseInput.Post} event (it has
+     *     the button); this callback is called through it until it is removed.
+     */
+    @Deprecated
     default void onMouseInput() {}
 
     /**
      * After the HUD (RenderGameOverlayEvent.Post, type ALL).
      *
      * @param partialTicks the frame's partial tick (0 to 1, between the last tick and the next)
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.HudDraw.UnderGrid} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default void onOverlay(float partialTicks) {}
 
     /**
@@ -57,7 +86,10 @@ public interface SteinMod {
      * up on top of what is drawn from here.
      *
      * @param partialTicks the frame's partial tick (0 to 1, between the last tick and the next)
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.HudDraw.Top} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default void onOverlayTop(float partialTicks) {}
 
     /**
@@ -67,7 +99,10 @@ public interface SteinMod {
      * @param mouseX the mouse x, in GUI coordinates
      * @param mouseY the mouse y, in GUI coordinates
      * @param partialTicks the frame's partial tick
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.ScreenDraw.Pre} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default void beforeDrawScreen(Object screen, int mouseX, int mouseY, float partialTicks) {}
 
     /**
@@ -77,7 +112,10 @@ public interface SteinMod {
      * @param mouseX the mouse x, in GUI coordinates
      * @param mouseY the mouse y, in GUI coordinates
      * @param partialTicks the frame's partial tick
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.ScreenDraw.Post} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default void afterDrawScreen(Object screen, int mouseX, int mouseY, float partialTicks) {}
 
     /**
@@ -86,7 +124,10 @@ public interface SteinMod {
      *
      * @param screen the open screen (GuiScreen)
      * @return true to keep the screen from receiving the event
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.ScreenMouse.Pre} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default boolean onGuiMouseInput(Object screen) {
         return false;
     }
@@ -97,7 +138,10 @@ public interface SteinMod {
      *
      * @param message the message (IChatComponent), as the previous mod returned it
      * @return the message (the same one or another IChatComponent), or null to discard it
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.ChatReceived} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default Object onChat(Object message) {
         return message;
     }
@@ -113,6 +157,7 @@ public interface SteinMod {
      * @return the message to show (the same one or another IChatComponent), or null to keep it out
      */
     @Experimental(since = "0.1.36")
+    @Deprecated
     default Object onChatLine(Object message, int id) {
         return message;
     }
@@ -131,6 +176,7 @@ public interface SteinMod {
      * @param alpha how visible the row is now (0 to 255; it fades on the closed chat)
      */
     @Experimental(since = "0.1.36")
+    @Deprecated
     default void onChatRowDrawn(Object message, int x, int y, int width, int alpha) {}
 
     /**
@@ -143,6 +189,7 @@ public interface SteinMod {
      * @return true to keep the key from the screen
      */
     @Experimental(since = "0.1.36")
+    @Deprecated
     default boolean onGuiKey(Object screen, char c, int key) {
         return false;
     }
@@ -158,11 +205,18 @@ public interface SteinMod {
      * @return true to keep the game from running it
      */
     @Experimental(since = "0.1.36")
+    @Deprecated
     default boolean onChatClick(Object screen, Object component) {
         return false;
     }
 
-    /** Joining a server or world has completed (S01PacketJoinGame handled). */
+    /**
+     * Joining a server or world has completed (S01PacketJoinGame handled).
+     *
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.ServerJoined} event; this
+     *     callback is called through it until it is removed.
+     */
+    @Deprecated
     default void onJoinGame() {}
 
     /**
@@ -205,7 +259,10 @@ public interface SteinMod {
      * @param screen the screen (GuiScreen)
      * @param buttons its button list (GuiButton): the mod may add its own, with ids far from the
      *     game's
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.ScreenInit.Post} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default void onGuiInit(Object screen, List<Object> buttons) {}
 
     /**
@@ -215,7 +272,10 @@ public interface SteinMod {
      * @param screen the screen (GuiScreen)
      * @param button the clicked button (GuiButton)
      * @return true to keep the click (the screen does not receive it)
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.ScreenAction.Pre} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default boolean onGuiAction(Object screen, Object button) {
         return false;
     }
@@ -230,7 +290,10 @@ public interface SteinMod {
      * @param partialTicks the frame's partial tick
      * @param useFovSetting true for the world's field of view, false for the hand's
      * @return the field of view to use, in degrees
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.FovCompute} event; this callback
+     *     is called through it until it is removed.
      */
+    @Deprecated
     default float onFov(float fov, float partialTicks, boolean useFovSetting) {
         return fov;
     }
@@ -241,23 +304,35 @@ public interface SteinMod {
      *
      * @param modifier the factor so far (1 = unchanged)
      * @return the factor to use (1 = the option's field of view, unchanged)
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.FovFactor} event; this callback
+     *     is called through it until it is removed.
      */
+    @Deprecated
     default float onFovModifier(float modifier) {
         return modifier;
     }
 
     /**
-     * Before the block and item atlas (TextureMap) is built, on every resource reload — Forge's
-     * TextureStitchEvent.Pre: the mod registers textures (TextureMap.registerSprite). A texture
-     * with a path under mcpatcher/ or optifine/ comes from assets/&lt;domain&gt;/&lt;path&gt;.png
-     * (without the leading textures/). May come before afterStartGame (the first load happens
-     * inside startGame).
+     * Before the block and item atlas (TextureMap) is built, on every resource reload: the mod
+     * registers textures (TextureMap.registerSprite). A texture in the resource packs' custom
+     * texture folders (a path under mcpatcher/ or optifine/) comes from
+     * assets/&lt;domain&gt;/&lt;path&gt;.png (without the leading textures/). May come before
+     * afterStartGame (the first load happens inside startGame).
      *
      * @param textureMap the atlas being built (TextureMap)
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.AtlasStitch} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default void onTextureStitch(Object textureMap) {}
 
-    /** Models and atlas ready, on every resource reload (end of Forge's ModelBakeEvent). */
+    /**
+     * Models and atlas ready, on every resource reload (end of Forge's ModelBakeEvent).
+     *
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.ResourcesReloaded} event; this
+     *     callback is called through it until it is removed.
+     */
+    @Deprecated
     default void onModelsReloaded() {}
 
     /**
@@ -268,7 +343,10 @@ public interface SteinMod {
      * @param stack the item (ItemStack)
      * @param model the model so far (IBakedModel)
      * @return the model (IBakedModel) to use
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.ItemModelSelect} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default Object onItemModel(Object stack, Object model) {
         return model;
     }
@@ -282,7 +360,10 @@ public interface SteinMod {
      * @param overlay null, or the layer name ("overlay")
      * @param location the texture so far (ResourceLocation)
      * @return the ResourceLocation to use
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.ArmorTexture} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default Object onArmorTexture(Object stack, int layer, String overlay, Object location) {
         return location;
     }
@@ -299,7 +380,10 @@ public interface SteinMod {
      * @param pos its position (BlockPos)
      * @param model the model so far (IBakedModel)
      * @return the model (IBakedModel) to use
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.BlockModelSelect} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default Object onBlockModel(Object world, Object state, Object pos, Object model) {
         return model;
     }
@@ -311,7 +395,10 @@ public interface SteinMod {
      *
      * @param target the targeted entity (Entity)
      * @return true to cancel the hit (nothing goes to the server)
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.AttackEntity} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default boolean onAttackEntity(Object target) {
         return false;
     }
@@ -329,6 +416,7 @@ public interface SteinMod {
      * @return true to cancel the interaction
      */
     @Experimental(since = "0.1.15")
+    @Deprecated
     default boolean onInteractEntity(Object target) {
         return false;
     }
@@ -348,6 +436,7 @@ public interface SteinMod {
      * @return true to cancel: nothing changes and nothing goes to the server
      */
     @Experimental(since = "0.1.15")
+    @Deprecated
     default boolean onWindowClick(int windowId, int slot, int button, int mode) {
         return false;
     }
@@ -362,6 +451,7 @@ public interface SteinMod {
      * @param stack the item now in the slot (ItemStack), or null if it was emptied
      */
     @Experimental(since = "0.1.15")
+    @Deprecated
     default void onSlotChanged(int windowId, int slot, Object stack) {}
 
     /**
@@ -371,6 +461,7 @@ public interface SteinMod {
      * @param windowId the window
      */
     @Experimental(since = "0.1.15")
+    @Deprecated
     default void onWindowItems(int windowId) {}
 
     /**
@@ -387,6 +478,7 @@ public interface SteinMod {
      * @return true to not show the effect
      */
     @Experimental(since = "0.1.15")
+    @Deprecated
     default boolean onEntityHurt(Object entity) {
         return false;
     }
@@ -397,6 +489,7 @@ public interface SteinMod {
      * files and nothing else — no drawing, network or screens. It has to be fast.
      */
     @Experimental(since = "0.1.16")
+    @Deprecated
     default void onShutdown() {}
 
     /**
@@ -409,6 +502,7 @@ public interface SteinMod {
      * @param reason the reason, without colors
      */
     @Experimental(since = "0.1.16")
+    @Deprecated
     default void onDisconnected(String address, String reason) {}
 
     /**
@@ -426,6 +520,7 @@ public interface SteinMod {
      * @param entity the entity (Entity)
      */
     @Experimental(since = "0.1.15")
+    @Deprecated
     default void onEntityDeath(Object entity) {}
 
     /**
@@ -445,6 +540,7 @@ public interface SteinMod {
      * @param newAbsorption the absorption now
      */
     @Experimental(since = "0.1.15")
+    @Deprecated
     default void onHealthChanged(
             Object entity,
             float oldHealth,
@@ -462,7 +558,10 @@ public interface SteinMod {
      *
      * @param entity the entity about to be drawn (Entity)
      * @return true to not draw it
+     * @deprecated Use {@link dev.xavier.stein.loader.api.draw.EntityAppearance} ({@code hidden()});
+     *     this callback is called through it until it is removed.
      */
+    @Deprecated
     default boolean onHideEntity(Object entity) {
         return false;
     }
@@ -482,7 +581,10 @@ public interface SteinMod {
      *
      * @param entity the entity about to be drawn (Entity)
      * @return true to draw it as a ghost
+     * @deprecated Use {@link dev.xavier.stein.loader.api.draw.EntityAppearance} ({@code ghost()});
+     *     this callback is called through it until it is removed.
      */
+    @Deprecated
     default boolean onGhostEntity(Object entity) {
         return false;
     }
@@ -497,6 +599,7 @@ public interface SteinMod {
      * @return true to leave the game's box out
      */
     @Experimental(since = "0.1.36")
+    @Deprecated
     default boolean onHideGameHitbox(Object entity) {
         return false;
     }
@@ -515,6 +618,7 @@ public interface SteinMod {
      * @return the color to use (ARGB; 0: none)
      */
     @Experimental(since = "0.1.35")
+    @Deprecated
     default int onEntityColor(Object entity, int color) {
         return color;
     }
@@ -530,7 +634,10 @@ public interface SteinMod {
      * @param scoreboard the Scoreboard
      * @param objective the list's ScoreObjective, or null
      * @return true when the mod drew: the game does not draw its own
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.PlayerListDraw} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default boolean onPlayerList(Object overlay, int width, Object scoreboard, Object objective) {
         return false;
     }
@@ -543,7 +650,10 @@ public interface SteinMod {
      * @param playerInfo the player in the list (NetworkPlayerInfo)
      * @param name the name so far
      * @return the name to show
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.PlayerListName} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default String onPlayerListName(Object playerInfo, String name) {
         return name;
     }
@@ -556,7 +666,10 @@ public interface SteinMod {
      * @param entity the entity (EntityLivingBase)
      * @param name the name (IChatComponent)
      * @return the name to show (IChatComponent)
+     * @deprecated Use the {@link dev.xavier.stein.loader.api.event.NameLabelText} event; this
+     *     callback is called through it until it is removed.
      */
+    @Deprecated
     default Object onNametag(Object entity, Object name) {
         return name;
     }
@@ -571,6 +684,7 @@ public interface SteinMod {
      * @param partialTicks the frame's partial tick
      */
     @Experimental(since = "0.1.14")
+    @Deprecated
     default void onRenderWorld(float partialTicks) {}
 
     /**
@@ -583,6 +697,7 @@ public interface SteinMod {
      * @param data a copy of the bytes
      */
     @Experimental(since = "0.1.14")
+    @Deprecated
     default void onCustomPayload(String channel, byte[] data) {}
 
     /**
@@ -594,6 +709,7 @@ public interface SteinMod {
      * @return the message to send (the same or another), or null to send nothing
      */
     @Experimental(since = "0.1.14")
+    @Deprecated
     default String onSendChat(String message) {
         return message;
     }
@@ -607,6 +723,7 @@ public interface SteinMod {
      * @return the sound to play (ISound, the same or another), or null to not play
      */
     @Experimental(since = "0.1.14")
+    @Deprecated
     default Object onPlaySound(Object sound) {
         return sound;
     }

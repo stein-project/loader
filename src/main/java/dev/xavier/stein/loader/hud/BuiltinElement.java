@@ -9,6 +9,7 @@
 package dev.xavier.stein.loader.hud;
 
 import dev.xavier.stein.loader.api.HudElement;
+import dev.xavier.stein.loader.api.event.HudElementDraw;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -32,6 +33,14 @@ abstract class BuiltinElement implements HudElement {
     @Override
     public void optionsChanged() {
         HudPersistence.save();
+    }
+
+    /**
+     * The game's HUD element this part is, for the HudElementDraw event (null: none). Health,
+     * hunger and experience are one part here, announced as STATUS.
+     */
+    HudElementDraw.Element hudPart() {
+        return null;
     }
 
     static FontRenderer font() {

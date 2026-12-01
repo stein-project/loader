@@ -59,7 +59,7 @@ final class LoaderConfig {
         this.configFile = configFile;
     }
 
-    void read() {
+    private void addDisabledOption() {
         // Measurement: -Dsteinloader.disable=id1,id2 disables mods for this run only.
         String extra = LoaderOptions.DISABLE;
         if (extra != null) {
@@ -69,6 +69,10 @@ final class LoaderConfig {
                 }
             }
         }
+    }
+
+    void read() {
+        addDisabledOption();
         if (!configFile.isFile()) {
             return;
         }

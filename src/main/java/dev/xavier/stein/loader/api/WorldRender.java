@@ -33,8 +33,8 @@ import dev.xavier.stein.loader.api.spi.RenderBackend;
  * gets thinner with distance like everything else in the world. Colors are ARGB ({@code
  * 0xAARRGGBB}). Every shape is visible from both sides.
  *
- * <p>The same drawing works on Stein GFX and on the game's fixed-function pipeline: the Loader
- * draws it through the game's own path. Drawing with OpenGL, {@code GlStateManager} or the {@code
+ * <p>The same drawing works on both of Stein GFX's backends (Vulkan and OpenGL): the Loader draws
+ * it through the game's own path. Drawing with OpenGL, {@code GlStateManager} or the {@code
  * Tessellator} directly is not supported.
  */
 @Experimental(since = "0.1.24")

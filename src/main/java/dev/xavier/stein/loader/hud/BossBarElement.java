@@ -11,6 +11,7 @@ package dev.xavier.stein.loader.hud;
 import dev.xavier.stein.bridge.hooks.VanillaHud;
 import dev.xavier.stein.loader.api.HudPlacement;
 import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.event.HudElementDraw;
 import dev.xavier.stein.ui.Ui;
 
 import net.minecraft.client.Minecraft;
@@ -29,6 +30,11 @@ import java.util.List;
  * only; name on top and percentage.
  */
 final class BossBarElement extends BuiltinElement {
+
+    @Override
+    HudElementDraw.Element hudPart() {
+        return HudElementDraw.Element.BOSS;
+    }
 
     /** Width of the game's bar. */
     private static final int BAR = 182;

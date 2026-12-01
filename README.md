@@ -11,10 +11,10 @@ panel.
   event.
 - **Java 25.** Mods are written with modern Java and readable game names (`Minecraft.getMinecraft()`), like Forge
   mods, and are translated to the game's names at build time.
-- **Drawing goes through the API.** `Render` (screen), `WorldRender` (world) and `Mesh` draw the same on Stein GFX
-  and on the game's fixed-function pipeline. The Loader adapts each mod to Stein Bridge when it loads it (`ModPatch`),
-  but a mod that calls old fixed-function OpenGL directly (`glBegin`, `glNewList`...) is left out on Stein GFX and
-  listed as incompatible, instead of closing the game.
+- **Drawing goes through the API.** `Render` (screen), `WorldRender` (world) and `Mesh` draw on Stein GFX, the only
+  renderer (Vulkan or OpenGL 4.1+). The Loader adapts each mod to Stein Bridge when it loads it (`ModPatch`), but a
+  mod that calls old fixed-function OpenGL directly (`glBegin`, `glNewList`...) is left out and listed as
+  incompatible, instead of closing the game.
 
 Want to write a mod? Start with the **[Stein SDK](https://github.com/Stein-Project/sdk)**.
 

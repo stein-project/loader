@@ -29,7 +29,7 @@ import java.nio.charset.StandardCharsets;
  *
  * <ul>
  *   <li>onRenderWorld and onOverlay: one of each shape of the Render API (WorldRender, Render,
- *       Mesh) around a point in front of the player — the screenshots of both pipelines compare
+ *       Mesh) around a point in front of the player — the screenshots of both backends compare
  *       them;
  *   <li>onCustomPayload: counts plugin packets and writes the first channels;
  *   <li>onPlaySound: counts sounds and writes the first ones;

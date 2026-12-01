@@ -11,6 +11,7 @@ package dev.xavier.stein.loader.hud;
 import dev.xavier.stein.bridge.hooks.VanillaHud;
 import dev.xavier.stein.loader.api.HudPlacement;
 import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.event.HudElementDraw;
 
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
@@ -26,6 +27,11 @@ import java.util.List;
  * last second; with a record playing, rainbow.
  */
 final class ActionBarElement extends BuiltinElement {
+
+    @Override
+    HudElementDraw.Element hudPart() {
+        return HudElementDraw.Element.ACTION_BAR;
+    }
 
     private String text = "";
     private int color;

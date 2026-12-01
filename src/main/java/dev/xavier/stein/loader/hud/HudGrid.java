@@ -15,6 +15,8 @@ import dev.xavier.stein.loader.ModProfile;
 import dev.xavier.stein.loader.ModTimes;
 import dev.xavier.stein.loader.api.HudElement;
 import dev.xavier.stein.loader.api.Keys;
+import dev.xavier.stein.loader.api.event.HudElementDraw;
+import dev.xavier.stein.loader.api.event.spi.EventBus;
 import dev.xavier.stein.loader.gui.PanelScreen;
 import dev.xavier.stein.loader.render.LoaderRender;
 import dev.xavier.stein.ui.KeyCodes;
@@ -49,6 +51,9 @@ import java.util.function.Predicate;
  * leaves only those, as in the game without mods.
  */
 public final class HudGrid {
+
+    /** The typed events' dispatcher (HudElementDraw for the game's parts on the grid). */
+    private static final EventBus EVENTS = EventBus.get();
 
     /**
      * Free border around the screen and minimum distance between two elements, in GUI pixels.
@@ -331,6 +336,14 @@ public final class HudGrid {
                     Surface.draw(box[0], box[1] + box[3] - bh, box[2], bh, a);
                 }
             }
+            // The game's own parts are announced with their box on the grid (HudElementDraw).
+            HudElementDraw.Element part =
+                    !preview && e instanceof BuiltinElement b ? b.hudPart() : null;
+            if (part != null
+                    && EVENTS.hudElementDrawPre(
+                            part, box[0], box[1], box[2], box[3], partialTicks)) {
+                return true; // a listener draws it its own way
+            }
             GlStateManager.pushMatrix();
             GlStateManager.translate(box[0] + in, box[1] + in, 0.0F);
             if (s != 1.0F) {
@@ -344,6 +357,9 @@ public final class HudGrid {
                 // What the element left (an unmatched push, a state) goes before the grid pops.
                 LoaderRender.INSTANCE.nextSession();
                 GlStateManager.popMatrix();
+            }
+            if (part != null) {
+                EVENTS.hudElementDrawPost(part, box[0], box[1], box[2], box[3], partialTicks);
             }
             return true;
         } catch (RuntimeException | LinkageError ex) {

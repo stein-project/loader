@@ -25,10 +25,9 @@ import dev.xavier.stein.loader.api.spi.Host;
  * sneaking). The own label follows the same rules a teammate's would, and never shows in first
  * person or on the inventory's player.
  *
- * <p>The labels are drawn by the Stein renderer, on Vulkan and OpenGL alike (and on the
- * fixed-function fallback), with the same caching as the game's look: setting a style costs nothing
- * per frame beyond the extra shapes. Labels of a renderer that draws the name its own way (some
- * mods' entities) keep their look.
+ * <p>The labels are drawn by the Stein renderer, on Vulkan and OpenGL alike, with the same caching
+ * as the game's look: setting a style costs nothing per frame beyond the extra shapes. Labels of a
+ * renderer that draws the name its own way (some mods' entities) keep their look.
  *
  * <p>Global: there is one style in the game, not one per mod, and the last call wins. Every option
  * starts at the game's look; a mod that offers them should start there too. Call from the game

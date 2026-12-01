@@ -1,0 +1,10 @@
+{
+  "id": "mixinedge",
+  "name": "Mixin Edge Test",
+  "version": "1.0.0",
+  "author": "X4vieer",
+  "description": "Test of the mixin failure guard's ways out (bench only).",
+  "entry": "dev.xavier.stein.mixinedge.MixinEdge",
+  "loader": "0.1.35",
+  "mixins": ["mixinedge.mixins.json"]
+}

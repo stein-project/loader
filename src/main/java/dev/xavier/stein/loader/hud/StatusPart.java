@@ -12,6 +12,7 @@ import dev.xavier.stein.bridge.hooks.VanillaHud;
 import dev.xavier.stein.gfx.SteinGlTrack;
 import dev.xavier.stein.loader.api.HudPlacement;
 import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.event.HudElementDraw;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -34,6 +35,11 @@ import java.util.List;
  * orb 30), horizontal or vertical.
  */
 final class StatusPart extends VanillaPart {
+
+    @Override
+    HudElementDraw.Element hudPart() {
+        return HudElementDraw.Element.STATUS;
+    }
 
     private static final ResourceLocation ORB =
             new ResourceLocation("textures/entity/experience_orb.png");

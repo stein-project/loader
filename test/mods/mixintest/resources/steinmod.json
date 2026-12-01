@@ -1,0 +1,11 @@
+{
+  "id": "mixintest",
+  "name": "Mixin Test",
+  "version": "1.0.0",
+  "author": "X4vieer",
+  "description": "Test of the Mixin launch (bench only).",
+  "entry": "dev.xavier.stein.mixintest.MixinTest",
+  "loader": "0.1.35",
+  "mixins": ["mixintest.mixins.json"],
+  "priority": 1000
+}
