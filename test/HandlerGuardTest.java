@@ -25,7 +25,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 /**
- * The failure guard (HandlerGuard and HandlerExits, D12) on a class built here, without the game or
+ * The failure guard (HandlerGuard and HandlerExits) on a class built here, without the game or
  * Mixin: each kind of handler runs while its mod is on; while it is off (or after its first
  * exception) each takes the right way out; and what the original operation throws inside a handler
  * passes through without blaming the mod. Exits 0 when all is well, 1 on failure.

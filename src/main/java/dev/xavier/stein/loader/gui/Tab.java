@@ -23,9 +23,8 @@ import net.minecraft.client.resources.I18n;
 import org.lwjgl.input.Mouse;
 
 /**
- * The Stein Loader tab on the right edge of the main menu, the pause menu and the options (like
- * LiteLoader's), at the middle of the screen height. The version lines of the main menu sit in the
- * bottom-left corner, like Forge's (Loader.mainMenuBranding).
+ * The Stein Loader tab on the right edge of the main menu, the pause menu and the options, at the
+ * middle of the screen height. The version lines of the main menu sit in the bottom-left corner.
  */
 public final class Tab {
 

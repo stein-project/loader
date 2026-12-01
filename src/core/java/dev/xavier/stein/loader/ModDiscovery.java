@@ -95,7 +95,7 @@ final class ModDiscovery {
             try {
                 // A .jar copy: mods that scan themselves only recognize a jar by its extension.
                 URL url = ModCache.url(m.file, m.patch, gameDir);
-                // D20: drawing goes through the Stein API only. A mod that calls OpenGL, the GL
+                // Drawing goes through the Stein API only. A mod that calls OpenGL, the GL
                 // state cache or the Tessellator directly (mixins included) draws nothing or
                 // breaks the recorded frame: it stays out, in the list, with the first call found.
                 // Read from the jar as built (ModPatch would hide some calls).

@@ -16,9 +16,8 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * One event point: its listeners in order (D14: lower priority first, then mod id, then
- * registration), the array the firing walks (the suspended owners left out), and the reused event
- * object (D16).
+ * One event point: its listeners in order (lower priority first, then mod id, then registration),
+ * the array the firing walks (the suspended owners left out), and the reused event object.
  *
  * <p>Registering, removing and suspending copy the arrays (rare); firing reads one field. With no
  * active listener, {@link #any()} is false and the Loader does not even fill the event. The event

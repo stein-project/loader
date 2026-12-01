@@ -32,7 +32,7 @@ import java.util.zip.ZipFile;
 /**
  * The mods in the mods folder of the game directory.
  *
- * <p>Each mod is a {@code .steinmod} file — a jar with another extension: old Forge tries to load
+ * <p>Each mod is a {@code .steinmod} file — a jar with another extension: other loaders try to load
  * every {@code .jar} in the mods folder and used to break on ours. It describes the mod in a {@code
  * steinmod.json} at the root:
  *
@@ -56,8 +56,8 @@ import java.util.zip.ZipFile;
  *
  * <p>Nothing disappears silently: what does not get in comes back as a rejected {@link ModInfo},
  * with the reason, for the mod list to show. Only what is ours is looked at — {@code .steinmod},
- * and {@code .jar} only if it has {@code steinmod.json} inside. A Forge mod or one from another
- * loader is none of our business and does not appear in the list.
+ * and {@code .jar} only if it has {@code steinmod.json} inside. A mod for another loader is none of
+ * our business and does not appear in the list.
  */
 final class ModScanner {
 

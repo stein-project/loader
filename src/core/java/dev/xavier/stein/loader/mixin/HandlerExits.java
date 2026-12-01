@@ -26,8 +26,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The way out of a mod's handler while the mod is off or failed (D12, D13): the code that leaves
- * the game as if the mod were not there.
+ * The way out of a mod's handler while the mod is off or failed: the code that leaves the game as
+ * if the mod were not there.
  *
  * <ul>
  *   <li>{@code @Inject}, {@code @ModifyArgs}: return.

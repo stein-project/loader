@@ -16,3 +16,4 @@ crash-reports/
 
 # The Gradle wrapper is what lets "./gradlew build" run without Gradle installed.
 !gradle/wrapper/gradle-wrapper.jar
+__pycache__/

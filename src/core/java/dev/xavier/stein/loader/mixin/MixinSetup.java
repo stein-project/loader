@@ -40,9 +40,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Starts Mixin for the mods that bring mixins, before the first game class loads (D8): reads and
- * checks their configurations ({@link MixinScan}: D10, D11), registers them in priority order
- * (D14), installs the failure guard (D12) and hands the transformer to the game's class loader.
+ * Starts Mixin for the mods that bring mixins, before the first game class loads: reads and checks
+ * their configurations ({@link MixinScan}), registers them in priority order, installs the failure
+ * guard and hands the transformer to the game's class loader.
  *
  * <p>With no mod bringing mixins, Mixin does not even start: the game loads exactly as before.
  */
@@ -88,7 +88,7 @@ public final class MixinSetup implements HandlerGuard.Owners {
 
     /**
      * Step 1, before the mods' jars join the class loader: refuses the mods whose mixins can never
-     * work (D10, D11) or whose configuration is unreadable.
+     * work or whose configuration is unreadable.
      */
     public void check() {
         try {
@@ -208,7 +208,7 @@ public final class MixinSetup implements HandlerGuard.Owners {
             loader.transformer(null);
             return;
         }
-        // The mods come in start order (D14: priority, then dependencies, then id); Mixin orders
+        // The mods come in start order (priority, then dependencies, then id); Mixin orders
         // the mixins by the priority each configuration gets (configBytes).
         String[] ids = new String[active.size()];
         for (int i = 0; i < ids.length; i++) {
@@ -302,8 +302,8 @@ public final class MixinSetup implements HandlerGuard.Owners {
     }
 
     /**
-     * Transforming a class threw (D12): it loads untransformed and every mod whose mixins target it
-     * stops for good.
+     * Transforming a class threw: it loads untransformed and every mod whose mixins target it stops
+     * for good.
      */
     private void transformFailed(String name, Throwable error) {
         String internal = name.replace('.', '/');
@@ -456,8 +456,8 @@ public final class MixinSetup implements HandlerGuard.Owners {
     }
 
     /**
-     * The mixin configuration with the mod's priority (D14) where the file does not set one: Mixin
-     * reads it through the service. Null for any other file.
+     * The mixin configuration with the mod's priority where the file does not set one: Mixin reads
+     * it through the service. Null for any other file.
      */
     byte[] configBytes(String name) {
         BootMod m = configOwner.get(name);

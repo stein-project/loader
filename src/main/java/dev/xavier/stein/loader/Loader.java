@@ -42,9 +42,9 @@ import java.util.Set;
  * the bridge (dev.xavier.stein.bridge.hooks).
  *
  * <p>Enabled mods start in a class loader of their own, a child of the game's; those that bring
- * assets/ join the default resource packs before the first load (as Forge does with each mod's
- * jar). Enabling and disabling is stored in config/steinloader.json and takes effect on the next
- * start: a loaded class does not leave the JVM.
+ * assets/ join the default resource packs before the first load. Enabling and disabling is stored
+ * in config/steinloader.json and takes effect on the next start: a loaded class does not leave the
+ * JVM.
  *
  * <p>Each mod runs isolated: an error in an event is logged (the first few times, with the stack)
  * and the game and the other mods carry on.
@@ -115,8 +115,8 @@ public final class Loader extends LoaderHooks {
 
     /**
      * The Bridge hands over its own listeners (the Lens): they listen through the dispatcher at
-     * {@code Events.LENS_PRIORITY} (D23). Declined with a Bridge too old for this Loader: the
-     * Bridge then calls every listener itself, and beforeStartGame says what is wrong.
+     * {@code Events.LENS_PRIORITY}. Declined with a Bridge too old for this Loader: the Bridge then
+     * calls every listener itself, and beforeStartGame says what is wrong.
      */
     @Override
     public boolean adopt(HookSink[] others) {
@@ -204,7 +204,7 @@ public final class Loader extends LoaderHooks {
         Boot.Result boot = Boot.take();
         if (boot != null) {
             // The launch already read the folder and put the mods in the game's class loader,
-            // with their mixins (D8).
+            // with their mixins.
             all.addAll(boot.all());
             shown = ModOrder.forMenu(all);
             List<ModInfo> enabled = new ArrayList<>(boot.enabled());
@@ -271,7 +271,7 @@ public final class Loader extends LoaderHooks {
         if (!m.builtIn() && (on ? config.disabled.remove(m.id) : config.disabled.add(m.id))) {
             config.save();
             if (m.state == ModInfo.State.LOADED) {
-                // Running: it stops (or comes back) now, its mixin handlers too (D13).
+                // Running: it stops (or comes back) now, its mixin handlers too.
                 if (on) {
                     localOff.remove(m.id);
                 } else {
@@ -285,7 +285,7 @@ public final class Loader extends LoaderHooks {
         }
     }
 
-    /** Turned off by the player in this session, while still loaded (D13). */
+    /** Turned off by the player in this session, while still loaded. */
     public boolean offNow(ModInfo m) {
         return m.state == ModInfo.State.LOADED && localOff.contains(m.id);
     }
@@ -430,8 +430,8 @@ public final class Loader extends LoaderHooks {
     private Set<String> serverOff = Collections.emptySet();
 
     /**
-     * Off in this session without a restart: turned off by the player (D13), or a mixin handler of
-     * the mod threw (D12).
+     * Off in this session without a restart: turned off by the player, or a mixin handler of the
+     * mod threw.
      */
     private final Set<String> localOff = new java.util.HashSet<>();
 

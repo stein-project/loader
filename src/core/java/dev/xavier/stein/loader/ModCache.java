@@ -21,10 +21,10 @@ import java.util.Locale;
 
 /**
  * Each mod's classes come from a .jar copy of the .steinmod, in steinloader/cache (outside the mods
- * folder, which Forge scans). Mods that look for their own classes in the file they came from only
- * recognize a jar by its extension (.jar or .zip); with .steinmod they would not find their own
- * classes and stop halfway through initialization. The resources (assets) are still read from the
- * .steinmod itself.
+ * folder, which other loaders scan). Mods that look for their own classes in the file they came
+ * from only recognize a jar by its extension (.jar or .zip); with .steinmod they would not find
+ * their own classes and stop halfway through initialization. The resources (assets) are still read
+ * from the .steinmod itself.
  *
  * <p>A mod that asks for the Bridge's rules ({@link ModInfo#patch}) is adapted when it becomes that
  * copy ({@link ModPatch}): the adaptation runs once, and is only redone when the mod or the rules

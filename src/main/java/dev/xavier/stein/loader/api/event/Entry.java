@@ -30,7 +30,7 @@ final class Entry implements Subscription {
         this.seq = seq;
     }
 
-    /** D14: lower priority first; equal priorities by mod id, then in registration order. */
+    /** Lower priority first; equal priorities by mod id, then in registration order. */
     boolean after(Entry o) {
         if (priority != o.priority) {
             return priority > o.priority;

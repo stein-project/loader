@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The game methods the Bridge rewrote (D10), from {@code steinbridge/rewritten-targets.json} in the
+ * The game methods the Bridge rewrote, from {@code steinbridge/rewritten-targets.json} in the
  * Bridge jar: a mixin that targets one of them would not find what it looks for (the body is the
  * Bridge's, the call was redirected everywhere, or Stein GFX draws it), so the Loader refuses it
  * with the alternative the table gives.

@@ -20,9 +20,9 @@ import java.util.List;
 
 /**
  * The game's class loader (GameClassLoader) without the game: a class whose transformation throws
- * still loads as the files hold it and the failure is reported (D12); the classes Mixin generates
- * ({@code org.spongepowered.asm.synthetic}) are defined here, not taken from the launch's loader;
- * JDK packages come from the platform. Exits 0 when all is well, 1 on failure.
+ * still loads as the files hold it and the failure is reported; the classes Mixin generates ({@code
+ * org.spongepowered.asm.synthetic}) are defined here, not taken from the launch's loader; JDK
+ * packages come from the platform. Exits 0 when all is well, 1 on failure.
  */
 public final class GameClassLoaderTest {
 

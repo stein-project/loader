@@ -10,11 +10,11 @@ package dev.xavier.stein.loader.mixin;
 
 /**
  * The switch of each mod's mixin handlers, read by the code the failure guard puts around every
- * handler (D12, {@link HandlerGuard}): while a mod is off, its handlers do nothing (or let the
- * original value through); the first exception a handler throws turns its mod off.
+ * handler ({@link HandlerGuard}): while a mod is off, its handlers do nothing (or let the original
+ * value through); the first exception a handler throws turns its mod off.
  *
- * <p>The same switch turns a mod's handlers off when the player disables it or a server suspends it
- * (D13). Public because the transformed game classes call it; not part of the API.
+ * <p>The same switch turns a mod's handlers off when the player disables it or a server suspends
+ * it. Public because the transformed game classes call it; not part of the API.
  */
 public final class Guard {
 

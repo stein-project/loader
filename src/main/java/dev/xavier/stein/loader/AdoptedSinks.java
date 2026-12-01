@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The Bridge's own listeners (the Lens) as "system mods" on the typed events (D23): every hook the
+ * The Bridge's own listeners (the Lens) as "system mods" on the typed events: every hook the
  * listener implements becomes a listener of the matching event at {@link Events#LENS_PRIORITY},
  * through the same dispatcher as the mods, so a mod's order relative to the Lens is defined by
  * priority instead of by the classpath. Without the Loader, the Bridge calls the Lens directly.

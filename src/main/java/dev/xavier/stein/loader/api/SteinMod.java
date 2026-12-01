@@ -33,8 +33,7 @@ public interface SteinMod {
     default void beforeStartGame() {}
 
     /**
-     * After startGame: window, resources and options are ready (equivalent to
-     * FMLInitializationEvent).
+     * After startGame: window, resources and options are ready.
      *
      * @deprecated Use the {@link dev.xavier.stein.loader.api.event.GameStarted} event; this
      *     callback is called through it until it is removed.
@@ -253,8 +252,7 @@ public interface SteinMod {
     default void onResume() {}
 
     /**
-     * Game screen built (after initGui, and again when the window is resized), like Forge's
-     * InitGuiEvent.Post.
+     * Game screen built (after initGui, and again when the window is resized).
      *
      * @param screen the screen (GuiScreen)
      * @param buttons its button list (GuiButton): the mod may add its own, with ids far from the
@@ -266,8 +264,7 @@ public interface SteinMod {
     default void onGuiInit(Object screen, List<Object> buttons) {}
 
     /**
-     * Button clicked on a screen, before the screen's actionPerformed, like Forge's
-     * ActionPerformedEvent.Pre.
+     * Button clicked on a screen, before the screen's actionPerformed.
      *
      * @param screen the screen (GuiScreen)
      * @param button the clicked button (GuiButton)
@@ -281,10 +278,10 @@ public interface SteinMod {
     }
 
     /**
-     * The frame's field of view, after the game's own calculations (EntityRenderer.getFOVModifier),
-     * like Forge's EntityViewRenderEvent.FOVModifier. Called more than once per frame: with
-     * useFovSetting, the world one (derived from the player's FOV option); without, the hand one
-     * (70). Mods receive, in order, the value returned by the previous one.
+     * The frame's field of view, after the game's own calculations (EntityRenderer.getFOVModifier).
+     * Called more than once per frame: with useFovSetting, the world one (derived from the player's
+     * FOV option); without, the hand one (70). Mods receive, in order, the value returned by the
+     * previous one.
      *
      * @param fov the field of view so far, in degrees
      * @param partialTicks the frame's partial tick
@@ -300,7 +297,7 @@ public interface SteinMod {
 
     /**
      * The player's FOV factor — speed, sprinting, drawn bow (AbstractClientPlayer.getFovModifier)
-     * —, which the game smooths every tick; like Forge's FOVUpdateEvent.
+     * —, which the game smooths every tick.
      *
      * @param modifier the factor so far (1 = unchanged)
      * @return the factor to use (1 = the option's field of view, unchanged)
@@ -327,7 +324,7 @@ public interface SteinMod {
     default void onTextureStitch(Object textureMap) {}
 
     /**
-     * Models and atlas ready, on every resource reload (end of Forge's ModelBakeEvent).
+     * Models and atlas ready, on every resource reload, after the models are baked.
      *
      * @deprecated Use the {@link dev.xavier.stein.loader.api.event.ResourcesReloaded} event; this
      *     callback is called through it until it is removed.
@@ -352,8 +349,8 @@ public interface SteinMod {
     }
 
     /**
-     * Texture of a worn armor piece (LayerArmorBase; Forge's ForgeHooksClient.getArmorTexture):
-     * layer 1, or 2 on the leggings; overlay null, or the layer name ("overlay", dyed leather).
+     * Texture of a worn armor piece (LayerArmorBase.getArmorResource): layer 1, or 2 on the
+     * leggings; overlay null, or the layer name ("overlay", dyed leather).
      *
      * @param stack the armor piece (ItemStack)
      * @param layer 1, or 2 for the leggings
@@ -390,8 +387,7 @@ public interface SteinMod {
 
     /**
      * Player's hit on an entity by click (PlayerControllerMP.attackEntity in Minecraft.clickMouse),
-     * before it goes to the server — Forge's AttackEntityEvent, on the client. The arm has already
-     * swung.
+     * before it goes to the server. The arm has already swung.
      *
      * @param target the targeted entity (Entity)
      * @return true to cancel the hit (nothing goes to the server)
@@ -405,8 +401,7 @@ public interface SteinMod {
 
     /**
      * Right click on an entity (the two interactions of Minecraft.rightClickMouse), before it goes
-     * to the server — Forge's EntityInteractEvent, on the client. Hits sent through {@link
-     * Targeting#interact} do not pass through here.
+     * to the server. Hits sent through {@link Targeting#interact} do not pass through here.
      *
      * <p>If cancelled, nothing goes to the server and the click carries on as if there were no
      * entity under the crosshair: the held item is used (blocking with the sword, eating,
@@ -666,10 +661,10 @@ public interface SteinMod {
 
     /**
      * The world has just been drawn — blocks, entities, particles and the translucent layer —,
-     * before the upper clouds and the hand: the place to draw in the world (boxes, lines, markers),
-     * like Forge's RenderWorldLastEvent. The matrix is the camera's, with the origin at the
-     * player's eye: add the camera entity's interpolated position to whatever you want to draw at a
-     * world location. Once per frame. Leave the GL state as you found it.
+     * before the upper clouds and the hand: the place to draw in the world (boxes, lines, markers).
+     * The matrix is the camera's, with the origin at the player's eye: add the camera entity's
+     * interpolated position to whatever you want to draw at a world location. Once per frame. Leave
+     * the GL state as you found it.
      *
      * @param partialTicks the frame's partial tick
      */
@@ -692,8 +687,8 @@ public interface SteinMod {
 
     /**
      * What the player is about to send — chat message or command ("/..."), before it leaves for the
-     * server: the place for a client-only command, like Forge's ClientChatEvent. Mods receive, in
-     * order, the message returned by the previous one.
+     * server: the place for a client-only command. Mods receive, in order, the message returned by
+     * the previous one.
      *
      * @param message the message or command, as the previous mod returned it
      * @return the message to send (the same or another), or null to send nothing
@@ -705,9 +700,8 @@ public interface SteinMod {
     }
 
     /**
-     * A sound about to play (ISound), like Forge's PlaySoundEvent: swap it for another, or silence
-     * it. Called for every sound — answer quickly. Mods receive, in order, the sound returned by
-     * the previous one.
+     * A sound about to play (ISound): swap it for another, or silence it. Called for every sound —
+     * answer quickly. Mods receive, in order, the sound returned by the previous one.
      *
      * @param sound the sound (ISound), as the previous mod returned it
      * @return the sound to play (ISound, the same or another), or null to not play

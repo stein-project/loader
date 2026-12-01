@@ -25,10 +25,10 @@ import dev.xavier.stein.loader.api.event.spi.EventHost;
  * s.remove();
  * </pre>
  *
- * <p><b>Order (D14).</b> Lower priority runs first. Without a priority, the listener takes its
- * mod's ({@code "priority"} in steinmod.json, default {@value #DEFAULT_PRIORITY}); equal priorities
- * run in mod id order, then in registration order. The Lens (the Bridge's visual options) listens
- * at {@value #LENS_PRIORITY}: a mod that must act before it uses a lower priority.
+ * <p><b>Order.</b> Lower priority runs first. Without a priority, the listener takes its mod's
+ * ({@code "priority"} in steinmod.json, default {@value #DEFAULT_PRIORITY}); equal priorities run
+ * in mod id order, then in registration order. The Lens (the Bridge's visual options) listens at
+ * {@value #LENS_PRIORITY}: a mod that must act before it uses a lower priority.
  *
  * <p><b>Ownership.</b> A listener belongs to the mod that registered it: when the mod is turned off
  * (by the player, by the server, or because one of its mixins failed), its listeners stop with it,

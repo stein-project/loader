@@ -415,7 +415,7 @@ public final class LoaderScreen extends GuiScreen {
             return "§c" + I18n.format("steinloader.state.rejected");
         }
         if (s == ModInfo.State.LOADED) {
-            // Turned off while running: it stopped at once (D13).
+            // Turned off while running: it stopped at once.
             return wanted
                     ? "§a" + I18n.format("steinloader.state.loaded")
                     : "§7" + I18n.format("steinloader.state.disabled");

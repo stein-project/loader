@@ -91,7 +91,7 @@ public final class ModInfo {
 
     /**
      * {@code "priority"} in steinmod.json (default 1000): the order of its mixins (higher applies
-     * later) and of its events (lower runs first); ties by dependencies, then id (D14).
+     * later) and of its events (lower runs first); ties by dependencies, then id.
      */
     int priority = dev.xavier.stein.loader.launch.BootMod.DEFAULT_PRIORITY;
 
@@ -103,7 +103,7 @@ public final class ModInfo {
         return !mixins.isEmpty();
     }
 
-    /** The mod's priority (D14). */
+    /** The mod's priority. */
     public int priority() {
         return priority;
     }

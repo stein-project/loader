@@ -29,9 +29,8 @@ import java.util.zip.ZipFile;
 
 /**
  * Reads a mod's mixins from its jar before Mixin sees them, to refuse what can never work with a
- * clear reason: a mixin into Stein's own classes (D11) or into a method the Bridge rewrote (D10).
- * It also keeps what the failure guard needs later: each configuration's package and each mixin's
- * refmap entries.
+ * clear reason: a mixin into Stein's own classes or into a method the Bridge rewrote. It also keeps
+ * what the failure guard needs later: each configuration's package and each mixin's refmap entries.
  */
 final class MixinScan {
 
@@ -232,7 +231,7 @@ final class MixinScan {
         for (String sel : atTargets(a)) {
             String mapped = refs.getOrDefault(sel, sel);
             if (mapped.startsWith("Lorg/lwjgl/") || mapped.startsWith("org/lwjgl/")) {
-                // D20: OpenGL and the window belong to Stein GFX
+                // OpenGL and the window belong to Stein GFX
                 r.fail("steinloader.fail.rewritten.lwjgl", simple(mixin), mapped);
                 return;
             }

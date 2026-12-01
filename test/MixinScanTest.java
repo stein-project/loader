@@ -23,9 +23,9 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 
 /**
- * The launch's checks of mods' mixins (MixinScan), without the game: a mixin into Stein's classes
- * (D11), into a method Stein GFX draws, through a call the Bridge redirects everywhere or only in
- * some methods (D10), into OpenGL (D20), and what passes. Exits 0 when all is well, 1 on failure.
+ * The launch's checks of mods' mixins (MixinScan), without the game: a mixin into Stein's classes,
+ * into a method Stein GFX draws, through a call the Bridge redirects everywhere or only in some
+ * methods, into OpenGL, and what passes. Exits 0 when all is well, 1 on failure.
  */
 public final class MixinScanTest {
 

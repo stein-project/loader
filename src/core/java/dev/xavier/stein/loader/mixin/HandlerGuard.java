@@ -28,8 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The failure guard (D12): after Mixin merged the mods' handlers into a game class, each handler of
- * a mod gets a check at its start ({@link Guard#off}: the mod is off, take the way out, {@link
+ * The failure guard: after Mixin merged the mods' handlers into a game class, each handler of a mod
+ * gets a check at its start ({@link Guard#off}: the mod is off, take the way out, {@link
  * HandlerExits}) and a catch of everything it throws (the first exception turns the mod off and
  * takes the way out).
  *

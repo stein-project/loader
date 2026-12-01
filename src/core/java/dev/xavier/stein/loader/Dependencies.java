@@ -28,8 +28,8 @@ import java.util.Set;
  * first.
  *
  * <p>The order applies to everything: constructor, beforeStartGame, afterStartGame and every event
- * — whoever is required comes before whoever requires it. Otherwise, lower {@code "priority"} first
- * (D14), then by id, so the order never depends on file names.
+ * — whoever is required comes before whoever requires it. Otherwise, lower {@code "priority"}
+ * first, then by id, so the order never depends on file names.
  */
 final class Dependencies {
 
@@ -87,7 +87,7 @@ final class Dependencies {
     }
 
     /**
-     * Lower {@code "priority"} first (D14); whoever is required comes before whoever requires it;
+     * Lower {@code "priority"} first; whoever is required comes before whoever requires it;
      * otherwise by id. In a cycle, what is left keeps that order (and the log warns).
      */
     private static List<ModInfo> order(List<ModInfo> mods) {

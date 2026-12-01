@@ -55,7 +55,7 @@ public final class GameClassLoader extends URLClassLoader {
 
         /**
          * Transforming {@code name} threw: the class loads as the files hold it, and the mods whose
-         * mixins target it stop (D12).
+         * mixins target it stop.
          */
         void failed(String name, Throwable error);
     }
@@ -289,7 +289,7 @@ public final class GameClassLoader extends URLClassLoader {
             try {
                 bytes = t.transform(name, bytes);
             } catch (Throwable error) {
-                // D12: a mixin that cannot apply stops its mod, not the game; the class loads as it
+                // A mixin that cannot apply stops its mod, not the game; the class loads as it
                 // is in the files.
                 t.failed(name, error);
                 bytes = read(from, path, name);

@@ -18,7 +18,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The Stein Loader's part of the game launch (D8), called by the Bridge's entry point ({@code
+ * The Stein Loader's part of the game launch, called by the Bridge's entry point ({@code
  * dev.xavier.stein.bridge.launch.Main}) before any game class loads:
  *
  * <ol>
@@ -31,8 +31,8 @@ import java.util.List;
  * </ol>
  *
  * <p>Order: the Bridge adapted the game at install time, the mixins apply over that, then the game
- * runs (D7). This class and the rest of the launch run in the application class loader and only
- * touch the JDK, Mixin and ASM.
+ * runs. This class and the rest of the launch run in the application class loader and only touch
+ * the JDK, Mixin and ASM.
  */
 public final class Launch {
 

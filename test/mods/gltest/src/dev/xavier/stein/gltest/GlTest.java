@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.GlStateManager;
 
 /**
  * Test mod that draws with the game's GL state cache directly: the Loader must leave it out under
- * Stein GFX, listed as incompatible with "GlStateManager" as the reason (D20). Never loaded.
+ * Stein GFX, listed as incompatible with "GlStateManager" as the reason. Never loaded.
  */
 public final class GlTest implements SteinMod {
 

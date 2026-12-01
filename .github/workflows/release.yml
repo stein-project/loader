@@ -1,5 +1,5 @@
-# Builds a Loader version and keeps the files (steinloader.jar and stein-loader-api.jar, stein-api.jar and its sources, the licences,
-# SHA256SUMS) as a workflow artifact. It publishes nothing on its own: players get the Loader
+# Builds a Loader version and keeps the files (steinloader.jar and stein-loader-api.jar, stein-api.jar and its sources, api.json (the API
+# reference the Stein site renders), the licences, SHA256SUMS) as a workflow artifact. It publishes nothing on its own: players get the Loader
 # inside the installer, whose release workflow (Stein-Project/installer) builds it from source and publishes the pack
 # as a release of that repository. Mod authors get stein-api from the SDK's Maven repository (the "maven" branch of
 # Stein-Project/sdk, published by the SDK's release workflow).
@@ -56,6 +56,7 @@ jobs:
         run: |
           mkdir dist
           cp loader/build/libs/{steinloader,stein-loader-api,steinloader-named,stein-loader-api-named,stein-api,stein-api-sources}.jar dist/
+          cp loader/build/docs/api.json dist/
           cp loader/{LICENSE,LICENSE-API,NOTICE} dist/
           (cd dist && sha256sum * > SHA256SUMS)
       - uses: actions/upload-artifact@v4

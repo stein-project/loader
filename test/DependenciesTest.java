@@ -62,10 +62,10 @@ public final class DependenciesTest {
         ModInfo optOld = mod("opt2", "1.0");
         optOld.optional.put("b", "9.0"); // optional and present, but too old: refused
         ok = Dependencies.resolve(list(opt, optOld, b), list(opt, optOld, b));
-        // same priority: by id (D14), not by file order
+        // same priority: by id, not by file order
         check("absent optional gets in, old optional refuses", "b opt", ids(ok));
 
-        // "priority" (D14): lower first, but a dependency still starts before whoever needs it
+        // "priority": lower first, but a dependency still starts before whoever needs it
         ModInfo late = mod("aa", "1.0");
         late.priority = 2000;
         ModInfo early = mod("zz", "1.0");

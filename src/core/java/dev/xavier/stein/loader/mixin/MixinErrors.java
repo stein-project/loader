@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinErrorHandler;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
- * What a mixin that cannot be prepared or applied does: only its mod stops (D12). The mod is marked
+ * What a mixin that cannot be prepared or applied does: only its mod stops. The mod is marked
  * failed, its handlers turned off, and Mixin is told to carry on with a warning instead of bringing
  * the game down. A mixin from outside the mods (none today) keeps Mixin's own decision.
  */

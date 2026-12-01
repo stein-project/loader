@@ -89,7 +89,7 @@ public final class EventsTest {
         System.out.println("events: all checks passed");
     }
 
-    /** D14: lower priority first; equal priorities by mod id; then registration order. */
+    /** Lower priority first; equal priorities by mod id; then registration order. */
     private static void order(EventBus bus) {
         List<Subscription> subs = new ArrayList<>();
         current = 0; // beta, 1000
@@ -271,7 +271,7 @@ public final class EventsTest {
         a.remove();
     }
 
-    /** One event object per point, reused (D16). */
+    /** One event object per point, reused. */
     private static void reuse(EventBus bus) {
         Object[] seen = new Object[2];
         int[] n = {0};

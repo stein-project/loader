@@ -11,8 +11,8 @@ package dev.xavier.stein.loader;
 import dev.xavier.stein.loader.mixin.Guard;
 
 /**
- * Carries the failure guard's news (D12) to the Loader: a mod whose mixin handler threw is marked
- * failed and stops entirely (events, HUD, keys), not only its handlers.
+ * Carries the failure guard's news to the Loader: a mod whose mixin handler threw is marked failed
+ * and stops entirely (events, HUD, keys), not only its handlers.
  */
 final class MixinState implements Guard.Listener {
 
