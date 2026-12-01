@@ -93,8 +93,9 @@ public final class Loader extends LoaderHooks {
     private SteinMod[] loadedMods = mods;
 
     /**
-     * Stands in {@link #mods} for an instance suspended by the server: every event does nothing,
-     * and the positions, which the per-mod times count by, stay the same.
+     * Stands in {@link #mods} for an instance that is off for now (the server, the player, a failed
+     * mixin), so a change of state is seen once; the positions, which the per-mod times count by,
+     * stay the same.
      */
     private static final SteinMod IDLE = new SteinMod() {};
 
@@ -110,9 +111,6 @@ public final class Loader extends LoaderHooks {
     }
 
     // ---- the event dispatcher ----
-
-    /** The older SteinMod callbacks, as listeners of the typed events. */
-    private final LegacyEvents legacy = new LegacyEvents(this);
 
     /**
      * The Bridge hands over its own listeners (the Lens): they listen through the dispatcher at
@@ -130,12 +128,7 @@ public final class Loader extends LoaderHooks {
         return true;
     }
 
-    /** Whether the instance at index i is running (not turned off for now). */
-    boolean active(int i) {
-        return i >= 0 && i < mods.length && mods[i] != IDLE;
-    }
-
-    /** The failures of the older callbacks' hosts: logged like any other listener's. */
+    /** The failures of a mod's services (onPage, onSuspend/onResume): logged like a listener's. */
     void fail(SteinMod m, String event, Throwable e) {
         failLoader(m.getClass().getName() + "." + event, e);
     }
@@ -167,7 +160,7 @@ public final class Loader extends LoaderHooks {
         }
     }
 
-    /** Reads the mods folder, starts the enabled mods and hands them their events. */
+    /** Reads the mods folder and starts the enabled mods (their constructors register them). */
     private void loadMods() {
         File gameDir = Minecraft.getMinecraft().mcDataDir;
         config = new LoaderConfig(new File(gameDir, "config/steinloader.json"));
@@ -232,15 +225,6 @@ public final class Loader extends LoaderHooks {
                         + " active mod(s) ("
                         + dir
                         + ")");
-
-        for (int i = 0; i < loadedMods.length; i++) {
-            ModTimes.current = i; // the adapters' registrations (drawing too) are the mod's
-            try {
-                legacy.adapt(i, loadedMods[i]);
-            } finally {
-                ModTimes.current = -1;
-            }
-        }
     }
 
     // ---- for the menu ----

@@ -112,7 +112,7 @@ public final class OptionRows {
             keyChipDraw(
                     PanelState.key(o),
                     chip,
-                    hover && mx >= chip[0] && mx < chip[0] + chip[2],
+                    hover && (PanelState.isKeyRow(o) || mx >= chip[0] && mx < chip[0] + chip[2]),
                     alpha);
         }
         int taken = chip == null ? 0 : chip[2] + 8;

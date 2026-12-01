@@ -357,11 +357,6 @@ abstract class LoaderHooks implements HookDispatcher {
         return BUS.chatReceived((IChatComponent) message, type);
     }
 
-    @Override
-    public Object chat(Object message) {
-        return BUS.chatReceived((IChatComponent) message, 0);
-    }
-
     /** A title's texts and times handed to TitleReceived (game thread). */
     private final String[] titleTexts = new String[2];
 
@@ -537,10 +532,7 @@ abstract class LoaderHooks implements HookDispatcher {
                 (EntityLivingBase) entity, oldHealth, newHealth, oldAbsorption, newAbsorption);
     }
 
-    /**
-     * The frame's look of an entity: the drawing descriptions (the older per-entity callbacks are
-     * one of them, LegacyEvents).
-     */
+    /** The frame's look of an entity: the drawing descriptions. */
     @Override
     public void entityLook(Object entity, EntityLook out) {
         LoaderDraw.entityLook(entity, out);

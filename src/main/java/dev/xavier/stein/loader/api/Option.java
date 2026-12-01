@@ -186,6 +186,11 @@ public abstract class Option {
         return advanced;
     }
 
+    /** Is it a key row ({@link #keyRow}), whose whole row is the key label? */
+    boolean isKeyRow() {
+        return false;
+    }
+
     /**
      * Is it a section's "Restore defaults"? The screen draws it with an icon and in another tone.
      */
@@ -444,6 +449,41 @@ public abstract class Option {
     @Experimental(since = "0.1.15")
     public static Key key(String label, IntSupplier get, IntConsumer set) {
         return new Key(label, get, set);
+    }
+
+    /**
+     * A key binding on a row of its own: the name on the left, the key in the square label on the
+     * right (as {@link #withKey} draws it), and the whole row is the button — a click waits for the
+     * next key or mouse button (Esc gives up), right click clears it (0 = none). For a list of
+     * keys, such as a mod's own key bindings on the Panel.
+     *
+     * <pre>
+     * page.option(Option.keyRow("Zoom", () -&gt; config.zoomKey, k -&gt; config.zoomKey = k));
+     * </pre>
+     *
+     * @param label the row's text
+     * @param get reads the key code (0 none; negative, a mouse button: -100 + button)
+     * @param set stores the new key code
+     * @return the option
+     */
+    @Experimental(since = "0.2.0")
+    public static Option keyRow(String label, IntSupplier get, IntConsumer set) {
+        return new Option(label) {
+            @Override
+            String value() {
+                return "";
+            }
+
+            @Override
+            void click(boolean forward) {
+                key().click(forward);
+            }
+
+            @Override
+            boolean isKeyRow() {
+                return true;
+            }
+        }.withKey(get, set);
     }
 
     /** A number on a track ({@link #slider}). */

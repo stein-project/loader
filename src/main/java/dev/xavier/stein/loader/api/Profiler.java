@@ -24,23 +24,32 @@ import java.util.List;
  * <p>Only the processor (CPU) time on the game thread: the drawing a mod asks for is recorded and
  * sent to the graphics card together with everyone else's, so the card's time cannot be split by
  * mod; {@link ModCost#drawsPerFrame} and {@link ModCost#verticesPerFrame} say how much each one
- * asked to draw. The block model hook ({@link SteinMod#onBlockModel}) runs on the chunk building
- * threads and is not timed.
+ * asked to draw. The block model hook ({@link dev.xavier.stein.loader.api.event.BlockModelSelect})
+ * runs on the chunk building threads and is not timed.
  */
 @Experimental(since = "0.1.36")
 public final class Profiler {
 
     /** The kinds of event, in the order of {@link ModCost#avg} and {@link ModCost#p99}. */
     public enum Phase {
-        /** {@link SteinMod#onTickEnd}. */
+        /**
+         * Tick events ({@link dev.xavier.stein.loader.api.event.ClientTick}, the player's update
+         * and movement).
+         */
         TICK,
-        /** {@link SteinMod#onOverlay} and {@link SteinMod#onOverlayTop}. */
+        /**
+         * HUD events ({@link dev.xavier.stein.loader.api.event.HudDraw}, {@link
+         * dev.xavier.stein.loader.api.event.HudElementDraw}, the Tab list).
+         */
         HUD,
         /** Layout and drawing of the mod's HUD grid elements ({@link Hud#register}). */
         HUD_ELEMENTS,
-        /** {@link SteinMod#onRenderWorld}. */
+        /** World drawing ({@link dev.xavier.stein.loader.api.draw.WorldDraw} layers). */
         WORLD,
-        /** {@link SteinMod#beforeDrawScreen} and {@link SteinMod#afterDrawScreen}. */
+        /**
+         * Screen drawing ({@link dev.xavier.stein.loader.api.event.ScreenDraw}, backgrounds,
+         * tooltips).
+         */
         SCREEN,
         /** Keyboard and mouse events. */
         INPUT,

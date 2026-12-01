@@ -82,7 +82,7 @@ final class GameOps {
     }
 
     /**
-     * Through the same path as what the player types: mods see it in onSendChat and can replace or
+     * Through the same path as what the player types: mods see it in ChatSend and can replace or
      * hold it.
      */
     static void send(String message) {
@@ -186,7 +186,7 @@ final class GameOps {
     private static Object disconnectedSeen;
 
     /**
-     * Before the mods' onGuiInit: saves the server from the connect screen and announces the
+     * Before the mods' ScreenInit.Post: saves the server from the connect screen and announces the
      * disconnect one.
      */
     static void guiInit(Loader loader, Object screen) {

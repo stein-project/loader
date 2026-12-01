@@ -49,7 +49,8 @@ public final class Net {
 
     /**
      * Sends a plugin packet to the server (C17PacketCustomPayload) on the given channel — the
-     * counterpart of {@link SteinMod#onCustomPayload}. Without a connection, does nothing.
+     * counterpart of {@link dev.xavier.stein.loader.api.event.PluginMessage.In}. Without a
+     * connection, does nothing.
      *
      * @return true if it went to the send queue
      */

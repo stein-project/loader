@@ -9,6 +9,8 @@
 package dev.xavier.stein.mixintest;
 
 import dev.xavier.stein.loader.api.SteinMod;
+import dev.xavier.stein.loader.api.event.ClientTick;
+import dev.xavier.stein.loader.api.event.Events;
 
 /**
  * Test mod for the Mixin launch (does not go to the player; the Loader build assembles it into
@@ -34,8 +36,11 @@ public final class MixinTest implements SteinMod {
 
     private int ticks;
 
-    @Override
-    public void onTickEnd() {
+    public MixinTest() {
+        Events.on(ClientTick.End.class, e -> tick());
+    }
+
+    private void tick() {
         if (++ticks % 200 == 0) {
             System.out.println(
                     "[mixintest] showCrosshair: inject "

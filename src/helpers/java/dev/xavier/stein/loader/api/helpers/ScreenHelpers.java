@@ -10,10 +10,12 @@ package dev.xavier.stein.loader.api.helpers;
 import dev.xavier.stein.loader.api.Experimental;
 import dev.xavier.stein.loader.api.Screens;
 
+import net.minecraft.client.gui.GuiButton;
+
 import java.util.List;
 
 /**
- * Small conveniences over {@link Screens}.
+ * Small conveniences over {@link Screens} and the game's buttons.
  *
  * <p>Built only on the public API. Game thread.
  */
@@ -25,13 +27,14 @@ public final class ScreenHelpers {
     /**
      * The button in this list with that id, or null.
      *
-     * @param buttons a screen's buttons (GuiButton)
+     * @param buttons a screen's buttons, such as {@link
+     *     dev.xavier.stein.loader.api.event.ScreenInit.Post#buttons()}
      * @param id the button id
      * @return the button, or null
      */
-    public static Object findButton(List<Object> buttons, int id) {
-        for (Object b : buttons) {
-            if (Screens.buttonId(b) == id) {
+    public static GuiButton findButton(List<? extends GuiButton> buttons, int id) {
+        for (GuiButton b : buttons) {
+            if (b != null && b.id == id) {
                 return b;
             }
         }

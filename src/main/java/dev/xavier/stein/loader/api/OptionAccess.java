@@ -51,6 +51,11 @@ final class OptionAccess implements PanelState.Access {
     }
 
     @Override
+    public boolean isKeyRow(Option o) {
+        return o.isKeyRow();
+    }
+
+    @Override
     public boolean isRestore(Option o) {
         return o.isRestore();
     }

@@ -14,18 +14,20 @@ import dev.xavier.stein.loader.api.spi.Host;
  *
  * <pre>
  * private Keys.Binding mark;
- * public void afterStartGame() {
- *     mark = Keys.bind("key.mymod.mark", Keys.KEY_M, "key.categories.mymod");
- * }
- * public void onKeyInput() {
- *     while (mark.consumeClick()) { ... }
+ * public MyMod() {
+ *     Events.on(GameStarted.class, e -&gt; {
+ *         mark = Keys.bind("key.mymod.mark", Keys.KEY_M, "key.categories.mymod");
+ *     });
+ *     Events.on(KeyInput.Post.class, e -&gt; {
+ *         while (mark != null &amp;&amp; mark.consumeClick()) { ... }
+ *     });
  * }
  * </pre>
  *
  * <p>Why go through here instead of the game's list: the game reads options.txt inside startGame,
- * before mods register their keys (afterStartGame), so the key has to be added to the options list
- * and receive the already saved code — otherwise the next saveOptions would write the default over
- * the player's choice.
+ * before mods register their keys ({@code GameStarted}), so the key has to be added to the options
+ * list and receive the already saved code — otherwise the next saveOptions would write the default
+ * over the player's choice.
  *
  * <p>The key codes are LWJGL 2's, which the game writes to options.txt ({@link #KEY_NONE} = no
  * key). A mouse button on a key is {@code button - 100} (the middle button is -98).
@@ -207,7 +209,8 @@ public final class Keys {
 
         /**
          * A press that has not been seen yet: true once per press (the game counts the presses
-         * between one tick and the next). Read it with a while loop in onKeyInput or onTickEnd.
+         * between one tick and the next). Read it with a while loop in a {@code KeyInput.Post} or
+         * {@code ClientTick.End} listener.
          */
         public boolean consumeClick() {
             return Host.INSTANCE.keyConsume(handle);
@@ -238,7 +241,8 @@ public final class Keys {
 
     /**
      * A new key on the Controls screen. {@code name} and {@code category} are keys of the mod's
-     * .lang ("key.mymod.mark", "key.categories.mymod"). Call it in afterStartGame, once per key.
+     * .lang ("key.mymod.mark", "key.categories.mymod"). Call it once per key, from {@code
+     * GameStarted}.
      */
     @Experimental(since = "0.1.16")
     public static Binding bind(String name, int defaultKey, String category) {

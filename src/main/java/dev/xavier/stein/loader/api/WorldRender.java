@@ -14,14 +14,15 @@ import dev.xavier.stein.loader.api.spi.RenderBackend;
 
 /**
  * Drawing in the world: lines, boxes, block and entity outlines, circles on the ground, beams,
- * labels and images that face the camera, and {@link Mesh meshes}. Call it from {@link
- * SteinMod#onRenderWorld}; anywhere else it throws {@link IllegalStateException}.
+ * labels and images that face the camera, and {@link Mesh meshes}. Call it from a drawer of a
+ * {@link dev.xavier.stein.loader.api.draw.WorldDraw} layer; anywhere else it throws {@link
+ * IllegalStateException}.
  *
  * <pre>{@code
- * public void onRenderWorld(float partialTicks) {
+ * WorldDraw.register(WorldDraw.Layer.AFTER_TRANSLUCENT, partialTicks -> {
  *     WorldRender.blockOutline(x, y, z, 0.02, 0xFF55FF55);
  *     WorldRender.throughWalls(() -> WorldRender.label("Home", x + 0.5, y + 1.5, z + 0.5, 1, 0xFFFFFFFF));
- * }
+ * });
  * }</pre>
  *
  * <p><b>Coordinates</b> are world coordinates (blocks), the same as the entities' and the blocks':
@@ -122,7 +123,8 @@ public final class WorldRender {
     /**
      * How many entities the game drew in this frame: the ones it chose to show itself (in view,
      * within the entity distance, not hidden by a mod), the player in first person not among them.
-     * Read inside {@link SteinMod#onRenderWorld}, where the list is complete.
+     * Read inside a {@link dev.xavier.stein.loader.api.draw.WorldDraw} drawer, where the list is
+     * complete.
      */
     @Experimental(since = "0.1.36")
     public static int drawnEntities() {
@@ -553,7 +555,7 @@ public final class WorldRender {
 
     private static void inWorld() {
         if (!R.inWorld()) {
-            throw new IllegalStateException("WorldRender only draws inside SteinMod.onRenderWorld");
+            throw new IllegalStateException("WorldRender only draws inside a WorldDraw layer");
         }
         // A new mod drawing: nothing the previous one left behind carries over.
         int s = R.session();

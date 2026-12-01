@@ -232,7 +232,7 @@ public final class HudGrid {
         return false;
     }
 
-    /** After the game's HUD and the mods' onOverlay (Loader.overlay). */
+    /** After the game's HUD and the mods' HudDraw.UnderGrid (Loader.overlay). */
     public static void render(float partialTicks) {
         Minecraft mc = Minecraft.getMinecraft();
         if (broken || HudRegistry.elements.isEmpty() || mc.thePlayer == null) {

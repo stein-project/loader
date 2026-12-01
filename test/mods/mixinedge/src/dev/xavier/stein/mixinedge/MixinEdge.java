@@ -9,6 +9,8 @@
 package dev.xavier.stein.mixinedge;
 
 import dev.xavier.stein.loader.api.SteinMod;
+import dev.xavier.stein.loader.api.event.ClientTick;
+import dev.xavier.stein.loader.api.event.Events;
 
 /**
  * Test mod for the failure guard's ways out (bench only; the Loader build puts it in
@@ -33,8 +35,11 @@ public final class MixinEdge implements SteinMod {
 
     private int ticks;
 
-    @Override
-    public void onTickEnd() {
+    public MixinEdge() {
+        Events.on(ClientTick.End.class, e -> tick());
+    }
+
+    private void tick() {
         if (++ticks % 200 == 0) {
             System.out.println(
                     "[mixinedge] wrapOperation "

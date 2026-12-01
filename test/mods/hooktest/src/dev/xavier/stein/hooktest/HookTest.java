@@ -15,9 +15,14 @@ import dev.xavier.stein.loader.api.Net;
 import dev.xavier.stein.loader.api.Render;
 import dev.xavier.stein.loader.api.SteinMod;
 import dev.xavier.stein.loader.api.WorldRender;
+import dev.xavier.stein.loader.api.draw.WorldDraw;
+import dev.xavier.stein.loader.api.event.ChatSend;
+import dev.xavier.stein.loader.api.event.Events;
+import dev.xavier.stein.loader.api.event.HudDraw;
+import dev.xavier.stein.loader.api.event.PluginMessage;
+import dev.xavier.stein.loader.api.event.SoundPlay;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.ISound;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ChatComponentText;
 
@@ -28,12 +33,12 @@ import java.nio.charset.StandardCharsets;
  * build/test-mods).
  *
  * <ul>
- *   <li>onRenderWorld and onOverlay: one of each shape of the Render API (WorldRender, Render,
- *       Mesh) around a point in front of the player — the screenshots of both backends compare
- *       them;
- *   <li>onCustomPayload: counts plugin packets and writes the first channels;
- *   <li>onPlaySound: counts sounds and writes the first ones;
- *   <li>onSendChat: "/hooktest" does not go to the server — answers in the chat with the counts and
+ *   <li>WorldDraw (after the translucent terrain) and HudDraw: one of each shape of the Render API
+ *       (WorldRender, Render, Mesh) around a point in front of the player — the screenshots of both
+ *       backends compare them;
+ *   <li>PluginMessage.In: counts plugin packets and writes the first channels;
+ *   <li>SoundPlay: counts sounds and writes the first ones;
+ *   <li>ChatSend: "/hooktest" does not go to the server — answers in the chat with the counts and
  *       sends a plugin packet.
  * </ul>
  */
@@ -51,8 +56,29 @@ public final class HookTest implements SteinMod {
     private Mesh pyramid;
     private Render.Texture checker;
 
-    @Override
-    public void onRenderWorld(float partialTicks) {
+    public HookTest() {
+        WorldDraw.register(WorldDraw.Layer.AFTER_TRANSLUCENT, this::world);
+        Events.on(HudDraw.UnderGrid.class, e -> overlay());
+        Events.on(PluginMessage.In.class, e -> payload(e.channel(), e.data()));
+        Events.on(
+                SoundPlay.class,
+                e -> {
+                    sounds++;
+                    if (sounds <= 3) {
+                        System.out.println("[hooktest] sound: " + e.sound().getSoundLocation());
+                    }
+                });
+        Events.on(
+                ChatSend.class,
+                e -> {
+                    if (e.message().equalsIgnoreCase("/hooktest")) {
+                        command();
+                        e.cancel(); // client command: does not go to the server
+                    }
+                });
+    }
+
+    private void world(float partialTicks) {
         frames++;
         Entity e = Minecraft.getMinecraft().getRenderViewEntity();
         if (e == null) {
@@ -106,8 +132,7 @@ public final class HookTest implements SteinMod {
         }
     }
 
-    @Override
-    public void onOverlay(float partialTicks) {
+    private void overlay() {
         if (checker == null) {
             checker = Render.texture(8, 8);
             int[] px = new int[64];
@@ -152,8 +177,7 @@ public final class HookTest implements SteinMod {
         return b.build();
     }
 
-    @Override
-    public void onCustomPayload(String channel, byte[] data) {
+    private void payload(String channel, byte[] data) {
         payloads++;
         lastChannel = channel;
         if (payloads <= 5) {
@@ -162,20 +186,7 @@ public final class HookTest implements SteinMod {
         }
     }
 
-    @Override
-    public Object onPlaySound(Object sound) {
-        sounds++;
-        if (sounds <= 3) {
-            System.out.println("[hooktest] sound: " + ((ISound) sound).getSoundLocation());
-        }
-        return sound;
-    }
-
-    @Override
-    public String onSendChat(String message) {
-        if (!message.equalsIgnoreCase("/hooktest")) {
-            return message;
-        }
+    private void command() {
         boolean sent = Net.sendPayload("stein:test", "hello".getBytes(StandardCharsets.UTF_8));
         String line =
                 "hooktest: "
@@ -193,6 +204,5 @@ public final class HookTest implements SteinMod {
                 .ingameGUI
                 .getChatGUI()
                 .printChatMessage(new ChatComponentText(line));
-        return null; // client command: does not go to the server
     }
 }

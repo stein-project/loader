@@ -40,7 +40,7 @@ public final class WorldDraw {
         AFTER_OPAQUE,
         /** After the entities and block entities, before particles, weather and water. */
         AFTER_ENTITIES,
-        /** After the translucent terrain (water, stained glass): the older onRenderWorld point. */
+        /** After the translucent terrain (water, stained glass): where most world overlays go. */
         AFTER_TRANSLUCENT,
         /** After the high clouds, last in the world, before the hand. */
         LAST,

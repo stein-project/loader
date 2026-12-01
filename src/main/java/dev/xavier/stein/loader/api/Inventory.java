@@ -25,12 +25,13 @@ import dev.xavier.stein.loader.api.spi.Host;
  * </ul>
  *
  * <p><b>Every action is a real click</b> ({@code PlayerControllerMP.windowClick}): the game applies
- * it at once, the server receives the same packet as from a human click, and {@link
- * SteinMod#onWindowClick} sees each one. It works with the inventory open or closed. Nothing here
- * waits: several actions in a row go out in the same tick — the pace (and what the server accepts)
- * is the mod's decision, with {@link SteinMod#onTickEnd}. Actions return false when there is no
- * player, the slot does not exist in the current window, or there was nothing to do; in creative
- * mode the game's inventory is different, and the clicks here do not apply.
+ * it at once, the server receives the same packet as from a human click, and the {@link
+ * dev.xavier.stein.loader.api.event.WindowClick} event sees each one. It works with the inventory
+ * open or closed. Nothing here waits: several actions in a row go out in the same tick — the pace
+ * (and what the server accepts) is the mod's decision, for example from {@link
+ * dev.xavier.stein.loader.api.event.ClientTick.End}. Actions return false when there is no player,
+ * the slot does not exist in the current window, or there was nothing to do; in creative mode the
+ * game's inventory is different, and the clicks here do not apply.
  *
  * <p>Items are ItemStack (null = empty); call from the game thread.
  */
@@ -296,8 +297,9 @@ public final class Inventory {
      * <p>It sends a click that moves nothing on the server (a drag that starts and ends in the same
      * packet) stating a result that does not match: the server, as with any click that does not
      * match, refuses and sends the whole window again. When it arrives, mods receive {@link
-     * SteinMod#onWindowItems}. Nothing changes on the client before that, and no item moves, not
-     * even the cursor's. Do not use it every tick: it is a click packet like any other.
+     * dev.xavier.stein.loader.api.event.WindowItems}. Nothing changes on the client before that,
+     * and no item moves, not even the cursor's. Do not use it every tick: it is a click packet like
+     * any other.
      *
      * @return true if the request went out (false with no player or no connection)
      */

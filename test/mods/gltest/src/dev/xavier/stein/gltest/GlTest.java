@@ -9,6 +9,8 @@
 package dev.xavier.stein.gltest;
 
 import dev.xavier.stein.loader.api.SteinMod;
+import dev.xavier.stein.loader.api.event.Events;
+import dev.xavier.stein.loader.api.event.HudDraw;
 
 import net.minecraft.client.renderer.GlStateManager;
 
@@ -18,8 +20,7 @@ import net.minecraft.client.renderer.GlStateManager;
  */
 public final class GlTest implements SteinMod {
 
-    @Override
-    public void onOverlay(float partialTicks) {
-        GlStateManager.enableBlend();
+    public GlTest() {
+        Events.on(HudDraw.UnderGrid.class, e -> GlStateManager.enableBlend());
     }
 }

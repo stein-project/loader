@@ -720,6 +720,7 @@ M dev/xavier/stein/loader/api/Option.advanced()Ldev/xavier/stein/loader/api/Opti
 M dev/xavier/stein/loader/api/Option.color(Ljava/lang/String;Ljava/util/function/Supplier;Ljava/util/function/Consumer;)Ldev/xavier/stein/loader/api/Option; public static
 M dev/xavier/stein/loader/api/Option.cycle(Ljava/lang/String;[Ljava/lang/String;Ljava/util/function/IntSupplier;Ljava/util/function/IntConsumer;)Ldev/xavier/stein/loader/api/Option; public static
 M dev/xavier/stein/loader/api/Option.key(Ljava/lang/String;Ljava/util/function/IntSupplier;Ljava/util/function/IntConsumer;)Ldev/xavier/stein/loader/api/Option$Key; public static @Experimental
+M dev/xavier/stein/loader/api/Option.keyRow(Ljava/lang/String;Ljava/util/function/IntSupplier;Ljava/util/function/IntConsumer;)Ldev/xavier/stein/loader/api/Option; public static @Experimental
 M dev/xavier/stein/loader/api/Option.restore(Ljava/lang/Runnable;)Ldev/xavier/stein/loader/api/Option; public static
 M dev/xavier/stein/loader/api/Option.slider(Ljava/lang/String;DDDLjava/util/function/DoubleSupplier;Ljava/util/function/DoubleConsumer;Ljava/util/function/DoubleFunction;)Ldev/xavier/stein/loader/api/Option$Slider; public static @Experimental
 M dev/xavier/stein/loader/api/Option.toggle(Ljava/lang/String;Ljava/util/function/BooleanSupplier;Ljava/util/function/Consumer;)Ldev/xavier/stein/loader/api/Option; public static
@@ -865,56 +866,10 @@ M dev/xavier/stein/loader/api/Stacks.maxDamage(Ljava/lang/Object;)I public stati
 M dev/xavier/stein/loader/api/Stacks.name(Ljava/lang/Object;)Ljava/lang/String; public static @Experimental
 M dev/xavier/stein/loader/api/Stacks.potionEffects(Ljava/lang/Object;)[I public static @Experimental
 M dev/xavier/stein/loader/api/Stacks.sameKind(Ljava/lang/Object;Ljava/lang/Object;)Z public static @Experimental
-M dev/xavier/stein/loader/api/SteinMod.afterDrawScreen(Ljava/lang/Object;IIF)V public
-M dev/xavier/stein/loader/api/SteinMod.afterStartGame()V public
-M dev/xavier/stein/loader/api/SteinMod.beforeDrawScreen(Ljava/lang/Object;IIF)V public
-M dev/xavier/stein/loader/api/SteinMod.beforeStartGame()V public
 M dev/xavier/stein/loader/api/SteinMod.configScreen(Ljava/lang/Object;)Ljava/lang/Object; public
-M dev/xavier/stein/loader/api/SteinMod.onArmorTexture(Ljava/lang/Object;ILjava/lang/String;Ljava/lang/Object;)Ljava/lang/Object; public
-M dev/xavier/stein/loader/api/SteinMod.onAttackEntity(Ljava/lang/Object;)Z public
-M dev/xavier/stein/loader/api/SteinMod.onBlockModel(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; public
-M dev/xavier/stein/loader/api/SteinMod.onChat(Ljava/lang/Object;)Ljava/lang/Object; public
-M dev/xavier/stein/loader/api/SteinMod.onChatClick(Ljava/lang/Object;Ljava/lang/Object;)Z public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onChatLine(Ljava/lang/Object;I)Ljava/lang/Object; public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onChatRowDrawn(Ljava/lang/Object;IIII)V public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onCustomPayload(Ljava/lang/String;[B)V public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onDisconnected(Ljava/lang/String;Ljava/lang/String;)V public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onEntityColor(Ljava/lang/Object;I)I public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onEntityDeath(Ljava/lang/Object;)V public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onEntityHurt(Ljava/lang/Object;)Z public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onFov(FFZ)F public
-M dev/xavier/stein/loader/api/SteinMod.onFovModifier(F)F public
-M dev/xavier/stein/loader/api/SteinMod.onGhostEntity(Ljava/lang/Object;)Z public
-M dev/xavier/stein/loader/api/SteinMod.onGuiAction(Ljava/lang/Object;Ljava/lang/Object;)Z public
-M dev/xavier/stein/loader/api/SteinMod.onGuiInit(Ljava/lang/Object;Ljava/util/List;)V public
-M dev/xavier/stein/loader/api/SteinMod.onGuiKey(Ljava/lang/Object;CI)Z public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onGuiMouseInput(Ljava/lang/Object;)Z public
-M dev/xavier/stein/loader/api/SteinMod.onHealthChanged(Ljava/lang/Object;FFFF)V public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onHideEntity(Ljava/lang/Object;)Z public
-M dev/xavier/stein/loader/api/SteinMod.onHideGameHitbox(Ljava/lang/Object;)Z public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onInteractEntity(Ljava/lang/Object;)Z public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onItemModel(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; public
-M dev/xavier/stein/loader/api/SteinMod.onJoinGame()V public
-M dev/xavier/stein/loader/api/SteinMod.onKeyInput()V public
-M dev/xavier/stein/loader/api/SteinMod.onModelsReloaded()V public
-M dev/xavier/stein/loader/api/SteinMod.onMouseInput()V public
-M dev/xavier/stein/loader/api/SteinMod.onNametag(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object; public
-M dev/xavier/stein/loader/api/SteinMod.onOverlay(F)V public
-M dev/xavier/stein/loader/api/SteinMod.onOverlayTop(F)V public
 M dev/xavier/stein/loader/api/SteinMod.onPage(Ldev/xavier/stein/loader/api/Page;)V public
-M dev/xavier/stein/loader/api/SteinMod.onPlaySound(Ljava/lang/Object;)Ljava/lang/Object; public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onPlayerList(Ljava/lang/Object;ILjava/lang/Object;Ljava/lang/Object;)Z public
-M dev/xavier/stein/loader/api/SteinMod.onPlayerListName(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/String; public
-M dev/xavier/stein/loader/api/SteinMod.onRenderWorld(F)V public @Experimental
 M dev/xavier/stein/loader/api/SteinMod.onResume()V public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onSendChat(Ljava/lang/String;)Ljava/lang/String; public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onShutdown()V public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onSlotChanged(IILjava/lang/Object;)V public @Experimental
 M dev/xavier/stein/loader/api/SteinMod.onSuspend()V public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onTextureStitch(Ljava/lang/Object;)V public
-M dev/xavier/stein/loader/api/SteinMod.onTickEnd()V public
-M dev/xavier/stein/loader/api/SteinMod.onWindowClick(IIII)Z public @Experimental
-M dev/xavier/stein/loader/api/SteinMod.onWindowItems(I)V public @Experimental
 M dev/xavier/stein/loader/api/Targeting.attack(Ljava/lang/Object;)Z public static @Experimental
 M dev/xavier/stein/loader/api/Targeting.attackReach()D public static @Experimental
 M dev/xavier/stein/loader/api/Targeting.interact(Ljava/lang/Object;)Z public static @Experimental
@@ -1389,7 +1344,7 @@ M dev/xavier/stein/loader/api/helpers/Relations.setGroup(Ljava/lang/String;Ljava
 M dev/xavier/stein/loader/api/helpers/Relations.setPlayer(Ljava/lang/String;Ljava/lang/String;Ldev/xavier/stein/loader/api/helpers/Relation;)V public static @Experimental
 M dev/xavier/stein/loader/api/helpers/Relations.unregister(Ljava/lang/String;)V public static @Experimental
 M dev/xavier/stein/loader/api/helpers/Relations.version()I public static @Experimental
-M dev/xavier/stein/loader/api/helpers/ScreenHelpers.findButton(Ljava/util/List;I)Ljava/lang/Object; public static @Experimental
+M dev/xavier/stein/loader/api/helpers/ScreenHelpers.findButton(Ljava/util/List;I)Lnet/minecraft/client/gui/GuiButton; public static @Experimental
 M dev/xavier/stein/loader/api/helpers/TerrainHelpers$Visitor.at(III)V public abstract
 M dev/xavier/stein/loader/api/helpers/TerrainHelpers.forEachSpawner(Ldev/xavier/stein/loader/api/helpers/TerrainHelpers$Visitor;)V public static @Experimental
 M dev/xavier/stein/loader/api/helpers/VirtualContainer.hideScreen()V public static @Experimental

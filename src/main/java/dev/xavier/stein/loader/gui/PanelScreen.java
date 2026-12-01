@@ -259,8 +259,10 @@ public final class PanelScreen extends PanelDrawing {
             return;
         }
         int[] chip = OptionRows.keyChip(o, listX + 10, r.y, listW - 20, r.h);
-        if (chip != null && mx >= chip[0] - 2 && mx < chip[0] + chip[2] + 2) {
-            // On the key label: waits for the next key (left) or clears (right).
+        if (chip != null
+                && (PanelState.isKeyRow(o) || mx >= chip[0] - 2 && mx < chip[0] + chip[2] + 2)) {
+            // On the key label (anywhere on a key row): waits for the next key (left) or clears
+            // (right).
             KeyLabels.stopListening(page(), PanelState.key(o));
             PanelState.click(PanelState.key(o), button != 1);
             Ui.click();

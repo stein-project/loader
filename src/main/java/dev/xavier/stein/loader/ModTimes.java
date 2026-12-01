@@ -21,8 +21,8 @@ import java.util.Set;
  * <p>It only counts what runs once per frame or per tick — overlay, top overlay, world, screens,
  * tick — and the drawing of each mod's HUD elements (attributed to whoever registered them). In
  * these, measuring costs two System.nanoTime per mod per event: nothing close to a frame. The hooks
- * that run per entity or per item (onHideEntity, onItemModel, onBlockModel...) are left out on
- * purpose: there the measurement would weigh, and measuring the engine has its own rule (A/B).
+ * that run per entity or per item (entity looks, ItemModelSelect, BlockModelSelect...) are left out
+ * on purpose: there the measurement would weigh, and measuring the engine has its own rule (A/B).
  *
  * <p>All on the game thread. The average is over the last second's window: time spent / frames.
  */
@@ -82,7 +82,7 @@ public final class ModTimes {
     }
 
     /**
-     * A HUD element registered now belongs to whoever is running (Hud.register in afterStartGame,
+     * A HUD element registered now belongs to whoever is running (Hud.register in GameStarted,
      * usually).
      */
     public static void element(Object element) {

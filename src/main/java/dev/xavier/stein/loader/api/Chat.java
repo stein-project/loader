@@ -81,7 +81,8 @@ public final class Chat {
      * When a message entered the chat (System.currentTimeMillis), or 0 if unknown (one put there by
      * another way).
      *
-     * @param message the message itself, as {@link #message} or {@link SteinMod#onChatLine} gave it
+     * @param message the message itself, as {@link #message} or {@link
+     *     dev.xavier.stein.loader.api.event.ChatLineAdded} gave it
      */
     @Experimental(since = "0.1.36")
     public static long messageTime(Object message) {
@@ -101,8 +102,8 @@ public final class Chat {
 
     /**
      * Adds a message as already read: it goes in as the newest, appears only with the chat open
-     * (not on the closed chat), and does not pass through {@link SteinMod#onChatLine}. For
-     * restoring a saved history.
+     * (not on the closed chat), and does not pass through {@link
+     * dev.xavier.stein.loader.api.event.ChatLineAdded}. For restoring a saved history.
      *
      * @param message the message (IChatComponent)
      * @param time when it first arrived (System.currentTimeMillis), for {@link #messageTime}
@@ -120,7 +121,8 @@ public final class Chat {
 
     /**
      * A color behind a message's rows, as strong as its alpha (ARGB; 0 removes it). From {@link
-     * SteinMod#onChatLine}, for the message being returned, it applies as the message enters.
+     * dev.xavier.stein.loader.api.event.ChatLineAdded}, for the message being returned, it applies
+     * as the message enters.
      */
     @Experimental(since = "0.1.36")
     public static void setHighlight(Object message, int argb) {
@@ -166,15 +168,18 @@ public final class Chat {
 
     /**
      * Where across its row the mouse was at the last {@link #hoveredMessage}, in the units of
-     * {@link SteinMod#onChatRowDrawn} (the row's text starts near 0 and its box ends at {@link
-     * #rowWidth}; up to 16 past it count too); -1 if over no message.
+     * {@link dev.xavier.stein.loader.api.event.ChatRowDraw} (the row's text starts near 0 and its
+     * box ends at {@link #rowWidth}; up to 16 past it count too); -1 if over no message.
      */
     @Experimental(since = "0.1.36")
     public static int hoveredColumn() {
         return Host.INSTANCE.chatHoveredColumn();
     }
 
-    /** The width of a chat row's box, in the units of {@link SteinMod#onChatRowDrawn}. */
+    /**
+     * The width of a chat row's box, in the units of {@link
+     * dev.xavier.stein.loader.api.event.ChatRowDraw}.
+     */
     @Experimental(since = "0.1.36")
     public static int rowWidth() {
         return Host.INSTANCE.chatRowWidth();
@@ -191,7 +196,8 @@ public final class Chat {
 
     /**
      * Runs a text's click as the game would on {@code screen} (the chat screen it came from),
-     * without {@link SteinMod#onChatClick}: for after the player confirmed it.
+     * without {@link dev.xavier.stein.loader.api.event.ChatClick}: for after the player confirmed
+     * it.
      *
      * @return false if the text had nothing to run
      */
@@ -220,7 +226,7 @@ public final class Chat {
 
     /**
      * Sends what is typed in the open chat, as Enter does (into the up-arrow history, through
-     * {@link SteinMod#onSendChat}).
+     * {@link dev.xavier.stein.loader.api.event.ChatSend}).
      *
      * @param keepOpen true to leave the chat open and empty; false closes it, as the game does
      */

@@ -44,6 +44,9 @@ public final class PanelState {
         /** See {@link PanelState#isAdvanced}. */
         boolean isAdvanced(Option o);
 
+        /** See {@link PanelState#isKeyRow}. */
+        boolean isKeyRow(Option o);
+
         /** See {@link PanelState#isRestore}. */
         boolean isRestore(Option o);
 
@@ -159,6 +162,11 @@ public final class PanelState {
     /** Was the option marked advanced? */
     public static boolean isAdvanced(Option o) {
         return a().isAdvanced(o);
+    }
+
+    /** Is it a key row ({@code Option.keyRow}), whose whole row is the key label? */
+    public static boolean isKeyRow(Option o) {
+        return a().isKeyRow(o);
     }
 
     /** Is it a section's "Restore defaults"? */

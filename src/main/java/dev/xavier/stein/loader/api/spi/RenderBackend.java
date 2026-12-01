@@ -75,11 +75,11 @@ public interface RenderBackend {
 
     void scale(float x, float y, float z);
 
-    /** Whether the world is being drawn right now (inside {@code SteinMod.onRenderWorld}). */
+    /** Whether the world is being drawn right now (inside a WorldDraw layer). */
     boolean inWorld();
 
     /**
-     * A number that changes before each mod draws (each mod's onRenderWorld, HUD element or
+     * A number that changes before each mod draws (each mod's WorldDraw drawer, HUD element or
      * screen): what a mod left behind (an unmatched push, a blend) does not reach the next one.
      */
     int session();

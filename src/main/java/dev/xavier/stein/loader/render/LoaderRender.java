@@ -95,7 +95,7 @@ public final class LoaderRender implements RenderBackend {
         }
     }
 
-    /** The world drawing (SteinMod.onRenderWorld) starts or ends. */
+    /** The world drawing (a WorldDraw layer) starts or ends. */
     public void world(boolean drawing, float partialTicks) {
         inWorld = drawing;
         this.partialTicks = partialTicks;

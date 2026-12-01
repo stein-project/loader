@@ -9,14 +9,17 @@
 package dev.xavier.stein.drawtest;
 
 import dev.xavier.stein.loader.api.SteinMod;
+import dev.xavier.stein.loader.api.draw.EntityAppearance;
+import dev.xavier.stein.loader.api.event.Events;
+import dev.xavier.stein.loader.api.event.GameStarted;
+import dev.xavier.stein.loader.api.event.HudDraw;
 
 /**
  * Test mod for the drawing descriptions (does not go to the player; the Loader build assembles it
  * into build/test-mods).
  *
- * <p>Always: the older per-entity events (hide, ghost, color) answered with "no change", counting
- * how many times each is asked per frame, which is what the frame's entity look cuts to one. It
- * loads on Loaders without the descriptions too, for an A/B against them.
+ * <p>Always: an entity appearance that changes nothing, counting how many times it is asked per
+ * frame (once per entity drawn).
  *
  * <p>With {@code -Ddrawtest.scenes=true}: every description in use ({@link DrawScenes}): entity
  * appearances, label decorations, item appearances, every world layer, fog, sky, block highlight
@@ -30,38 +33,22 @@ public final class DrawTest implements SteinMod {
     private static final long REPORT_NS = 5_000_000_000L;
 
     private long frames;
-    private long hides;
-    private long ghosts;
-    private long colors;
+    private long looks;
     private long last = System.nanoTime();
 
-    @Override
-    public void afterStartGame() {
-        if (SCENES) {
-            DrawScenes.register();
-        }
+    public DrawTest() {
+        EntityAppearance.register((entity, out) -> looks++);
+        Events.on(
+                GameStarted.class,
+                e -> {
+                    if (SCENES) {
+                        DrawScenes.register();
+                    }
+                });
+        Events.on(HudDraw.UnderGrid.class, e -> report());
     }
 
-    @Override
-    public boolean onHideEntity(Object entity) {
-        hides++;
-        return false;
-    }
-
-    @Override
-    public boolean onGhostEntity(Object entity) {
-        ghosts++;
-        return false;
-    }
-
-    @Override
-    public int onEntityColor(Object entity, int color) {
-        colors++;
-        return color;
-    }
-
-    @Override
-    public void onOverlay(float partialTicks) {
+    private void report() {
         frames++;
         long now = System.nanoTime();
         if (now - last < REPORT_NS || frames == 0) {
@@ -71,11 +58,8 @@ public final class DrawTest implements SteinMod {
         double f = frames;
         String scenes = SCENES ? DrawScenes.report(f) : "";
         System.out.printf(
-                "[drawtest] %d frames: per frame hide %.1f ghost %.1f color %.1f%s%n",
-                frames, hides / f, ghosts / f, colors / f, scenes);
+                "[drawtest] %d frames: per frame look %.1f%s%n", frames, looks / f, scenes);
         frames = 0;
-        hides = 0;
-        ghosts = 0;
-        colors = 0;
+        looks = 0;
     }
 }

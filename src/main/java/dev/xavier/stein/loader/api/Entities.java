@@ -14,8 +14,8 @@ import java.util.List;
 /**
  * Health and state of entities, for anyone showing damage, health bars or indicators. The values
  * are the ones the client has: other entities' health is what the server syncs (see {@link
- * SteinMod#onHealthChanged}). An entity that is not alive (a dropped item, an arrow) gives 0. Call
- * from the game thread.
+ * dev.xavier.stein.loader.api.event.HealthChanged}). An entity that is not alive (a dropped item,
+ * an arrow) gives 0. Call from the game thread.
  */
 @Experimental(since = "0.1.15")
 public final class Entities {
