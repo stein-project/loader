@@ -3,6 +3,7 @@
 //   ./gradlew build           build/libs/steinloader.jar (goes on the game's classpath), the API jar for mod authors
 //                             (build/libs/stein-api.jar and -sources), the test mod, and every check: ModPatch = Patcher,
 //                             API references and compatibility, access and dependency tests, coverage, preflight
+//   ./gradlew apiDocs         build/docs/api.json, the API reference the Stein site renders (also part of build)
 //   ./gradlew runClient       plays the game through the Stein Bridge with this Loader (and -Pstein.mods=<folder>)
 //   ./gradlew verify -Pstein.world=<world>
 //                             plays a singleplayer world with every verification mode on, on both graphics APIs
@@ -911,6 +912,56 @@ val apiJavadoc = tasks.register("apiJavadoc") {
     }
 }
 tasks.check { dependsOn(apiJavadoc) }
+
+// The reference the Stein site renders (build/docs/api.json), made by the ApiDocs doclet (tools/ApiDocs.java) from the
+// public API's sources (api, api.event, api.draw, api.helpers; never spi): packages, types, members, comments as
+// Markdown, @Experimental versions, deprecations, each event's contract and catalog area, plus the steinmod.json fields
+// (docs/reference/steinmod.json) and the Bridge's rewritten-targets table. Same sources, same bytes: sorted, no dates.
+// It fails when an event has no area in docs/reference/structure.json or a package has no title there.
+val apiDocs = tasks.register("apiDocs") {
+    group = "documentation"
+    description = "Writes build/docs/api.json, the API reference for the Stein site."
+    val sources = fileTree("src/main/java") { include("$apiPackage/**/*.java"); exclude("**/spi/**") } +
+        fileTree("src/helpers/java") { include("**/*.java") }
+    val sourcePath = files("src/main/java", "src/helpers/java", "src/core/java")
+    val classpath = files(namedGameJar) + gameClasspath() + files(runtimeLibs) +
+        files(bridgeDir.resolve("build/classes/java/ui"))
+    val doclet = toolsSet.output.classesDirs
+    val structure = file("docs/reference/structure.json")
+    val steinmod = file("docs/reference/steinmod.json")
+    val targets = bridgeDir.resolve("build/generated/rewritten-targets/steinbridge/rewritten-targets.json")
+    val out = layout.buildDirectory.file("docs/api.json")
+    val argFile = layout.buildDirectory.file("tmp/apiDocs/args.txt")
+    val javadoc = javaToolchains.javadocToolFor { languageVersion = JavaLanguageVersion.of(25) }
+    val v = version.toString()
+    inputs.files(sources, structure, steinmod, targets)
+    inputs.files(doclet)
+    inputs.property("version", v)
+    outputs.file(out)
+    dependsOn(bridgeReady, bridgeBuild.task(":rewrittenTargets"), tasks.named("compileToolsJava"))
+    doLast {
+        fun quoted(path: String) = "\"" + path.replace(File.separatorChar, '/') + "\""
+        val args = listOf("-quiet", "-encoding", "UTF-8", "-doclet", "ApiDocs",
+            "-docletpath", quoted(doclet.asPath), "-sourcepath", quoted(sourcePath.asPath), "-cp", quoted(classpath.asPath),
+            "--out", quoted(out.get().asFile.path), "--structure", quoted(structure.path),
+            "--steinmod", quoted(steinmod.path), "--targets", quoted(targets.path), "--loader-version", v) +
+            sources.files.sorted().map { quoted(it.path) }
+        val file = argFile.get().asFile.apply { parentFile.mkdirs(); writeText(args.joinToString("\n")) }
+        val p = ProcessBuilder(javadoc.get().executablePath.asFile.path, "@" + file.path).redirectErrorStream(true)
+            .start()
+        val text = p.inputStream.bufferedReader().readText()
+        if (p.waitFor() != 0) {
+            throw GradleException("apiDocs failed:\n  " +
+                text.lines().filter(String::isNotBlank).take(40).joinToString("\n  "))
+        }
+        val warnings = text.lines().filter { it.contains("warning") }
+        if (warnings.isNotEmpty()) {
+            logger.warn("apiDocs: ${warnings.size} warning(s):\n  " + warnings.take(40).joinToString("\n  "))
+        }
+        logger.lifecycle("API reference: build/docs/api.json")
+    }
+}
+tasks.build { dependsOn(apiDocs) }
 
 // ---- the -D options ----
 

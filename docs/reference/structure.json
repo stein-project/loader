@@ -1,0 +1,86 @@
+{
+  "packages": {
+    "dev.xavier.stein.loader.api": {
+      "title": "Services",
+      "summary": "The entry point of a mod (`SteinMod`) and the services of the Stein Loader API.",
+      "description": "The entry point of a mod (`SteinMod`) and the services every mod shares: its context and settings (`ModContext`, `ModConfig`, `Secrets`, `Log`, `Lang`), the Panel (`Page`, `Option`), the HUD grid (`Hud`, `HudElement`), keys (`Keys`), drawing (`Render`, `WorldRender`, `Mesh`, `Blend`), the game's state (`Inventory`, `Targeting`, `Players`, `Entities`, `Stacks`, `Effects`, `Terrain`, `Screens`, `Chat`, `Server`, `Game`), work off the game thread (`Tasks`, `Http`) and the profiler.\n\nServices are stable and versioned: what is marked `@Experimental` may still change in a minor Loader version, the rest only with notice."
+    },
+    "dev.xavier.stein.loader.api.event": {
+      "title": "Events",
+      "summary": "Typed events: one class per point in the game, each with a fixed contract.",
+      "description": "Typed events: one class per point in the game, with the game's own types and a fixed contract (`EventContract`) that says when it fires, what a listener may do, how listeners are chained and on which thread. Listen with `Events.on(Type.class, listener)`; a point nobody listens to costs nothing.\n\nThe [events catalog](api:catalog) lists every event by area, with its contract."
+    },
+    "dev.xavier.stein.loader.api.draw": {
+      "title": "Draw descriptions",
+      "summary": "Descriptions of how things look, for what Stein GFX draws on its own fast paths.",
+      "description": "Where Stein GFX draws on its own fast paths (players, mobs, name labels, items, the sky, fog, the block highlight, block models) there is no \"draw before/after\" event: a mod describes the look instead (`EntityAppearance`, `NameLabelStyle`, `NameLabelDecor`, `ItemAppearance`, `FogParams`, `SkyColor`, `BlockHighlight`, `BlockModelRule`) and Stein GFX applies it while it draws. `WorldDraw` gives the layers of the world frame where a mod draws its own shapes with `WorldRender`.\n\nEvery `register` returns a `Registration`; its `remove()` takes the description back."
+    },
+    "dev.xavier.stein.loader.api.helpers": {
+      "title": "Helpers",
+      "summary": "Ready-made answers to what many mods do, built only on the public API.",
+      "description": ""
+    }
+  },
+  "eventAreas": [
+    {
+      "id": "lifecycle",
+      "title": "Life cycle",
+      "description": "The game starting and stopping, ticks and frames, resources, the world, chunks and entities coming and going.",
+      "events": ["GameStarting", "GameStarted", "GameStopping", "ClientTick", "FrameStart", "FrameEnd", "ResourcesReloaded", "AtlasStitch", "WorldChanged", "ChunkLoaded", "ChunkUnloaded", "EntityAdded", "EntityRemoved"]
+    },
+    {
+      "id": "input",
+      "title": "Input",
+      "description": "Keyboard and mouse while playing, the camera's mouse look, movement keys and the hotbar.",
+      "events": ["KeyInput", "MouseInput", "MouseWheel", "MouseLook", "MovementInput", "HotbarSelect"]
+    },
+    {
+      "id": "screens",
+      "title": "Screens",
+      "description": "Menus and other screens: opening, building, drawing, keys and mouse, buttons, tooltips, the F3 text and the title screen.",
+      "events": ["ScreenOpen", "ScreenInit", "ScreenDraw", "ScreenKey", "ScreenMouse", "ScreenAction", "ScreenBackground", "Tooltip", "TooltipDraw", "DebugText", "MainMenuBranding"]
+    },
+    {
+      "id": "hud",
+      "title": "HUD",
+      "description": "The in-game overlay: drawing under or over the HUD grid, each of the game's HUD elements with its box, and the Tab list.",
+      "events": ["HudDraw", "HudElementDraw", "PlayerListDraw", "PlayerListName"]
+    },
+    {
+      "id": "chat",
+      "title": "Chat",
+      "description": "Messages arriving and sent, titles, lines added to the chat, drawn and clicked.",
+      "events": ["ChatReceived", "TitleReceived", "ChatLineAdded", "ChatRowDraw", "ChatClick", "ChatSend"]
+    },
+    {
+      "id": "camera",
+      "title": "Camera",
+      "description": "Field of view, the camera's place, the hurt shake, view bobbing and the hand.",
+      "events": ["FovCompute", "FovFactor", "CameraSetup", "HurtCamera", "ViewBobbing", "HandDraw"]
+    },
+    {
+      "id": "world",
+      "title": "World",
+      "description": "Models, textures, particles and sounds the world uses.",
+      "events": ["ItemModelSelect", "BlockModelSelect", "ArmorTexture", "ParticleSpawn", "SoundPlay"]
+    },
+    {
+      "id": "entities",
+      "title": "Entities",
+      "description": "Name labels, the game's hit boxes, hits, deaths and health.",
+      "events": ["NameLabelText", "GameHitboxDraw", "EntityHurt", "EntityDeath", "HealthChanged"]
+    },
+    {
+      "id": "network",
+      "title": "Network",
+      "description": "Connecting to and leaving servers, plugin messages and packets.",
+      "events": ["ServerConnecting", "ServerJoined", "ServerLeft", "PluginMessage", "PacketIn", "PacketOut"]
+    },
+    {
+      "id": "player",
+      "title": "Player actions",
+      "description": "What the local player does: attacks, interactions, inventory clicks and updates, movement, sprinting and the hit rules.",
+      "events": ["AttackEntity", "InteractEntity", "InteractBlock", "UseItem", "WindowClick", "SlotChanged", "WindowItems", "LivingUpdate", "PlayerMove", "SprintChange", "MissPenalty", "HitSlowdown"]
+    }
+  ]
+}
