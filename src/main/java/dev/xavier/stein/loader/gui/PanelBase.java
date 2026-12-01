@@ -10,6 +10,8 @@ package dev.xavier.stein.loader.gui;
 
 import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Page;
+import dev.xavier.stein.loader.api.spi.PanelEntry;
+import dev.xavier.stein.loader.api.spi.PanelState;
 import dev.xavier.stein.ui.Theme;
 import dev.xavier.stein.ui.Ui;
 import dev.xavier.stein.ui.Widgets;
@@ -168,7 +170,7 @@ abstract class PanelBase extends GuiScreen {
 
     String pageKey() {
         Page p = page();
-        return p == null ? "" : p.title();
+        return p == null ? "" : PanelState.title(p);
     }
 
     /**
@@ -183,7 +185,7 @@ abstract class PanelBase extends GuiScreen {
             open = new LinkedHashSet<>();
             Page page = page();
             if (page != null) {
-                for (Page.Entry e : page.entries()) {
+                for (PanelEntry e : PanelState.entries(page)) {
                     if (e.section != null) {
                         open.add(e.section);
                         break;
@@ -213,20 +215,20 @@ abstract class PanelBase extends GuiScreen {
         text.blur();
     }
 
-    static boolean hasAdvanced(List<Page.Entry> all, int from, int to) {
+    static boolean hasAdvanced(List<PanelEntry> all, int from, int to) {
         return countAdvanced(all, from, to) > 0;
     }
 
-    static int countAdvanced(List<Page.Entry> all, int from, int to) {
+    static int countAdvanced(List<PanelEntry> all, int from, int to) {
         int n = 0;
         for (int i = from; i < to; i++) {
-            Page.Entry e = all.get(i);
-            n += e.option != null && e.option.isAdvanced() ? 1 : 0;
+            PanelEntry e = all.get(i);
+            n += e.option != null && PanelState.isAdvanced(e.option) ? 1 : 0;
         }
         return n;
     }
 
-    static Kind kindOf(Page.Entry e) {
+    static Kind kindOf(PanelEntry e) {
         if (e.rows != null) {
             return Kind.ROWS;
         }
@@ -236,13 +238,13 @@ abstract class PanelBase extends GuiScreen {
         if (e.option instanceof Option.Text) {
             return Kind.TEXT;
         }
-        if (e.option != null && e.option.isRestore()) {
+        if (e.option != null && PanelState.isRestore(e.option)) {
             return Kind.RESTORE;
         }
         return Kind.OPTION;
     }
 
-    int rowHeight(Page.Entry e) {
+    int rowHeight(PanelEntry e) {
         if (e.rows != null) {
             int n = e.rows.get().size();
             return n == 0 ? PanelLists.ITEM_H : n * PanelLists.ITEM_H + 2;
@@ -261,21 +263,21 @@ abstract class PanelBase extends GuiScreen {
     }
 
     /** Summary of a closed section: how many switches are on, or the value of the single option. */
-    String summary(List<Page.Entry> all, int from, int to) {
+    String summary(List<PanelEntry> all, int from, int to) {
         int on = 0;
         int total = 0;
         String single = null;
         for (int i = from; i < to; i++) {
             Option o = all.get(i).option;
-            if (o == null || o.isRestore()) {
+            if (o == null || PanelState.isRestore(o)) {
                 continue;
             }
-            Boolean state = o.state();
+            Boolean state = PanelState.state(o);
             if (state != null) {
                 total++;
                 on += state ? 1 : 0;
             } else if (single == null) {
-                single = o.value();
+                single = PanelState.value(o);
             }
         }
         if (total >= 2) {
@@ -306,7 +308,7 @@ abstract class PanelBase extends GuiScreen {
         this.only = only;
         String want = only != null ? only : lastPage;
         for (int i = 0; i < pages.size(); i++) {
-            if (pages.get(i).title().equals(want)) {
+            if (PanelState.title(pages.get(i)).equals(want)) {
                 selected = i;
             }
         }

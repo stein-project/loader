@@ -350,21 +350,6 @@ public final class LoaderHost extends HostRender {
         GameOps.send(message);
     }
 
-    @Override
-    public Object chatText(String text) {
-        return GameOps.text(text);
-    }
-
-    @Override
-    public String chatPlain(Object component) {
-        return GameOps.plain(component);
-    }
-
-    @Override
-    public String chatFormatted(Object component) {
-        return GameOps.formatted(component);
-    }
-
     // ---- chat messages (the Bridge's store) ----
 
     @Override
@@ -438,33 +423,8 @@ public final class LoaderHost extends HostRender {
     }
 
     @Override
-    public String chatClickAction(Object component) {
-        return ChatOps.clickAction(component);
-    }
-
-    @Override
-    public String chatClickValue(Object component) {
-        return ChatOps.clickValue(component);
-    }
-
-    @Override
     public boolean chatRunClick(Object screen, Object component) {
         return ChatInput.click(screen, component);
-    }
-
-    @Override
-    public Object chatAppend(Object component, Object tail) {
-        return ChatOps.append(component, tail);
-    }
-
-    @Override
-    public String chatToJson(Object component) {
-        return ChatOps.toJson(component);
-    }
-
-    @Override
-    public Object chatFromJson(String json) {
-        return ChatOps.fromJson(json);
     }
 
     @Override
@@ -595,21 +555,6 @@ public final class LoaderHost extends HostRender {
     @Override
     public boolean mouseDown(int button) {
         return GameOps.mouseDown(button);
-    }
-
-    @Override
-    public int mouseEventButton() {
-        return GameOps.mouseButton();
-    }
-
-    @Override
-    public boolean mouseEventPressed() {
-        return GameOps.mousePressed();
-    }
-
-    @Override
-    public int mouseEventWheel() {
-        return GameOps.mouseWheel();
     }
 
     @Override

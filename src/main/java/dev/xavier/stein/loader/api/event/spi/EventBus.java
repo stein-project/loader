@@ -394,6 +394,9 @@ public abstract class EventBus {
     /** Fires {@link dev.xavier.stein.loader.api.event.SprintChange}. */
     public abstract boolean sprintChange(EntityPlayerSP player, boolean sprinting);
 
+    /** Fires {@link dev.xavier.stein.loader.api.event.PlayerMove}. */
+    public abstract void playerMove(EntityPlayerSP player);
+
     /** Fires {@link dev.xavier.stein.loader.api.event.MissPenalty}. */
     public abstract boolean missPenalty();
 

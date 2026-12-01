@@ -24,6 +24,8 @@ final class Outlines {
     /** The line's width, in blocks. */
     private static final double WIDTH = 0.03;
 
+    private static final double[] BOX = new double[6];
+
     private Outlines() {}
 
     static void draw() {
@@ -32,7 +34,10 @@ final class Outlines {
             Object e = GameHooks.drawnEntity(i);
             EntityLook look = EntityLooks.of(e);
             if (look.outline != 0 && look.visibility != EntityLook.HIDDEN) {
-                WorldRender.entityOutline(e, WIDTH, look.outline);
+                if (WorldRender.entityBounds(e, BOX)) {
+                    WorldRender.boxOutline(
+                            BOX[0], BOX[1], BOX[2], BOX[3], BOX[4], BOX[5], WIDTH, look.outline);
+                }
             }
         }
     }

@@ -8,7 +8,6 @@
 
 package dev.xavier.stein.loader;
 
-import dev.xavier.stein.bridge.engine.NameStyle;
 import dev.xavier.stein.bridge.engine.TextHook;
 import dev.xavier.stein.bridge.hooks.GameHooks;
 import dev.xavier.stein.loader.api.spi.RenderBackend;
@@ -68,36 +67,6 @@ abstract class HostRender extends HostWorld {
     @Override
     public void hudCover(float x, float y, float w, float h) {
         HudGrid.cover(x, y, w, h);
-    }
-
-    @Override
-    public void setNameLabelStyle(
-            boolean background,
-            int backgroundArgb,
-            int paddingX,
-            int paddingY,
-            int cornerRadius,
-            boolean textShadow,
-            int textRgb,
-            boolean plainText,
-            float scale,
-            float heightOffset) {
-        NameStyle.set(
-                background,
-                backgroundArgb,
-                paddingX,
-                paddingY,
-                cornerRadius,
-                textShadow,
-                textRgb,
-                plainText,
-                scale,
-                heightOffset);
-    }
-
-    @Override
-    public void setShowOwnNameLabel(boolean on) {
-        NameStyle.setShowOwn(on);
     }
 
     @Override
@@ -313,16 +282,6 @@ abstract class HostRender extends HostWorld {
     }
 
     @Override
-    public void hudReplaceCrosshair() {
-        GameHooks.replaceCrosshair();
-    }
-
-    @Override
-    public boolean hudCrosshairAllowed() {
-        return GameHooks.crosshairAllowed();
-    }
-
-    @Override
     public void drawItemCount(Object stack, int x, int y, boolean overlay, String count) {
         if (ModProfile.active) {
             ModProfile.draw(0);
@@ -353,14 +312,6 @@ abstract class HostRender extends HostWorld {
             ModProfile.draw(0);
         }
         PlayerHeads.playerHead(nick, x, y, size, premiumSkin);
-    }
-
-    @Override
-    public void drawGameTabList(int width) {
-        if (ModProfile.active) {
-            ModProfile.draw(0);
-        }
-        HudOps.drawGameTabList(width);
     }
 
     @Override

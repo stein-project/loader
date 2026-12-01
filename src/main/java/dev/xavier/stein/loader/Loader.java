@@ -16,6 +16,7 @@ import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Page;
 import dev.xavier.stein.loader.api.SteinMod;
 import dev.xavier.stein.loader.api.event.PluginMessage;
+import dev.xavier.stein.loader.api.spi.PanelState;
 import dev.xavier.stein.loader.font.GameText;
 import dev.xavier.stein.loader.gui.Discord;
 import dev.xavier.stein.loader.hud.HudGrid;
@@ -392,7 +393,7 @@ public final class Loader extends LoaderHooks {
                     fail(instance, "onPage", e);
                     continue;
                 }
-                if (!page.isEmpty()) {
+                if (!PanelState.isEmpty(page)) {
                     updateNotice(page, m);
                     out.add(page);
                 }
@@ -578,7 +579,7 @@ public final class Loader extends LoaderHooks {
         BUS.clientTickEnd();
         boolean profiled = ModProfile.active;
         long t = profiled ? System.nanoTime() : 0L;
-        GameTasks.run(this, mods);
+        GameTasks.run(this);
         ServerControl.tick(this);
         try {
             HudGrid.tick();

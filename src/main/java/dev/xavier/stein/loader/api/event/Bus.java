@@ -1412,6 +1412,21 @@ final class Bus extends EventBus {
     }
 
     @Override
+    public void playerMove(EntityPlayerSP player) {
+        Point<PlayerMove> p = PlayerMove.POINT;
+        if (!p.any()) {
+            return;
+        }
+        PlayerMove e = p.begin();
+        try {
+            e.set(player);
+            p.post(e);
+        } finally {
+            p.end(e);
+        }
+    }
+
+    @Override
     public boolean sprintChange(EntityPlayerSP player, boolean sprinting) {
         Point<SprintChange> p = SprintChange.POINT;
         if (!p.any()) {

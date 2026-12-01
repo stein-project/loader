@@ -95,9 +95,13 @@ public final class HookTest implements SteinMod {
         WorldRender.rotate((frames % 360) * 2F, 0, 1, 0);
         WorldRender.mesh(pyramid, 0, 0, 0);
         WorldRender.pop();
+        double[] box = new double[6];
         for (Object other : Entities.all()) {
-            if (other != e && Entities.distance(other, e) < 16) {
-                WorldRender.entityOutline(other, 0.02, 0xFFFF55FF);
+            if (other != e
+                    && Entities.distance(other, e) < 16
+                    && WorldRender.entityBounds(other, box)) {
+                WorldRender.boxOutline(
+                        box[0], box[1], box[2], box[3], box[4], box[5], 0.02, 0xFFFF55FF);
             }
         }
     }

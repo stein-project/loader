@@ -13,11 +13,12 @@ import dev.xavier.stein.loader.api.Experimental;
  * A name label look: the background, the text, the size and the height. Immutable: each {@code
  * with} method returns a copy with one thing changed, starting from {@link #VANILLA}.
  *
- * <p>Given to some entities by a {@link NameLabelDecor} provider ({@link NameLabelDecor#style}).
- * The renderer keeps what it builds per style (backgrounds, text runs, templates), so <b>keep your
- * styles in fields and hand out the same objects</b>: a new object every frame is a new style every
- * frame. Up to 15 different styles can be on screen at once; past that, the extra ones are drawn
- * with the global style ({@code NameLabels.setStyle}).
+ * <p>Given to entities by a {@link NameLabelDecor} provider ({@link NameLabelDecor#style}); a mod
+ * that restyles every label hands the same style to every entity. The renderer keeps what it builds
+ * per style (backgrounds, text runs, templates), so <b>keep your styles in fields and hand out the
+ * same objects</b>: a new object every frame is a new style every frame. Up to 15 different styles
+ * can be on screen at once; a style no label used for a second gives its place to a new one, and
+ * past that the extra ones are drawn with the game's look.
  *
  * <pre>
  * static final NameLabelStyle ALLY = NameLabelStyle.VANILLA

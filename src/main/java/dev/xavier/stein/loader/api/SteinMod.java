@@ -196,8 +196,8 @@ public interface SteinMod {
 
     /**
      * A click on a text in the open chat, before the game runs what it does (opening a link,
-     * running a command, putting a command in the input field): see {@link Chat#clickAction}. The
-     * first mod that keeps it ends it; {@link Chat#runClick} runs it later, after asking the
+     * running a command, putting a command in the input field): see {@code ChatText.clickAction}.
+     * The first mod that keeps it ends it; {@link Chat#runClick} runs it later, after asking the
      * player.
      *
      * @param screen the chat screen (GuiChat)
@@ -506,15 +506,6 @@ public interface SteinMod {
     default void onDisconnected(String address, String reason) {}
 
     /**
-     * The relations changed ({@link Relations}: an entry, a supplier, a color), at the end of the
-     * tick in which they changed — several changes in the same tick arrive as a single notice.
-     * Whoever keeps something derived from the relations (colors of a list, ally count) redoes it
-     * here.
-     */
-    @Experimental(since = "0.1.16")
-    default void onRelationsChanged() {}
-
-    /**
      * An entity died (status 3 of S19PacketEntityStatus), before the death animation.
      *
      * @param entity the entity (Entity)
@@ -592,8 +583,7 @@ public interface SteinMod {
     /**
      * Should the game's own hit box of this entity (F3+B) be left out? Called for every entity the
      * game draws while F3+B is on — must answer quickly, without allocating. True when the mod
-     * draws hit boxes of its own ({@link WorldRender#drawnEntity}, {@link
-     * WorldRender#entityOutline}).
+     * draws hit boxes of its own ({@link WorldRender#drawnEntity}, {@link WorldRender#boxOutline}).
      *
      * @param entity the entity being drawn (Entity)
      * @return true to leave the game's box out

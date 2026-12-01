@@ -15,15 +15,14 @@ import java.util.function.Predicate;
  * Chat and the text above the hotbar. Texts accept the game's color codes ({@code §a}, {@code §l}).
  * Call from the game thread.
  *
- * <p>The game's text components (what {@link SteinMod#onChat} and {@link SteinMod#onNametag}
- * receive and return) pass as Object: {@link #text} creates one, {@link #plain} and {@link
- * #formatted} read them.
+ * <p>The game's text components pass as Object (IChatComponent); {@code helpers.ChatText} makes and
+ * reads them.
  *
- * <p>Since 0.1.36 the chat's messages themselves are reachable: read them ({@link #message}, {@link
- * #messageTime}), take one out, add old ones back, highlight one, show only some ({@link
- * #setFilter}), and find the one under the mouse. A message is identified by its component object
- * itself (the one {@link SteinMod#onChatLine} returned), not by an equal text. Nothing here leaves
- * the player's machine.
+ * <p>The chat's messages themselves are the Stein chat's (it replaces the game's message store, so
+ * a mixin into GuiNewChat does not reach them): read them ({@link #message}, {@link #messageTime}),
+ * take one out, add old ones back, highlight one, show only some ({@link #setFilter}), and find the
+ * one under the mouse. A message is identified by its component object itself (the one the {@code
+ * ChatLineAdded} event left), not by an equal text. Nothing here leaves the player's machine.
  */
 @Experimental(since = "0.1.16")
 public final class Chat {
@@ -51,21 +50,6 @@ public final class Chat {
      */
     public static void send(String message) {
         Host.INSTANCE.chatSend(message);
-    }
-
-    /** A game text component with that text. */
-    public static Object text(String text) {
-        return Host.INSTANCE.chatText(text);
-    }
-
-    /** A component's text, without the color codes; "" if it is not a component. */
-    public static String plain(Object component) {
-        return Host.INSTANCE.chatPlain(component);
-    }
-
-    /** A component's text with the color codes; "" if it is not a component. */
-    public static String formatted(Object component) {
-        return Host.INSTANCE.chatFormatted(component);
     }
 
     // ---- the messages in the chat (0.1.36) ----
@@ -206,21 +190,6 @@ public final class Chat {
     }
 
     /**
-     * What clicking a text does: "open_url", "open_file", "run_command", "suggest_command",
-     * "change_page", or "" if nothing.
-     */
-    @Experimental(since = "0.1.36")
-    public static String clickAction(Object component) {
-        return Host.INSTANCE.chatClickAction(component);
-    }
-
-    /** The address or command of a text's click ({@link #clickAction}), "" if none. */
-    @Experimental(since = "0.1.36")
-    public static String clickValue(Object component) {
-        return Host.INSTANCE.chatClickValue(component);
-    }
-
-    /**
      * Runs a text's click as the game would on {@code screen} (the chat screen it came from),
      * without {@link SteinMod#onChatClick}: for after the player confirmed it.
      *
@@ -229,27 +198,6 @@ public final class Chat {
     @Experimental(since = "0.1.36")
     public static boolean runClick(Object screen, Object component) {
         return Host.INSTANCE.chatRunClick(screen, component);
-    }
-
-    /**
-     * A new component: a copy of {@code component} followed by {@code tail} (each keeps its own
-     * colors and click events). Either may be a String, taken as {@link #text}.
-     */
-    @Experimental(since = "0.1.36")
-    public static Object append(Object component, Object tail) {
-        return Host.INSTANCE.chatAppend(component, tail);
-    }
-
-    /** A component as the game's JSON (colors, click and hover events kept); "" if none. */
-    @Experimental(since = "0.1.36")
-    public static String toJson(Object component) {
-        return Host.INSTANCE.chatToJson(component);
-    }
-
-    /** A component from {@link #toJson}; null if the text is not one. */
-    @Experimental(since = "0.1.36")
-    public static Object fromJson(String json) {
-        return Host.INSTANCE.chatFromJson(json);
     }
 
     /** Is the chat screen open? */

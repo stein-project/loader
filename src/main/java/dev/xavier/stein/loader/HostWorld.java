@@ -8,13 +8,8 @@
 
 package dev.xavier.stein.loader;
 
-import static dev.xavier.stein.loader.GameOps.mc;
-
-import dev.xavier.stein.bridge.engine.Sprint;
 import dev.xavier.stein.bridge.hooks.GameHooks;
 import dev.xavier.stein.loader.api.Players;
-import dev.xavier.stein.loader.api.Targeting;
-import dev.xavier.stein.loader.api.Terrain;
 import dev.xavier.stein.loader.gui.PlayerHeads;
 
 import net.minecraft.client.Minecraft;
@@ -42,43 +37,6 @@ abstract class HostWorld extends HostInventory {
     @Override
     public Object spriteAt(float u, float v) {
         return GameHooks.spriteAt(u, v);
-    }
-
-    @Override
-    public void setSprintAllDirections(boolean on) {
-        Sprint.setAllDirections(on);
-    }
-
-    @Override
-    public void setNoHitDelay(boolean on) {
-        GameHooks.setMissPenalty(!on);
-    }
-
-    @Override
-    public void setSprintOnHit(boolean on) {
-        Sprint.setOnHit(on);
-    }
-
-    @Override
-    public void stopSprinting() {
-        if (mc().thePlayer != null) {
-            mc().thePlayer.setSprinting(false);
-        }
-    }
-
-    @Override
-    public void setNoHitSlowdown(boolean on) {
-        Sprint.setNoSlow(on);
-    }
-
-    @Override
-    public void setDoubleTapSprint(boolean on) {
-        Sprint.setDoubleTap(on);
-    }
-
-    @Override
-    public Targeting.Ray raycast(double reach) {
-        return TargetingOps.raycast(reach);
     }
 
     @Override
@@ -174,16 +132,6 @@ abstract class HostWorld extends HostInventory {
     @Override
     public int playerPing(String nick) {
         return PlayerOps.ping(nick);
-    }
-
-    @Override
-    public String playerNameOf(Object entity) {
-        return PlayerOps.nameOf(entity);
-    }
-
-    @Override
-    public void relationsChanged() {
-        GameTasks.relationsChanged();
     }
 
     @Override
@@ -297,11 +245,6 @@ abstract class HostWorld extends HostInventory {
     }
 
     @Override
-    public void terrainSpawners(Terrain.Visitor visitor) {
-        TerrainOps.spawners(visitor);
-    }
-
-    @Override
     public List<Object> worldEntities() {
         return HudOps.entities();
     }
@@ -354,11 +297,6 @@ abstract class HostWorld extends HostInventory {
     @Override
     public Object playerSkin(String nick) {
         return PlayerHeads.playerSkin(nick);
-    }
-
-    @Override
-    public Targeting.Ray raycastQuery(Targeting.Query query) {
-        return TargetingOps.raycast(query);
     }
 
     @Override

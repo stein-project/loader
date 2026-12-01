@@ -9,6 +9,7 @@
 package dev.xavier.stein.loader.gui;
 
 import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.spi.PanelState;
 import dev.xavier.stein.ui.Widgets;
 
 /**
@@ -35,7 +36,7 @@ public final class SliderDrag {
             sliding = s;
             OptionRows.sliding = s;
             trackX = track;
-            s.setFraction((mx - track) / (float) Widgets.TRACK_W);
+            PanelState.setFraction(s, (mx - track) / (float) Widgets.TRACK_W);
             return true;
         }
         return false;
@@ -46,7 +47,7 @@ public final class SliderDrag {
         if (sliding == null) {
             return false;
         }
-        sliding.setFraction((mx - trackX) / (float) Widgets.TRACK_W);
+        PanelState.setFraction(sliding, (mx - trackX) / (float) Widgets.TRACK_W);
         return true;
     }
 

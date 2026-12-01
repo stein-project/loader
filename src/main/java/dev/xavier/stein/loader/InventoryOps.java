@@ -11,7 +11,6 @@ package dev.xavier.stein.loader;
 import static dev.xavier.stein.loader.GameOps.mc;
 import static dev.xavier.stein.loader.PlayerOps.player;
 
-import dev.xavier.stein.bridge.core.Log;
 import dev.xavier.stein.bridge.hooks.GameHooks;
 
 import net.minecraft.client.Minecraft;
@@ -22,7 +21,6 @@ import net.minecraft.client.multiplayer.PlayerControllerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
-import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.play.client.C0DPacketCloseWindow;
 import net.minecraft.network.play.client.C0EPacketClickWindow;
@@ -121,29 +119,6 @@ final class InventoryOps {
         return p == null ? 0 : p.inventory.currentItem;
     }
 
-    static int firstEmpty() {
-        EntityPlayerSP p = player();
-        return p == null ? -1 : p.inventory.getFirstEmptyStack();
-    }
-
-    static int armorPiece(Object stack) {
-        if (!(stack instanceof ItemStack)
-                || !(((ItemStack) stack).getItem() instanceof ItemArmor)) {
-            return -1;
-        }
-        // the game's armorType: 0 helmet ... 3 boots; the API's piece follows the inventory index
-        // (0 boots ... 3 helmet).
-        return 3 - ((ItemArmor) ((ItemStack) stack).getItem()).armorType;
-    }
-
-    static int armorValue(Object stack) {
-        if (!(stack instanceof ItemStack)
-                || !(((ItemStack) stack).getItem() instanceof ItemArmor)) {
-            return 0;
-        }
-        return ((ItemArmor) ((ItemStack) stack).getItem()).damageReduceAmount;
-    }
-
     static boolean click(int slot, int button, int mode) {
         EntityPlayerSP p = player();
         PlayerControllerMP pc = mc().playerController;
@@ -211,61 +186,6 @@ final class InventoryOps {
         EntityPlayerSP p = player();
         if (p != null && mc().currentScreen instanceof GuiContainer) {
             p.closeScreen();
-        }
-    }
-
-    /**
-     * The next chest the server opens becomes a virtual container (no screen), until this instant
-     * (nanos).
-     */
-    private static long virtualUntil;
-
-    static {
-        GameHooks.chestScreen =
-                screen -> {
-                    if (LoaderOptions.DEBUG_CHEST) {
-                        Log.info(
-                                "chest",
-                                "the server opened a chest; virtual requested: "
-                                        + (virtualUntil != 0L && System.nanoTime() <= virtualUntil)
-                                        + ", screen "
-                                        + screen.getClass().getSimpleName());
-                    }
-                    if (virtualUntil == 0L
-                            || System.nanoTime() > virtualUntil
-                            || !(screen instanceof GuiContainer gc)) {
-                        return false;
-                    }
-                    virtualUntil = 0L;
-                    EntityPlayerSP p = player();
-                    if (p == null) {
-                        return false;
-                    }
-                    // What GuiContainer.initGui would do: the container becomes the open one. The
-                    // game sets its windowId right afterwards, and the item and click packets go
-                    // through it — there is just no screen, and no loose cursor.
-                    p.openContainer = gc.inventorySlots;
-                    return true;
-                };
-    }
-
-    /**
-     * The next chest opened by the server, within the next {@code millis}, becomes a virtual
-     * container.
-     */
-    static void virtualNext(long millis) {
-        virtualUntil = millis <= 0 ? 0L : System.nanoTime() + millis * 1_000_000L;
-    }
-
-    /**
-     * The screen vanishes and the game returns to focus; the container (player.openContainer) stays
-     * open.
-     */
-    static void hideScreen() {
-        Minecraft mc = mc();
-        if (mc.currentScreen instanceof GuiContainer) {
-            mc.currentScreen = null;
-            mc.setIngameFocus();
         }
     }
 

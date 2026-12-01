@@ -12,8 +12,6 @@ import dev.xavier.stein.loader.api.HudElement;
 import dev.xavier.stein.loader.api.Net;
 import dev.xavier.stein.loader.api.Players;
 import dev.xavier.stein.loader.api.Profiler;
-import dev.xavier.stein.loader.api.Targeting;
-import dev.xavier.stein.loader.api.Terrain;
 
 import java.io.File;
 import java.io.IOException;
@@ -123,12 +121,6 @@ public interface Host {
 
     int invSelected();
 
-    int invFirstEmpty();
-
-    int invArmorPiece(Object stack);
-
-    int invArmorValue(Object stack);
-
     boolean invClick(int slot, int button, int mode);
 
     void invSelect(int hotbar);
@@ -141,8 +133,6 @@ public interface Host {
 
     void invClose();
 
-    void invHideScreen();
-
     void invCloseContainer();
 
     void invCloseWindow(int windowId);
@@ -150,19 +140,9 @@ public interface Host {
     /** Asks the server for the real inventory (0.1.21). */
     boolean invResync();
 
-    void invVirtualNext(long millis);
-
     int invHovered();
 
-    void invClickLater(String owner, int slot, int button, int mode);
-
-    int invPending(String owner);
-
-    void invClearPending(String owner);
-
     // Targeting (0.1.15)
-
-    Targeting.Ray raycast(double reach);
 
     double attackReach();
 
@@ -218,7 +198,7 @@ public interface Host {
 
     void writeStrings(File file, Map<String, String> values) throws IOException;
 
-    // Players and Relations (0.1.16)
+    // Players (0.1.16)
 
     String selfName();
 
@@ -233,11 +213,6 @@ public interface Host {
     String playerTabName(String nick);
 
     int playerPing(String nick);
-
-    /** The nick of a player entity, or null. */
-    String playerNameOf(Object entity);
-
-    void relationsChanged();
 
     /** The drawing behind Render, WorldRender and Mesh (0.1.24). */
     RenderBackend render();
@@ -380,12 +355,6 @@ public interface Host {
 
     void chatSend(String message);
 
-    Object chatText(String text);
-
-    String chatPlain(Object component);
-
-    String chatFormatted(Object component);
-
     // Chat messages (0.1.36)
 
     int chatMessageCount();
@@ -416,17 +385,7 @@ public interface Host {
 
     Object chatHoveredText();
 
-    String chatClickAction(Object component);
-
-    String chatClickValue(Object component);
-
     boolean chatRunClick(Object screen, Object component);
-
-    Object chatAppend(Object component, Object tail);
-
-    String chatToJson(Object component);
-
-    Object chatFromJson(String json);
 
     boolean chatIsOpen();
 
@@ -482,12 +441,6 @@ public interface Host {
 
     boolean mouseDown(int button);
 
-    int mouseEventButton();
-
-    boolean mouseEventPressed();
-
-    int mouseEventWheel();
-
     // Entities, Players, Inventory and Server (0.1.16)
 
     List<Object> worldPlayers();
@@ -518,11 +471,7 @@ public interface Host {
 
     boolean invAccepts(int slot, Object stack);
 
-    int invRoom(int slot);
-
     boolean invCrafting(int slot);
-
-    boolean invStacksWith(Object a, Object b);
 
     String serverConnecting();
 
@@ -560,8 +509,6 @@ public interface Host {
 
     String effectName(int id, int amplifier);
 
-    String effectDuration(int ticks, boolean permanent);
-
     boolean effectHasIcon(int id);
 
     Object terrainWorld();
@@ -583,8 +530,6 @@ public interface Host {
     int terrainSkyLight(int x, int y, int z);
 
     boolean terrainHasSky();
-
-    void terrainSpawners(Terrain.Visitor visitor);
 
     // Entities, Players, Game and Render of the HUD (0.1.16)
 
@@ -636,11 +581,7 @@ public interface Host {
 
     int textureCreate(int w, int h, boolean repeat);
 
-    void drawGameTabList(int width);
-
-    // Aiming with options and what a damage indicator used to do directly in the game (0.1.16)
-
-    Targeting.Ray raycastQuery(Targeting.Query query);
+    // What a damage indicator used to do directly in the game (0.1.16)
 
     boolean entityAlive(Object entity);
 
@@ -652,25 +593,7 @@ public interface Host {
 
     String terrainBlockId(int x, int y, int z);
 
-    // Gameplay switches (0.1.25)
-
-    void setSprintAllDirections(boolean on);
-
-    void setNoHitDelay(boolean on);
-
-    void setSprintOnHit(boolean on);
-
-    void setNoHitSlowdown(boolean on);
-
-    void stopSprinting();
-
-    void setDoubleTapSprint(boolean on);
-
-    // Crosshair, interface scale and perspective (0.1.36)
-
-    void hudReplaceCrosshair();
-
-    boolean hudCrosshairAllowed();
+    // Interface scale and perspective (0.1.36)
 
     int guiScale();
 
@@ -695,22 +618,6 @@ public interface Host {
     boolean hudHiddenWithF1();
 
     boolean gameHitboxesShown();
-
-    // Name labels (0.1.36)
-
-    void setNameLabelStyle(
-            boolean background,
-            int backgroundArgb,
-            int paddingX,
-            int paddingY,
-            int cornerRadius,
-            boolean textShadow,
-            int textRgb,
-            boolean plainText,
-            float scale,
-            float heightOffset);
-
-    void setShowOwnNameLabel(boolean on);
 
     // Profiler (0.1.36)
 

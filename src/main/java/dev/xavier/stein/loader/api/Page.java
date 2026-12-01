@@ -7,6 +7,8 @@
 
 package dev.xavier.stein.loader.api;
 
+import dev.xavier.stein.loader.api.spi.PanelEntry;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -72,65 +74,9 @@ public final class Page {
         }
     }
 
-    /** A page row: a section title, an option, or something that opens a screen. */
-    public static final class Entry {
-        /** Section title, or null. */
-        public final String section;
-
-        /** The option, or null. */
-        public final Option option;
-
-        /** Label of what opens a screen, or null. */
-        public final String label;
-
-        /**
-         * Receives the screen it came from (to go back) and returns the screen to open (GuiScreen),
-         * or null.
-         */
-        public final Function<Object, Object> screen;
-
-        /** Clickable list, or null. */
-        public final Supplier<List<String>> items;
-
-        /** What to do with the clicked item, or null. */
-        public final Consumer<String> onClick;
-
-        /** Empty list text, or null. */
-        public final String empty;
-
-        /**
-         * The click removes the item from the list (red under the mouse) instead of choosing it.
-         */
-        public final boolean removes;
-
-        /** List of {@link Item} (one row per thing, with a trash can), or null. */
-        public final Supplier<List<Item>> rows;
-
-        private Entry(
-                String section,
-                Option option,
-                String label,
-                Function<Object, Object> screen,
-                Supplier<List<String>> items,
-                Consumer<String> onClick,
-                String empty,
-                boolean removes,
-                Supplier<List<Item>> rows) {
-            this.section = section;
-            this.option = option;
-            this.label = label;
-            this.screen = screen;
-            this.items = items;
-            this.onClick = onClick;
-            this.empty = empty;
-            this.removes = removes;
-            this.rows = rows;
-        }
-    }
-
     private String title;
     private String icon = "";
-    private final List<Entry> entries = new ArrayList<>();
+    private final List<PanelEntry> entries = new ArrayList<>();
 
     /**
      * An empty page. The Loader creates it with the mod's name and passes it to {@link
@@ -143,7 +89,7 @@ public final class Page {
     }
 
     /** Page name, in the left column. By default it is the mod's name. */
-    public String title() {
+    String title() {
         return title;
     }
 
@@ -178,7 +124,7 @@ public final class Page {
      *
      * @return the icon name, or empty for the name's initial
      */
-    public String icon() {
+    String icon() {
         return icon;
     }
 
@@ -187,7 +133,7 @@ public final class Page {
      *
      * @return the page's rows
      */
-    public List<Entry> entries() {
+    List<PanelEntry> entries() {
         return entries;
     }
 
@@ -196,7 +142,7 @@ public final class Page {
      *
      * @return true when the page has no rows
      */
-    public boolean isEmpty() {
+    boolean isEmpty() {
         return entries.isEmpty();
     }
 
@@ -207,13 +153,13 @@ public final class Page {
 
     /** Title that separates one subject from the next. */
     public Page section(String title) {
-        entries.add(new Entry(title, null, null, null, null, null, null, false, null));
+        entries.add(new PanelEntry(title, null, null, null, null, null, null, false, null));
         return this;
     }
 
     /** An option, clicked on its own row (left advances, right goes back). */
     public Page option(Option option) {
-        entries.add(new Entry(null, option, null, null, null, null, null, false, null));
+        entries.add(new PanelEntry(null, option, null, null, null, null, null, false, null));
         return this;
     }
 
@@ -224,7 +170,7 @@ public final class Page {
      */
     public Page items(
             Supplier<List<String>> get, Consumer<String> onClick, String empty, boolean removes) {
-        entries.add(new Entry(null, null, null, null, get, onClick, empty, removes, null));
+        entries.add(new PanelEntry(null, null, null, null, get, onClick, empty, removes, null));
         return this;
     }
 
@@ -238,7 +184,7 @@ public final class Page {
      * @param empty what to say when there are none
      */
     public Page rows(Supplier<List<Item>> get, String empty) {
-        entries.add(new Entry(null, null, null, null, null, null, empty, false, get));
+        entries.add(new PanelEntry(null, null, null, null, null, null, empty, false, get));
         return this;
     }
 
@@ -248,7 +194,7 @@ public final class Page {
      * it when the player is done.
      */
     public Page screen(String label, Function<Object, Object> open) {
-        entries.add(new Entry(null, null, label, open, null, null, null, false, null));
+        entries.add(new PanelEntry(null, null, label, open, null, null, null, false, null));
         return this;
     }
 }

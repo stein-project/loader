@@ -9,8 +9,6 @@ package dev.xavier.stein.loader.api;
 
 import dev.xavier.stein.loader.api.spi.Host;
 
-import java.util.List;
-
 /**
  * The game's screens and their buttons, for whoever puts a button on a game screen ({@link
  * SteinMod#onGuiInit}) or needs to know where the player is. Screens and buttons are game types and
@@ -110,16 +108,6 @@ public final class Screens {
     /** The button's id, or -1 if it is not a button. */
     public static int buttonId(Object button) {
         return Host.INSTANCE.buttonId(button);
-    }
-
-    /** The button in this list with that id, or null. */
-    public static Object findButton(List<Object> buttons, int id) {
-        for (Object b : buttons) {
-            if (buttonId(b) == id) {
-                return b;
-            }
-        }
-        return null;
     }
 
     /**

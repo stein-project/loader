@@ -8,13 +8,9 @@
 
 package dev.xavier.stein.loader;
 
-import dev.xavier.stein.loader.api.Terrain;
-
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.tileentity.TileEntityMobSpawner;
 import net.minecraft.util.BlockPos;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
@@ -136,18 +132,5 @@ final class TerrainOps {
     static boolean hasSky() {
         World w = world();
         return w != null && !w.provider.getHasNoSky();
-    }
-
-    static void spawners(Terrain.Visitor visitor) {
-        World w = world();
-        if (w == null) {
-            return;
-        }
-        for (TileEntity t : w.loadedTileEntityList) {
-            if (t instanceof TileEntityMobSpawner) {
-                BlockPos p = t.getPos();
-                visitor.at(p.getX(), p.getY(), p.getZ());
-            }
-        }
     }
 }

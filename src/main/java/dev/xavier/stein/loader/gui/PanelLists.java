@@ -9,6 +9,7 @@
 package dev.xavier.stein.loader.gui;
 
 import dev.xavier.stein.loader.api.Page;
+import dev.xavier.stein.loader.api.spi.PanelEntry;
 import dev.xavier.stein.ui.Draw2D;
 import dev.xavier.stein.ui.Icons;
 import dev.xavier.stein.ui.Shapes;
@@ -38,7 +39,7 @@ final class PanelLists {
      * trash can removes — two gestures, not a single click that might delete what you wanted to
      * use.
      */
-    static void items(Page.Entry e, int x, int y, int w, int mx, int my, float p, boolean inList) {
+    static void items(PanelEntry e, int x, int y, int w, int mx, int my, float p, boolean inList) {
         List<Page.Item> list = e.rows.get();
         if (list.isEmpty()) {
             Ui.text(
@@ -81,7 +82,7 @@ final class PanelLists {
     /**
      * A click on a list of the mod's things: the trash can removes, the rest of the row selects.
      */
-    static void clickRow(Page.Entry e, int x, int y, int w, int mx, int my) {
+    static void clickRow(PanelEntry e, int x, int y, int w, int mx, int my) {
         List<Page.Item> list = e.rows.get();
         int i = (my - y) / ITEM_H;
         if (i < 0 || i >= list.size()) {
@@ -96,7 +97,7 @@ final class PanelLists {
         Ui.click();
     }
 
-    static void chips(Page.Entry e, int x, int y, int w, int mx, int my, float p, boolean inList) {
+    static void chips(PanelEntry e, int x, int y, int w, int mx, int my, float p, boolean inList) {
         List<String> items = e.items.get();
         if (items.isEmpty()) {
             return;
@@ -136,7 +137,7 @@ final class PanelLists {
         return n;
     }
 
-    static void clickItem(Page.Entry e, int x, int y, int w, int mx, int my) {
+    static void clickItem(PanelEntry e, int x, int y, int w, int mx, int my) {
         int cx = x;
         int cy = y + 2;
         for (String s : e.items.get()) {

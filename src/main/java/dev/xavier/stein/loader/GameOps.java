@@ -40,7 +40,6 @@ import net.minecraft.inventory.Slot;
 import net.minecraft.inventory.SlotCrafting;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChatComponentText;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 
 import org.lwjgl.input.Keyboard;
@@ -93,35 +92,6 @@ final class GameOps {
         if (p != null && msg != null && !msg.isEmpty()) {
             p.sendChatMessage(msg);
         }
-    }
-
-    static Object text(String text) {
-        return new ChatComponentText(text == null ? "" : text);
-    }
-
-    static String plain(Object component) {
-        // getUnformattedText only strips the styles' formatting: the "§a" written inside the text
-        // stay, and are sent here.
-        return component instanceof IChatComponent c
-                ? EnumChatFormatting.getTextWithoutFormattingCodes(c.getUnformattedText())
-                : "";
-    }
-
-    static String formatted(Object component) {
-        if (!(component instanceof IChatComponent c)) {
-            return "";
-        }
-        // A plain text without siblings (what mods build, and the game's names): the game's
-        // getFormattedText walks an iterator over the component itself only and appends its style's
-        // code, its text and the reset code — the same String, without the iterator, the array and
-        // the builder it allocates (in a crowd, the game thread's biggest allocation: a mod paints
-        // every name every frame). Anything else goes through the game's method.
-        if (c.getClass() == ChatComponentText.class && c.getSiblings().isEmpty()) {
-            return c.getChatStyle().getFormattingCode()
-                    + c.getUnformattedTextForChat()
-                    + EnumChatFormatting.RESET;
-        }
-        return c.getFormattedText();
     }
 
     // --- Screens ---
@@ -467,29 +437,8 @@ final class GameOps {
         return s != null && stack instanceof ItemStack st && s.isItemValid(st);
     }
 
-    static int room(int slot) {
-        Slot s = slot(slot);
-        if (s == null) {
-            return 0;
-        }
-        ItemStack there = s.getStack();
-        if (there == null) {
-            return s.getSlotStackLimit();
-        }
-        return Math.max(
-                0, Math.min(s.getSlotStackLimit(), there.getMaxStackSize()) - there.stackSize);
-    }
-
     static boolean crafting(int slot) {
         Slot s = slot(slot);
         return s != null && (s instanceof SlotCrafting || s.inventory instanceof InventoryCrafting);
-    }
-
-    static boolean stacksWith(Object a, Object b) {
-        return a instanceof ItemStack x
-                && b instanceof ItemStack y
-                && x.getItem() == y.getItem()
-                && x.getMetadata() == y.getMetadata()
-                && ItemStack.areItemStackTagsEqual(x, y);
     }
 }

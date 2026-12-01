@@ -10,6 +10,8 @@ package dev.xavier.stein.loader.gui;
 
 import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Page;
+import dev.xavier.stein.loader.api.spi.PanelEntry;
+import dev.xavier.stein.loader.api.spi.PanelState;
 import dev.xavier.stein.ui.Draw2D;
 import dev.xavier.stein.ui.Icons;
 import dev.xavier.stein.ui.Shapes;
@@ -90,7 +92,7 @@ abstract class PanelDrawing extends PanelBase {
         Ui.image(Ui.ICON, cardX + PAD, cardY + 7, 16, 16, p);
         String title =
                 only != null && page != null
-                        ? page.title()
+                        ? PanelState.title(page)
                         : I18n.format("steinloader.panel.title");
         Ui.title(
                 Ui.trim(title, cardW - 90),
@@ -139,7 +141,7 @@ abstract class PanelDrawing extends PanelBase {
             int color = on ? Theme.INK : hover ? Theme.GOLD : Theme.MUTED;
             icon(pages.get(i), cardX + 20, top + (RAIL_ROW - 2) / 2, 13.0F, Ui.alpha(color, p));
             Ui.text(
-                    Ui.trim(pages.get(i).title(), RAIL_W - 44),
+                    Ui.trim(PanelState.title(pages.get(i)), RAIL_W - 44),
                     cardX + 32,
                     top + 6,
                     Ui.alpha(color, p));
@@ -158,8 +160,8 @@ abstract class PanelDrawing extends PanelBase {
             return;
         }
         int by = cardY + cardH - PAD - 20;
-        for (int i = page.entries().size() - 1; i >= 0; i--) {
-            Page.Entry e = page.entries().get(i);
+        for (int i = PanelState.entries(page).size() - 1; i >= 0; i--) {
+            PanelEntry e = PanelState.entries(page).get(i);
             if (e.screen == null) {
                 continue;
             }
@@ -189,15 +191,15 @@ abstract class PanelDrawing extends PanelBase {
      * circle.
      */
     void icon(Page page, float cx, float cy, float size, int color) {
-        if (Icons.has(page.icon())) {
-            Icons.draw(page.icon(), cx, cy, size, color);
+        if (Icons.has(PanelState.icon(page))) {
+            Icons.draw(PanelState.icon(page), cx, cy, size, color);
             return;
         }
         Ui.ring(cx, cy, size / 2, 1.0F / Ui.scale(), color);
         String initial =
-                page.title().isEmpty()
+                PanelState.title(page).isEmpty()
                         ? "?"
-                        : page.title().substring(0, 1).toUpperCase(Locale.ROOT);
+                        : PanelState.title(page).substring(0, 1).toUpperCase(Locale.ROOT);
         Ui.mono(initial, Math.round(cx) - Ui.monoWidth(initial) / 2, Math.round(cy) - 4, color);
     }
 
@@ -211,10 +213,10 @@ abstract class PanelDrawing extends PanelBase {
         Ui.clip(listX, listY, listW + 6, listH);
         int y = listY + 4 - scroll;
         int start = y;
-        List<Page.Entry> all = page.entries();
+        List<PanelEntry> all = PanelState.entries(page);
         int i = 0;
         while (i < all.size()) {
-            Page.Entry e = all.get(i);
+            PanelEntry e = all.get(i);
             if (e.screen != null) { // goes at the foot of the rail
                 i++;
                 continue;
@@ -271,17 +273,17 @@ abstract class PanelDrawing extends PanelBase {
             float p,
             long delta,
             float growth) {
-        List<Page.Entry> all = page.entries();
+        List<PanelEntry> all = PanelState.entries(page);
         int bodyH = 0;
         int shown = 0;
         int advanced = 0;
         boolean more = moreShown.contains(pageKey() + "|" + section);
         for (int i = from; i < to; i++) {
-            Page.Entry e = all.get(i);
-            if (e.option != null && !e.option.isVisible()) {
+            PanelEntry e = all.get(i);
+            if (e.option != null && !PanelState.isVisible(e.option)) {
                 continue;
             }
-            if (e.option != null && e.option.isAdvanced() && !more) {
+            if (e.option != null && PanelState.isAdvanced(e.option) && !more) {
                 advanced++;
                 continue;
             }
@@ -311,8 +313,10 @@ abstract class PanelDrawing extends PanelBase {
         }
         int ry = inner + Math.round(3 * growth);
         for (int i = from; i < to; i++) {
-            Page.Entry e = all.get(i);
-            if (e.option != null && (!e.option.isVisible() || e.option.isAdvanced() && !more)) {
+            PanelEntry e = all.get(i);
+            if (e.option != null
+                    && (!PanelState.isVisible(e.option)
+                            || PanelState.isAdvanced(e.option) && !more)) {
                 continue;
             }
             int h = rowHeight(e);
@@ -331,7 +335,7 @@ abstract class PanelDrawing extends PanelBase {
 
     /** The title line of a section's card: name, chevron and the summary when closed. */
     void sectionTitle(
-            List<Page.Entry> all,
+            List<PanelEntry> all,
             String section,
             int from,
             int to,
@@ -385,7 +389,7 @@ abstract class PanelDrawing extends PanelBase {
      * A row: the name on the left and the control on the right (the same as the screen editor's).
      */
     void row(
-            Page.Entry e,
+            PanelEntry e,
             int index,
             int x,
             int y,

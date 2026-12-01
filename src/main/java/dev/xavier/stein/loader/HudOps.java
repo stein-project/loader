@@ -41,7 +41,6 @@ import net.minecraft.scoreboard.ScoreObjective;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.StringUtils;
 import net.minecraft.world.WorldSettings;
 
 import org.lwjgl.opengl.Display;
@@ -187,12 +186,6 @@ final class HudOps {
                                     : amplifier + 1);
         }
         return n;
-    }
-
-    static String duration(int ticks, boolean permanent) {
-        return permanent
-                ? "**:**"
-                : StringUtils.ticksToElapsedTime(ticks); // Potion.getDurationString
     }
 
     static boolean hasIcon(int id) {
@@ -343,18 +336,6 @@ final class HudOps {
         return objective == null
                 ? null
                 : String.valueOf(board.getValueFromObjective(nick, objective).getScorePoints());
-    }
-
-    /** The game's Tab list, with the list's scoreboard (slot 0) as the game's HUD passes it. */
-    static void drawGameTabList(int width) {
-        Minecraft mc = mc();
-        if (mc.ingameGUI == null || mc.theWorld == null) {
-            return;
-        }
-        Scoreboard board = mc.theWorld.getScoreboard();
-        mc.ingameGUI
-                .getTabList()
-                .renderPlayerlist(width, board, board.getObjectiveInDisplaySlot(0));
     }
 
     // --- Game ---

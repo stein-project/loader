@@ -242,15 +242,6 @@ public final class Render {
         Host.INSTANCE.drawItemCount(stack, x, y, overlay, count);
     }
 
-    /**
-     * The game's own Tab list, drawn now (GUI screen width): for whoever stores the {@link
-     * SteinMod#onPlayerList} request and draws later, on top of everything.
-     */
-    @Experimental(since = "0.1.16")
-    public static void gameTabList(int width) {
-        Host.INSTANCE.drawGameTabList(width);
-    }
-
     /** The effect icon (game id) as in the inventory, 18x18 at x, y; nothing if it has no icon. */
     @Experimental(since = "0.1.16")
     public static void effectIcon(int id, float x, float y) {
@@ -517,27 +508,7 @@ public final class Render {
         Host.INSTANCE.drawUnclip();
     }
 
-    private static float clamp01(float x) {
-        return Math.max(0, Math.min(1, x));
-    }
-
     // --- color ---
-
-    /** The color with the alpha multiplied by a (0 to 1). */
-    public static int alpha(int argb, float a) {
-        int al = Math.round((argb >>> 24) * clamp01(a));
-        return (al << 24) | (argb & 0xFFFFFF);
-    }
-
-    /** The blend of two colors (t = 0: from; 1: to), alpha included. */
-    public static int mix(int from, int to, float t) {
-        float u = clamp01(t);
-        int a = Math.round((from >>> 24) + ((to >>> 24) - (from >>> 24)) * u);
-        int r = Math.round((from >> 16 & 255) + ((to >> 16 & 255) - (from >> 16 & 255)) * u);
-        int g = Math.round((from >> 8 & 255) + ((to >> 8 & 255) - (from >> 8 & 255)) * u);
-        int b = Math.round((from & 255) + ((to & 255) - (from & 255)) * u);
-        return a << 24 | r << 16 | g << 8 | b;
-    }
 
     // --- mod textures ---
 

@@ -11,6 +11,8 @@ package dev.xavier.stein.loader.gui;
 import dev.xavier.stein.loader.Loader;
 import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Page;
+import dev.xavier.stein.loader.api.spi.PanelEntry;
+import dev.xavier.stein.loader.api.spi.PanelState;
 import dev.xavier.stein.ui.KeyCodes;
 import dev.xavier.stein.ui.Ui;
 import dev.xavier.stein.ui.Widgets;
@@ -102,7 +104,7 @@ public final class PanelScreen extends PanelDrawing {
     private static List<Page> only(List<Page> all, String page) {
         List<Page> out = new ArrayList<>();
         for (Page p : all) {
-            if (p.title().equals(page)) {
+            if (PanelState.title(p).equals(page)) {
                 out.add(p);
             }
         }
@@ -186,7 +188,7 @@ public final class PanelScreen extends PanelDrawing {
             }
             if (r.length == 3) { // own-screen button (the grid editor)
                 Page page = page();
-                Page.Entry e = page == null ? null : page.entries().get(r[2]);
+                PanelEntry e = page == null ? null : PanelState.entries(page).get(r[2]);
                 if (e != null && e.screen != null) {
                     Ui.click();
                     Object s = e.screen.apply(this);
@@ -199,7 +201,7 @@ public final class PanelScreen extends PanelDrawing {
             if (i != selected && i < pages.size()) {
                 scrollByPage.put(pageKey(), scroll);
                 selected = i;
-                lastPage = pages.get(i).title();
+                lastPage = PanelState.title(pages.get(i));
                 scroll = scrollByPage.getOrDefault(lastPage, 0);
                 text.blur();
                 Ui.click();
@@ -209,7 +211,7 @@ public final class PanelScreen extends PanelDrawing {
     }
 
     private void click(Page page, Row r, int mx, int my, int button) {
-        List<Page.Entry> all = page.entries();
+        List<PanelEntry> all = PanelState.entries(page);
         switch (r.kind) {
             case SECTION -> {
                 toggleSection(r.section);
@@ -252,22 +254,22 @@ public final class PanelScreen extends PanelDrawing {
         int[] box = OptionRows.checkChip(o, listX + 10, r.y, listW - 20, r.h);
         if (box != null && mx >= box[0] - 2 && mx < box[0] + box[2] + 2) {
             // The row's checkbox ticks and unticks without touching the option.
-            o.check().toggle();
+            PanelState.toggle(PanelState.check(o));
             Ui.click();
             return;
         }
         int[] chip = OptionRows.keyChip(o, listX + 10, r.y, listW - 20, r.h);
         if (chip != null && mx >= chip[0] - 2 && mx < chip[0] + chip[2] + 2) {
             // On the key label: waits for the next key (left) or clears (right).
-            KeyLabels.stopListening(page(), o.key());
-            o.key().click(button != 1);
+            KeyLabels.stopListening(page(), PanelState.key(o));
+            PanelState.click(PanelState.key(o), button != 1);
             Ui.click();
             return;
         }
         // On the track: the value goes where the mouse is, and follows the drag.
         if (!slider.press(o, button, mx, listX + 10, listW - 20)) {
             boolean back = button == 1 || OptionRows.backArrow(o, listX + 10, listW - 20, mx);
-            o.click(!back);
+            PanelState.click(o, !back);
         }
         Ui.click();
     }
@@ -275,10 +277,12 @@ public final class PanelScreen extends PanelDrawing {
     /** The field being edited, or null. */
     private Option.Text editing() {
         Page page = page();
-        if (text.focused < 0 || page == null || text.focused >= page.entries().size()) {
+        if (text.focused < 0 || page == null || text.focused >= PanelState.entries(page).size()) {
             return null;
         }
-        return page.entries().get(text.focused).option instanceof Option.Text t ? t : null;
+        return PanelState.entries(page).get(text.focused).option instanceof Option.Text t
+                ? t
+                : null;
     }
 
     /**
@@ -347,8 +351,8 @@ public final class PanelScreen extends PanelDrawing {
             if (r.kind != Kind.OPTION || my < r.y || my >= r.y + r.h) {
                 continue;
             }
-            if (page.entries().get(r.index).option instanceof Option.Slider s) {
-                s.click(wheel > 0);
+            if (PanelState.entries(page).get(r.index).option instanceof Option.Slider s) {
+                PanelState.click(s, wheel > 0);
                 return true;
             }
             return false;
@@ -377,8 +381,8 @@ public final class PanelScreen extends PanelDrawing {
         Page page = page();
         if (text.focused < 0
                 || page == null
-                || text.focused >= page.entries().size()
-                || !(page.entries().get(text.focused).option instanceof Option.Text t)) {
+                || text.focused >= PanelState.entries(page).size()
+                || !(PanelState.entries(page).get(text.focused).option instanceof Option.Text t)) {
             super.keyTyped(c, key);
             return;
         }

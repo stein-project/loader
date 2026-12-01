@@ -5,9 +5,16 @@
  * Part of the Stein Loader API, licensed under the MIT License (see LICENSE-API).
  */
 
-package dev.xavier.stein.loader.api;
+package dev.xavier.stein.loader.api.helpers;
 
-import dev.xavier.stein.loader.api.spi.Host;
+import dev.xavier.stein.loader.api.Experimental;
+import dev.xavier.stein.loader.api.Log;
+import dev.xavier.stein.loader.api.Players;
+import dev.xavier.stein.loader.api.event.ClientTick;
+import dev.xavier.stein.loader.api.event.Events;
+import dev.xavier.stein.loader.api.event.Subscription;
+
+import net.minecraft.entity.player.EntityPlayer;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -16,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Who is an ally and who is an enemy, in one place, for all mods. Only data and notices: nothing
@@ -39,10 +47,13 @@ import java.util.Map;
  * {@link Relation#NEUTRAL} — with nothing at all, {@link Relation#NONE}.
  *
  * <p>It can be queried per player every frame: the answer is cached until the next {@link #version}
- * (or one second, because the group comes from the scoreboard). When something changes, the mods
- * receive {@link SteinMod#onRelationsChanged}.
+ * (or one second, because the group comes from the scoreboard). When something changes, the
+ * listeners of {@link #onChange} hear it at the end of the tick.
+ *
+ * <p>Built only on the public API: {@link Players} (yourself, the Tab list), {@link PlayerGroups}
+ * and {@link ClientTick.End} for the change notice. Call from the game thread.
  */
-@Experimental(since = "0.1.16")
+@Experimental(since = "0.2.0")
 public final class Relations {
 
     /** A mod that decides relations on its own. */
@@ -52,7 +63,7 @@ public final class Relations {
          * The relation this mod sees with the player.
          *
          * @param nick the player
-         * @param group the player's group ({@link Players#group}), or null
+         * @param group the player's group ({@link PlayerGroups#group}), or null
          * @return the relation, or null to leave it to the others
          */
         Relation relationOf(String nick, String group);
@@ -70,9 +81,12 @@ public final class Relations {
     private static final Map<String, Provider> PROVIDERS = new LinkedHashMap<>();
     private static final Map<Relation, Integer> COLORS = new EnumMap<>(Relation.class);
     private static final Map<String, Relation> CACHE = new HashMap<>();
+    private static final List<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
     private static int version;
     private static int cacheVersion = -1;
     private static long cacheAt;
+    private static volatile boolean dirty;
+    private static boolean listening;
 
     static {
         COLORS.put(Relation.NONE, WHITE);
@@ -108,7 +122,7 @@ public final class Relations {
 
     /** The relation with the entity: a player by nick; any other entity, {@link Relation#NONE}. */
     public static Relation of(Object entity) {
-        return of(Host.INSTANCE.playerNameOf(entity));
+        return of(entity instanceof EntityPlayer p ? p.getName() : null);
     }
 
     /** The color chosen for the relation (RGB, no alpha). */
@@ -202,12 +216,42 @@ public final class Relations {
 
     /**
      * Signals that a provider's answers changed (a list was downloaded, an option was toggled): the
-     * cached answer is dropped and the mods receive {@link SteinMod#onRelationsChanged} at the end
-     * of the tick.
+     * cached answer is dropped and the {@link #onChange} listeners hear it at the end of the tick.
      */
     public static void changed() {
         version++;
-        Host.INSTANCE.relationsChanged();
+        dirty = true;
+    }
+
+    /**
+     * Runs {@code listener} at the end of every tick in which anything changed (a registration, a
+     * provider, a color, {@link #changed}), on the game thread. It replaces {@code
+     * SteinMod.onRelationsChanged}.
+     *
+     * @param listener what to run
+     * @return the handle that removes the listener
+     */
+    public static Subscription onChange(Runnable listener) {
+        LISTENERS.add(listener);
+        if (!listening) {
+            listening = true;
+            Events.on(ClientTick.End.class, Integer.MAX_VALUE, e -> notifyChange());
+        }
+        return () -> LISTENERS.remove(listener);
+    }
+
+    private static void notifyChange() {
+        if (!dirty) {
+            return;
+        }
+        dirty = false;
+        for (Runnable r : LISTENERS) {
+            try {
+                r.run();
+            } catch (RuntimeException e) {
+                Log.of("relations").error("relations listener failed", e);
+            }
+        }
     }
 
     // --- internals ---
@@ -221,7 +265,7 @@ public final class Relations {
         if (by != null && !by.isEmpty()) {
             return strongest(by);
         }
-        String group = Players.group(nick);
+        String group = PlayerGroups.group(nick);
         for (Provider p : PROVIDERS.values()) {
             try {
                 Relation r = p.relationOf(nick, group);

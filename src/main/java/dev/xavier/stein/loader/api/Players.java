@@ -9,28 +9,17 @@ package dev.xavier.stein.loader.api;
 
 import dev.xavier.stein.loader.api.spi.Host;
 
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.regex.Pattern;
 
 /**
- * The server's players as the client knows them: the Tab list, each one's scoreboard team and the
- * group.
+ * The server's players as the client knows them: the Tab list and each one's scoreboard team (the
+ * group a server shows in brackets: {@code helpers.PlayerGroups}).
  *
  * <p>Applies to whoever is online in the Tab, near or far; whoever is not in the Tab (NPC, player
  * hidden by the server) answers null/empty. Call from the game thread.
  */
 @Experimental(since = "0.1.16")
 public final class Players {
-
-    private static final Pattern NICK = Pattern.compile("[A-Za-z0-9_]{1,16}");
-    private static final Pattern COLOR_CODE = Pattern.compile("§.");
-    private static final Map<String, Function<String, String>> RESOLVERS = new LinkedHashMap<>();
-    private static final Map<String, String> GROUPS = new HashMap<>();
-    private static long groupsAt;
 
     private Players() {}
 
@@ -87,87 +76,6 @@ public final class Players {
     /** The player's ping in the Tab, in ms, or -1. */
     public static int ping(String nick) {
         return Host.INSTANCE.playerPing(nick);
-    }
-
-    /**
-     * The player's group (clan, team, guild — whatever name the server uses), or null. Whoever
-     * knows the server's convention registers a {@link #groupResolver}; with none that answers, the
-     * most common way applies: what is between brackets in the team prefix ("§b[ABC] " -> "ABC")
-     * or, failing that, in the name the server sends to the Tab ("[ABC] Nick"). Cached for one
-     * second: it can be asked per player on every frame without sweeping the Tab.
-     */
-    public static String group(String nick) {
-        if (nick == null) {
-            return null;
-        }
-        long now = System.nanoTime();
-        if (now - groupsAt > Relations.CACHE_NANOS) {
-            GROUPS.clear();
-            groupsAt = now;
-        }
-        if (GROUPS.containsKey(nick)) {
-            return GROUPS.get(nick);
-        }
-        String tag = null;
-        for (Function<String, String> r : RESOLVERS.values()) {
-            try {
-                tag = r.apply(nick);
-            } catch (RuntimeException e) {
-                Log.of("players").error("group resolver failed", e);
-            }
-            if (tag != null) {
-                break;
-            }
-        }
-        if (tag != null && tag.isEmpty()) {
-            tag = null; // whoever knows the server decided: no group
-        } else if (tag == null) {
-            tag = bracketTag(prefix(nick));
-        }
-        if (tag == null) {
-            tag = bracketTag(tabName(nick));
-        }
-        GROUPS.put(nick, tag);
-        return tag;
-    }
-
-    /**
-     * Registers (or, with null, removes) whoever works out a player's group on this server — a mod
-     * that knows its convention (a team with a special name, a tag rule). Returns the group; "" for
-     * "no group" (decided: the common way is not even tried); null to leave it to the others — in
-     * registration order, the first that answers wins, and only with none does the common way apply
-     * ({@link #group}).
-     */
-    public static void groupResolver(String source, Function<String, String> resolver) {
-        if (resolver == null) {
-            RESOLVERS.remove(source);
-        } else {
-            RESOLVERS.put(source, resolver);
-        }
-        GROUPS.clear();
-        Relations.changed();
-    }
-
-    /**
-     * The bracketed tag of a text, without colors and spaces ("§b[ ABC ] Nick" -> "ABC"), or null.
-     */
-    public static String bracketTag(String text) {
-        if (text == null) {
-            return null;
-        }
-        String clean = COLOR_CODE.matcher(text).replaceAll("").trim();
-        int open = clean.indexOf('[');
-        int close = clean.indexOf(']', open + 1);
-        if (open < 0 || close <= open + 1) {
-            return null;
-        }
-        String t = clean.substring(open + 1, close).trim();
-        return t.isEmpty() ? null : t;
-    }
-
-    /** A possible Minecraft nick (letters, digits and _, 1 to 16)? */
-    public static boolean isValidNick(String s) {
-        return s != null && NICK.matcher(s).matches();
     }
 
     /** A row of the Tab list, read in one go ({@link #list}). */

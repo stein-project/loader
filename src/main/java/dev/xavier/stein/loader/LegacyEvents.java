@@ -71,8 +71,7 @@ import java.util.List;
  * that overrides nothing costs nothing.
  *
  * <p>Not events: {@code configScreen} and {@code onPage} (declarations), {@code onSuspend} and
- * {@code onResume} (told to the mod itself, around its listeners), {@code onRelationsChanged} (the
- * relations shortcut's own notice).
+ * {@code onResume} (told to the mod itself, around its listeners).
  */
 final class LegacyEvents {
 

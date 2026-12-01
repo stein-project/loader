@@ -34,6 +34,7 @@ import dev.xavier.stein.loader.api.event.MovementInput;
 import dev.xavier.stein.loader.api.event.PacketIn;
 import dev.xavier.stein.loader.api.event.PacketOut;
 import dev.xavier.stein.loader.api.event.ParticleSpawn;
+import dev.xavier.stein.loader.api.event.PlayerMove;
 import dev.xavier.stein.loader.api.event.PluginMessage;
 import dev.xavier.stein.loader.api.event.ScreenAction;
 import dev.xavier.stein.loader.api.event.ScreenBackground;
@@ -196,6 +197,7 @@ final class LoaderEventHost implements EventHost {
                         || any(SprintChange.class);
         HookWanted.missPenalty = any(MissPenalty.class);
         HookWanted.hitSlowdown = any(HitSlowdown.class);
+        HookWanted.playerMove = any(PlayerMove.class);
     }
 
     private static boolean any(Class<? extends Event> type) {

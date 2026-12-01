@@ -11,6 +11,7 @@ package dev.xavier.stein.loader.hud;
 import dev.xavier.stein.bridge.core.Log;
 import dev.xavier.stein.loader.api.HudElement;
 import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.spi.PanelState;
 import dev.xavier.stein.loader.gui.OptionRows;
 import dev.xavier.stein.loader.gui.SliderDrag;
 import dev.xavier.stein.ui.Draw2D;
@@ -207,7 +208,7 @@ final class HudEditorCard {
                     return null;
                 }
                 boolean back = button == 1 || OptionRows.backArrow(o, x + 10, w - 20, mx);
-                o.click(!back);
+                PanelState.click(o, !back);
                 changedOptions();
             }
             return null;
@@ -242,7 +243,7 @@ final class HudEditorCard {
                 continue;
             }
             if (optionRows.get(r[2]) instanceof Option.Slider s) {
-                s.click(wheel > 0);
+                PanelState.click(s, wheel > 0);
                 changedOptions();
                 return true;
             }
@@ -260,7 +261,7 @@ final class HudEditorCard {
     boolean keyPressed(int key) {
         if (element != null) {
             for (Option o : optionRows) {
-                if (o instanceof Option.Key k && k.keyPressed(key)) {
+                if (o instanceof Option.Key k && PanelState.keyPressed(k, key)) {
                     return true;
                 }
             }

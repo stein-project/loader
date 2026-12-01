@@ -8,6 +8,7 @@
 package dev.xavier.stein.loader.gui;
 
 import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.spi.PanelState;
 import dev.xavier.stein.ui.Draw2D;
 import dev.xavier.stein.ui.Icons;
 import dev.xavier.stein.ui.Shapes;
@@ -39,7 +40,7 @@ public final class OptionRows {
         int mx = ptr.mx();
         int my = ptr.my();
         boolean hover = ptr.inside() && mx >= x - 6 && mx < x + w + 6 && my >= y && my < y + h;
-        if (o.isRestore()) {
+        if (PanelState.isRestore(o)) {
             restore(o, x, y, w, h, hover, alpha);
             return h;
         }
@@ -51,7 +52,7 @@ public final class OptionRows {
             sliderRow(s, key, row, mx, hover, name, alpha, delta);
             return h;
         }
-        Boolean state = o.state();
+        Boolean state = PanelState.state(o);
         int taken = chips(o, row, mx, hover, alpha);
         if (state != null) {
             Ui.text(Ui.trim(o.label, w - 34 - taken), x, y + 7, name);
@@ -79,7 +80,7 @@ public final class OptionRows {
         int y = row.y();
         int w = row.w();
         int h = row.h();
-        String value = s.value();
+        String value = PanelState.value(s);
         int vw = Ui.monoWidth(value);
         int tx = x + w - Widgets.TRACK_W;
         Ui.text(Ui.trim(s.label, w - Widgets.TRACK_W - vw - 16), x, y + 7, name);
@@ -90,7 +91,7 @@ public final class OptionRows {
                 tx,
                 y + h / 2.0F,
                 Widgets.TRACK_W,
-                s.fraction(),
+                PanelState.fraction(s),
                 overTrack,
                 sliding == s,
                 alpha,
@@ -108,17 +109,21 @@ public final class OptionRows {
         int h = row.h();
         int[] chip = keyChip(o, x, y, w, h);
         if (chip != null) {
-            keyChipDraw(o.key(), chip, hover && mx >= chip[0] && mx < chip[0] + chip[2], alpha);
+            keyChipDraw(
+                    PanelState.key(o),
+                    chip,
+                    hover && mx >= chip[0] && mx < chip[0] + chip[2],
+                    alpha);
         }
         int taken = chip == null ? 0 : chip[2] + 8;
         int[] box = checkChip(o, x, y, w, h);
         if (box != null) {
             boolean over = hover && mx >= box[0] - 2 && mx < box[0] + box[2] + 2;
-            checkChipDraw(o.check(), box, over, alpha);
+            checkChipDraw(PanelState.check(o), box, over, alpha);
             taken += box[2] + 6;
             if (over) {
                 // The checkbox's hint, to its left, in place of the end of the name
-                String hint = o.check().hint();
+                String hint = PanelState.hint(PanelState.check(o));
                 int hw = Ui.monoWidth(hint);
                 Draw2D.rect(
                         box[0] - hw - 10,
@@ -139,16 +144,16 @@ public final class OptionRows {
         int y = row.y();
         int w = row.w();
         int h = row.h();
-        String value = o.value();
+        String value = PanelState.value(o);
         int vw = Ui.monoWidth(value);
         // Pick-a-value option: the value sits between the two arrows, inside the row (the right one
         // does not leave the edge).
-        int right = o.isStepped() ? x + w - ARROW : x + w;
+        int right = PanelState.isStepped(o) ? x + w - ARROW : x + w;
         Ui.text(Ui.trim(o.label, w - vw - 30 - taken), x, y + 7, name);
         // The color already comes with the code in the value itself (Option.color), so the name
         // comes out painted by itself.
         Ui.mono(value, right - vw, y + 7, Ui.alpha(Theme.GOLD, alpha));
-        if (hover && o.isStepped()) {
+        if (hover && PanelState.isStepped(o)) {
             // Clicking the row advances; the left arrow goes back.
             int[] a = arrows(o, x, w);
             Icons.chevron(
@@ -171,7 +176,7 @@ public final class OptionRows {
      * top, width and height; null without a key. The same math for drawing and for the click.
      */
     public static int[] keyChip(Option o, int x, int y, int w, int h) {
-        Option.Key k = o.key();
+        Option.Key k = PanelState.key(o);
         if (k == null) {
             return null;
         }
@@ -180,9 +185,13 @@ public final class OptionRows {
         int cw = Math.max(10, Ui.monoWidth(chipText(k)) + 6);
         // Before the control: the toggle switch (20 from the edge) or the value (its width).
         int right =
-                o.state() != null
+                PanelState.state(o) != null
                         ? x + w - 24
-                        : x + w - Ui.monoWidth(o.value()) - 10 - (o.isStepped() ? ARROW : 0);
+                        : x
+                                + w
+                                - Ui.monoWidth(PanelState.value(o))
+                                - 10
+                                - (PanelState.isStepped(o) ? ARROW : 0);
         // Centered on the row, at the same height as the toggle switch.
         return new int[] {right - cw, y + h / 2 - 5, cw, 10};
     }
@@ -193,20 +202,20 @@ public final class OptionRows {
      * checkbox. The same math for drawing and clicking.
      */
     public static int[] checkChip(Option o, int x, int y, int w, int h) {
-        if (o.check() == null) {
+        if (PanelState.check(o) == null) {
             return null;
         }
         int[] key = keyChip(o, x, y, w, h);
         int right =
                 key != null
                         ? key[0] - 4
-                        : o.state() != null
+                        : PanelState.state(o) != null
                                 ? x + w - 24
                                 : x
                                         + w
-                                        - Ui.monoWidth(o.value())
+                                        - Ui.monoWidth(PanelState.value(o))
                                         - 10
-                                        - (o.isStepped() ? ARROW : 0);
+                                        - (PanelState.isStepped(o) ? ARROW : 0);
         return new int[] {right - 10, y + h / 2 - 5, 10, 10};
     }
 
@@ -215,7 +224,7 @@ public final class OptionRows {
      * mark.
      */
     private static void checkChipDraw(Option.Check c, int[] r, boolean hover, float alpha) {
-        boolean on = c.isOn();
+        boolean on = PanelState.isOn(c);
         int border = on ? Theme.ACCENT : hover ? Theme.GOLD : Theme.RULE_STRONG;
         Shapes.fill(
                 r[0],
@@ -239,18 +248,20 @@ public final class OptionRows {
 
     /** What the label shows: the key, "..." while waiting, or "+" with no key. */
     private static String chipText(Option.Key k) {
-        return !k.isListening() && k.value().startsWith("§7") ? "+" : keyText(k);
+        return !PanelState.isListening(k) && PanelState.value(k).startsWith("§7")
+                ? "+"
+                : keyText(k);
     }
 
     private static String keyText(Option.Key k) {
-        if (!k.isListening() && k.code() < 0) {
-            return "M" + (k.code() + 101); // mouse button, short on the label
+        if (!PanelState.isListening(k) && PanelState.code(k) < 0) {
+            return "M" + (PanelState.code(k) + 101); // mouse button, short on the label
         }
-        String v = k.value();
+        String v = PanelState.value(k);
         // The key without the value's color codes ("§7None", "§e> ... <"): the label has its own
         // colors.
         v = v.replaceAll("§.", "");
-        if (k.isListening()) {
+        if (PanelState.isListening(k)) {
             return "...";
         }
         return v;
@@ -261,9 +272,10 @@ public final class OptionRows {
      * in the accent.
      */
     private static void keyChipDraw(Option.Key k, int[] r, boolean hover, float alpha) {
-        boolean none = !k.isListening() && k.value().startsWith("§7");
-        boolean hot = k.isListening() || hover;
-        int border = k.isListening() ? Theme.ACCENT : hover ? Theme.GOLD : Theme.RULE_STRONG;
+        boolean none = !PanelState.isListening(k) && PanelState.value(k).startsWith("§7");
+        boolean hot = PanelState.isListening(k) || hover;
+        int border =
+                PanelState.isListening(k) ? Theme.ACCENT : hover ? Theme.GOLD : Theme.RULE_STRONG;
         Shapes.fill(
                 r[0],
                 r[1],
@@ -274,7 +286,9 @@ public final class OptionRows {
         Shapes.stroke(r[0], r[1], r[2], r[3], 2.0F, 1, Ui.alpha(border, alpha));
         String t = chipText(k);
         int color =
-                k.isListening() ? Theme.INK : none ? Theme.FAINT : hover ? Theme.GOLD : Theme.MUTED;
+                PanelState.isListening(k)
+                        ? Theme.INK
+                        : none ? Theme.FAINT : hover ? Theme.GOLD : Theme.MUTED;
         Ui.monoCentered(t, r[0] + r[2] / 2.0F, r[1] + r[3] / 2.0F, Ui.alpha(color, alpha));
     }
 
@@ -283,13 +297,13 @@ public final class OptionRows {
 
     /** The center of the back and advance arrows of a pick-a-value option, in a row (x, w). */
     public static int[] arrows(Option o, int x, int w) {
-        int vw = Ui.monoWidth(o.value());
+        int vw = Ui.monoWidth(PanelState.value(o));
         return new int[] {x + w - ARROW - vw - 7, x + w - ARROW / 2};
     }
 
     /** Did the click land on the back arrow? (the rest of the row advances) */
     public static boolean backArrow(Option o, int x, int w, int mx) {
-        return o.isStepped() && Math.abs(mx - arrows(o, x, w)[0]) <= 6;
+        return PanelState.isStepped(o) && Math.abs(mx - arrows(o, x, w)[0]) <= 6;
     }
 
     /**
@@ -303,7 +317,7 @@ public final class OptionRows {
      * Option#restore} itself returns the question as a value), the second does it.
      */
     public static void restore(Option o, int x, int y, int w, int h, boolean hover, float alpha) {
-        String value = o.value();
+        String value = PanelState.value(o);
         boolean asking = !value.isEmpty();
         int color = asking ? Theme.WARN : hover ? Theme.GOLD : Theme.MUTED;
         Icons.restore(x + 6, y + h / 2 - 1, 10.0F, Ui.alpha(color, alpha));

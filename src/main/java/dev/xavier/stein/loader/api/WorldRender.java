@@ -182,11 +182,6 @@ public final class WorldRender {
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    /** The frame's partial tick: for interpolating your own moving things. */
-    public static float partialTicks() {
-        return (float) camera()[8];
-    }
-
     // --- transform ---
 
     /**
@@ -320,13 +315,6 @@ public final class WorldRender {
         return R.entityBounds(entity, out);
     }
 
-    /** The edges of an entity's hit box, where it is drawn this frame. */
-    public static void entityOutline(Object entity, double width, int argb) {
-        if (bounds(entity)) {
-            boxOutline(BOX[0], BOX[1], BOX[2], BOX[3], BOX[4], BOX[5], width, argb);
-        }
-    }
-
     // --- surfaces ---
 
     /** A filled box (all six faces). */
@@ -354,13 +342,6 @@ public final class WorldRender {
     public static void block(int x, int y, int z, int argb) {
         double e = 0.002;
         box(x - e, y - e, z - e, x + 1 + e, y + 1 + e, z + 1 + e, argb);
-    }
-
-    /** An entity's hit box, filled. */
-    public static void entityBox(Object entity, int argb) {
-        if (bounds(entity)) {
-            box(BOX[0], BOX[1], BOX[2], BOX[3], BOX[4], BOX[5], argb);
-        }
     }
 
     /** A quadrilateral through four points, in order around its edge. */
@@ -609,11 +590,6 @@ public final class WorldRender {
 
     private static double wz(double z) {
         return local > 0 ? z : z - CAMERA[2];
-    }
-
-    private static boolean bounds(Object entity) {
-        inWorld();
-        return R.entityBounds(entity, BOX);
     }
 
     private static int segments(double radius) {

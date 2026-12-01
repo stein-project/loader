@@ -658,6 +658,11 @@ abstract class LoaderHooks implements HookDispatcher {
     }
 
     @Override
+    public void playerMove(Object player) {
+        BUS.playerMove((EntityPlayerSP) player);
+    }
+
+    @Override
     public int hitSlowdown() {
         return BUS.hitSlowdown();
     }

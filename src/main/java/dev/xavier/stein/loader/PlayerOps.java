@@ -14,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.network.NetworkPlayerInfo;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.scoreboard.ScorePlayerTeam;
 
 import java.util.ArrayList;
@@ -83,9 +82,5 @@ final class PlayerOps {
     static int ping(String nick) {
         NetworkPlayerInfo i = info(nick);
         return i == null ? -1 : i.getResponseTime();
-    }
-
-    static String nameOf(Object entity) {
-        return entity instanceof EntityPlayer ep ? ep.getName() : null;
     }
 }
