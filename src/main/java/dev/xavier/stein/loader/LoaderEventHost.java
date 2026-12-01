@@ -72,30 +72,17 @@ final class LoaderEventHost implements EventHost {
 
     @Override
     public int ownerOf(Class<?> caller) {
-        if (ModTimes.current >= 0) {
-            return ModTimes.current; // registered from one of the mod's own callbacks
-        }
-        // From elsewhere (another thread, a timer): the instance whose package holds the caller.
-        if (caller != null) {
-            String name = caller.getName();
-            for (int i = 0; i < loader.instanceCount(); i++) {
-                String pkg = loader.instancePackage(i);
-                if (!pkg.isEmpty() && name.startsWith(pkg + ".")) {
-                    return i;
-                }
-            }
-        }
-        return -1;
+        return Owners.ownerOf(caller);
     }
 
     @Override
     public String ownerId(int owner) {
-        return owner < 0 ? "" : ModTimes.owner(owner).id;
+        return Owners.id(owner);
     }
 
     @Override
     public int priority(int owner) {
-        return owner < 0 ? Events.DEFAULT_PRIORITY : ModTimes.owner(owner).priority();
+        return Owners.priority(owner, Events.DEFAULT_PRIORITY);
     }
 
     // ---- accounting ----
@@ -146,7 +133,7 @@ final class LoaderEventHost implements EventHost {
 
     @Override
     public void failed(int owner, String event, Object listener, Throwable error) {
-        String who = owner < 0 ? listener.getClass().getName() : ModTimes.owner(owner).id;
+        String who = owner < 0 ? listener.getClass().getName() : Owners.id(owner);
         loader.failLoader(who + " (" + event + ")", error);
     }
 

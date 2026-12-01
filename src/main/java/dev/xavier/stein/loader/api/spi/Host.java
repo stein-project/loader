@@ -99,6 +99,12 @@ public interface Host {
 
     String modVersion(String id);
 
+    /** See {@code Mods.caller}. */
+    String modCaller();
+
+    /** See {@code Mods.isActive}. */
+    boolean modActive(String id);
+
     // Inventory (0.1.15)
 
     int invWindowId();

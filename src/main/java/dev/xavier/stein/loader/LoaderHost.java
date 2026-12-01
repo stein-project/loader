@@ -149,6 +149,16 @@ public final class LoaderHost extends HostRender {
     }
 
     @Override
+    public String modCaller() {
+        return Owners.callerId();
+    }
+
+    @Override
+    public boolean modActive(String id) {
+        return Owners.isActive(id);
+    }
+
+    @Override
     public void profilerMeasure(String modId, boolean on) {
         ModProfile.request(modId, on);
     }

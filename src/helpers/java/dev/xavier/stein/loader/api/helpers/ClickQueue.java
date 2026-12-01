@@ -23,14 +23,18 @@ import java.util.LinkedHashMap;
  * screen that was open closed (the player's inventory is window 0, open or closed), and what is
  * left of that owner is discarded — a chest slot never lands in another window.
  *
+ * <p>The listener is shared and never stops as a whole: the clicks a mod queued are discarded while
+ * that mod is turned off (by the player or the server); the other mods' clicks go on.
+ *
  * <p>Built only on the public API: {@link ClientTick.End} (after every other listener of the tick)
  * and {@link Inventory#click}. Game thread only.
  */
 @Experimental(since = "0.2.0")
 public final class ClickQueue {
 
-    /** A click with the window and screen it was asked in. */
-    private record Pending(int windowId, int slot, int button, int mode, boolean screenOpen) {}
+    /** A click with the window and screen it was asked in, and the mod that asked (or null). */
+    private record Pending(
+            int windowId, int slot, int button, int mode, boolean screenOpen, String mod) {}
 
     // One queue per owner; only the game thread touches it.
     private static final LinkedHashMap<String, ArrayDeque<Pending>> QUEUES = new LinkedHashMap<>();
@@ -73,7 +77,8 @@ public final class ClickQueue {
                                 slot,
                                 button,
                                 mode,
-                                Inventory.isScreenOpen()));
+                                Inventory.isScreenOpen(),
+                                Callers.caller()));
     }
 
     /** How many clicks of the shared queue are still waiting. */
@@ -116,7 +121,11 @@ public final class ClickQueue {
         String turn = null;
         for (var it = QUEUES.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
-            Pending c = e.getValue().peek();
+            ArrayDeque<Pending> q = e.getValue();
+            while (!q.isEmpty() && !Callers.active(q.peek().mod())) {
+                q.poll(); // a mod that is off now: its clicks go
+            }
+            Pending c = q.peek();
             if (c == null || c.windowId() != window || c.screenOpen() && !screen) {
                 it.remove();
                 continue;

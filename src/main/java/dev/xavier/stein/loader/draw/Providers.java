@@ -9,15 +9,22 @@
 package dev.xavier.stein.loader.draw;
 
 import dev.xavier.stein.bridge.core.Log;
+import dev.xavier.stein.loader.Owners;
 import dev.xavier.stein.loader.api.draw.Registration;
 
 import java.util.Arrays;
+import java.util.Set;
 
 /**
  * The providers of one drawing description, in priority order (lower first; equal priorities in
  * registration order), as an array the renderer walks without allocating.
  *
- * <p>Registering and removing copy the array (rare, game thread); reading is a field read ({@link
+ * <p>Each registration belongs to the mod that made it ({@link Owners#ownerOf}): while that mod is
+ * off (by the player, by the server, or a failed mixin handler) its providers leave {@link #items},
+ * so a turned-off mod costs nothing per frame, and an empty description makes the Bridge stop
+ * asking.
+ *
+ * <p>Registering, removing and suspending copy the arrays (rare); reading is a field read ({@link
  * #items}), so a walk sees a consistent array even if a provider removes itself. A provider that
  * keeps throwing is taken out after {@link #MAX_FAILURES} errors, with the reason in the log: a
  * broken mod must not cost every frame an exception.
@@ -34,27 +41,39 @@ final class Providers {
         final Object provider;
         final int priority;
         final long seq;
-        private final Providers owner;
+
+        /** The owner's instance index (Owners), or -1. */
+        final int owner;
+
+        /** The owner's mod id ("" for none). */
+        final String ownerId;
+
+        private final Providers list;
         private int failures;
 
-        Entry(Providers owner, Object provider, int priority, long seq) {
-            this.owner = owner;
+        Entry(Providers list, Object provider, int priority, long seq, int owner) {
+            this.list = list;
             this.provider = provider;
             this.priority = priority;
             this.seq = seq;
+            this.owner = owner;
+            this.ownerId = Owners.id(owner);
         }
 
         @Override
         public void remove() {
-            owner.remove(this);
+            list.remove(this);
         }
     }
 
-    private final String what;
+    final String what;
     private final Runnable changed;
     private long seq;
 
-    /** The registrations, in order; read by the renderer. */
+    /** Every registration, in order. */
+    private Entry[] all = NONE;
+
+    /** The registrations of the mods that are on, in order; read by the renderer. */
     volatile Entry[] items = NONE;
 
     /**
@@ -66,28 +85,29 @@ final class Providers {
         this.changed = changed;
     }
 
-    Registration add(int priority, Object provider) {
+    Registration add(int priority, Object provider, int owner) {
         if (provider == null) {
             throw new IllegalArgumentException(what + ": the provider is null");
         }
-        Entry e = new Entry(this, provider, priority, seq++);
+        Entry e;
         synchronized (this) {
-            Entry[] a = Arrays.copyOf(items, items.length + 1);
+            e = new Entry(this, provider, priority, seq++, owner);
+            Entry[] a = Arrays.copyOf(all, all.length + 1);
             int i = a.length - 1;
             while (i > 0 && (a[i - 1].priority > priority)) {
                 a[i] = a[i - 1];
                 i--;
             }
             a[i] = e;
-            items = a;
+            all = a;
         }
-        changed.run();
+        refresh();
         return e;
     }
 
     void remove(Entry e) {
         synchronized (this) {
-            Entry[] a = items;
+            Entry[] a = all;
             int at = -1;
             for (int i = 0; i < a.length; i++) {
                 if (a[i] == e) {
@@ -101,7 +121,32 @@ final class Providers {
             Entry[] b = new Entry[a.length - 1];
             System.arraycopy(a, 0, b, 0, at);
             System.arraycopy(a, at + 1, b, at, b.length - at);
-            items = b;
+            all = b;
+        }
+        refresh();
+    }
+
+    /** Removes every registration of the owner (a mod that failed while starting). */
+    void removeOwner(String ownerId) {
+        synchronized (this) {
+            all = Arrays.stream(all).filter(e -> !e.ownerId.equals(ownerId)).toArray(Entry[]::new);
+        }
+        refresh();
+    }
+
+    /** Rebuilds {@link #items} without the mods that are off now ({@link Owners#off}). */
+    void refresh() {
+        Set<String> off = Owners.off();
+        synchronized (this) {
+            Entry[] a = all;
+            int n = 0;
+            Entry[] out = new Entry[a.length];
+            for (Entry e : a) {
+                if (!off.contains(e.ownerId)) {
+                    out[n++] = e;
+                }
+            }
+            items = n == 0 ? NONE : Arrays.copyOf(out, n);
         }
         changed.run();
     }
@@ -110,23 +155,25 @@ final class Providers {
         return items.length == 0;
     }
 
+    /** Every registration, turned-off ones included, as "ownerId:priority" (for the tests). */
+    synchronized String[] owners() {
+        return Arrays.stream(all).map(e -> e.ownerId + ":" + e.priority).toArray(String[]::new);
+    }
+
     /** A provider threw: logged (the first few times), and removed after too many. */
     void fail(Entry e, Throwable t) {
         int n = ++e.failures;
         if (n <= 3) {
-            Log.error(
-                    "loader", what + " provider " + e.provider.getClass().getName() + " failed", t);
+            Log.error("loader", failure(e), t);
         }
         if (n == MAX_FAILURES) {
-            Log.info(
-                    "loader",
-                    what
-                            + " provider "
-                            + e.provider.getClass().getName()
-                            + " removed after "
-                            + n
-                            + " errors");
+            Log.info("loader", failure(e) + " " + n + " times: removed");
             remove(e);
         }
+    }
+
+    private String failure(Entry e) {
+        String who = e.ownerId.isEmpty() ? "" : " of " + e.ownerId;
+        return what + " provider " + e.provider.getClass().getName() + who + " failed";
     }
 }

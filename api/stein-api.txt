@@ -704,6 +704,8 @@ M dev/xavier/stein/loader/api/ModContext.of(Ldev/xavier/stein/loader/api/SteinMo
 M dev/xavier/stein/loader/api/ModContext.secrets()Ldev/xavier/stein/loader/api/Secrets; public @Experimental
 M dev/xavier/stein/loader/api/ModContext.tr(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String; public @Experimental
 M dev/xavier/stein/loader/api/ModContext.version()Ljava/lang/String; public @Experimental
+M dev/xavier/stein/loader/api/Mods.caller()Ljava/lang/String; public static @Experimental
+M dev/xavier/stein/loader/api/Mods.isActive(Ljava/lang/String;)Z public static @Experimental
 M dev/xavier/stein/loader/api/Mods.isLoaded(Ljava/lang/String;)Z public static
 M dev/xavier/stein/loader/api/Mods.version(Ljava/lang/String;)Ljava/lang/String; public static
 M dev/xavier/stein/loader/api/Net$Proxy.address(Ljava/lang/Object;I)Ljava/lang/Object; public abstract
@@ -713,6 +715,7 @@ M dev/xavier/stein/loader/api/Net.set(Ldev/xavier/stein/loader/api/Net$Proxy;)V 
 M dev/xavier/stein/loader/api/Option$Text.<init>(Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Supplier;Ljava/util/function/Consumer;)V public
 M dev/xavier/stein/loader/api/Option$Text.<init>(Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Supplier;Ljava/util/function/Consumer;Z)V public
 M dev/xavier/stein/loader/api/Option.action(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Runnable;)Ldev/xavier/stein/loader/api/Option; public static
+M dev/xavier/stein/loader/api/Option.action(Ljava/lang/String;Ljava/util/function/Supplier;Ljava/lang/Runnable;)Ldev/xavier/stein/loader/api/Option; public static @Experimental
 M dev/xavier/stein/loader/api/Option.advanced()Ldev/xavier/stein/loader/api/Option; public
 M dev/xavier/stein/loader/api/Option.color(Ljava/lang/String;Ljava/util/function/Supplier;Ljava/util/function/Consumer;)Ldev/xavier/stein/loader/api/Option; public static
 M dev/xavier/stein/loader/api/Option.cycle(Ljava/lang/String;[Ljava/lang/String;Ljava/util/function/IntSupplier;Ljava/util/function/IntConsumer;)Ldev/xavier/stein/loader/api/Option; public static

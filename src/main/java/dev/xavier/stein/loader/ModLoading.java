@@ -10,6 +10,8 @@ package dev.xavier.stein.loader;
 
 import dev.xavier.stein.bridge.core.Log;
 import dev.xavier.stein.loader.api.SteinMod;
+import dev.xavier.stein.loader.api.event.spi.EventBus;
+import dev.xavier.stein.loader.draw.LoaderDraw;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.FileResourcePack;
@@ -77,11 +79,17 @@ final class ModLoading {
                     continue;
                 }
                 for (String e : m.entries) {
-                    m.instances.add(
-                            (SteinMod)
-                                    Class.forName(e, true, cl)
-                                            .getDeclaredConstructor()
-                                            .newInstance());
+                    // What the constructor registers (listeners, drawing) is this instance's.
+                    Owners.constructing(instances.size() + m.instances.size(), m, e);
+                    try {
+                        m.instances.add(
+                                (SteinMod)
+                                        Class.forName(e, true, cl)
+                                                .getDeclaredConstructor()
+                                                .newInstance());
+                    } finally {
+                        Owners.constructed();
+                    }
                 }
                 m.state = ModInfo.State.LOADED;
                 for (Object o : m.instances) {
@@ -98,12 +106,27 @@ final class ModLoading {
                         "loaded: " + m.id + " " + m.version + " (" + m.file.getName() + ")");
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
                 m.instances.clear();
+                forget(m, instances.size());
                 m.state = ModInfo.State.FAILED;
                 m.error = e.toString();
                 Log.error("loader", m.id + " failed to load", e);
             }
         }
         return new Loaded(instances, owners, packs);
+    }
+
+    /**
+     * A mod that failed while starting: what its constructors registered goes away, and its
+     * instance indexes go to the next mod.
+     */
+    private static void forget(ModInfo m, int firstIndex) {
+        try {
+            EventBus.get().removeOwner(m.id);
+            LoaderDraw.removeOwner(m.id);
+        } catch (RuntimeException | LinkageError e) {
+            Log.error("loader", "cleaning up after " + m.id, e);
+        }
+        Owners.dropFrom(firstIndex);
     }
 
     /** The first dependency of the mod that is not in the LOADED state, or null if all are. */

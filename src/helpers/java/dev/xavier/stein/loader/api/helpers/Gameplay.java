@@ -26,8 +26,10 @@ import net.minecraft.util.MovementInput;
  * them off; all of them start off, at the game's behavior.
  *
  * <p>They are global: there is one of each in the game, not one per mod, and the last call wins.
- * Turning one on registers its listener the first time (until then the events cost nothing); the
- * listener belongs to the mod that turned a switch on first.
+ * Turning one on registers its listener the first time (until then the events cost nothing). The
+ * listeners are shared and never stop as a whole; a switch applies only while the mod that made the
+ * last call runs: turned off (by the player or the server), the switch goes back to the game's
+ * behavior until the mod returns.
  *
  * <p>Built only on the public API: {@link MissPenalty} (no hit delay), {@link HitSlowdown} (sprint
  * through the hit) and {@link PlayerMove} (sprint in all directions, double tap). Call from the
@@ -45,6 +47,14 @@ public final class Gameplay {
     private static volatile boolean noSlow;
     private static volatile boolean doubleTap = true;
 
+    // The mod that made the last call of each switch (null: none): the switch applies while it
+    // runs.
+    private static volatile String allDirectionsBy;
+    private static volatile String noHitDelayBy;
+    private static volatile String onHitBy;
+    private static volatile String noSlowBy;
+    private static volatile String doubleTapBy;
+
     private static boolean missListening;
     private static boolean hitListening;
     private static boolean moveListening;
@@ -60,6 +70,7 @@ public final class Gameplay {
      */
     public static void setSprintAllDirections(boolean on) {
         allDirections = on;
+        allDirectionsBy = Callers.caller();
         if (on) {
             listenMove();
         }
@@ -75,12 +86,13 @@ public final class Gameplay {
      */
     public static void setNoHitDelay(boolean on) {
         noHitDelay = on;
+        noHitDelayBy = Callers.caller();
         if (on && !missListening) {
             missListening = true;
             Events.on(
                     MissPenalty.class,
                     e -> {
-                        if (noHitDelay) {
+                        if (noHitDelay && Callers.active(noHitDelayBy)) {
                             e.cancel();
                         }
                     });
@@ -96,6 +108,7 @@ public final class Gameplay {
      */
     public static void setSprintOnHit(boolean on) {
         onHit = on;
+        onHitBy = Callers.caller();
         if (on) {
             listenHit();
         }
@@ -109,6 +122,7 @@ public final class Gameplay {
      */
     public static void setNoHitSlowdown(boolean on) {
         noSlow = on;
+        noSlowBy = Callers.caller();
         if (on) {
             listenHit();
         }
@@ -123,6 +137,7 @@ public final class Gameplay {
      */
     public static void setDoubleTapSprint(boolean on) {
         doubleTap = on;
+        doubleTapBy = Callers.caller();
         if (!on) {
             listenMove();
         }
@@ -149,10 +164,10 @@ public final class Gameplay {
         Events.on(
                 HitSlowdown.class,
                 e -> {
-                    if (onHit) {
+                    if (onHit && Callers.active(onHitBy)) {
                         e.keepSprint(true);
                     }
-                    if (noSlow) {
+                    if (noSlow && Callers.active(noSlowBy)) {
                         e.keepSpeed(true);
                     }
                 });
@@ -172,10 +187,10 @@ public final class Gameplay {
      * the sprint key held whatever the direction.
      */
     private static void move(EntityPlayerSP p) {
-        if (allDirections && !p.isSprinting()) {
+        if (allDirections && !p.isSprinting() && Callers.active(allDirectionsBy)) {
             sprintAll(p);
         }
-        if (!doubleTap) {
+        if (!doubleTap && Callers.active(doubleTapBy)) {
             p.sprintToggleTimer = 0;
         }
     }

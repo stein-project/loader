@@ -351,6 +351,41 @@ public abstract class Option {
     }
 
     /**
+     * A button that runs {@code run} on every click (either mouse button), with the text on its
+     * right read live: {@code value} is asked every time the Panel or the HUD editor draws the
+     * button, so it can show a state that changes on its own (a countdown, "Running...", the result
+     * of the last click).
+     *
+     * <pre>
+     * page.option(Option.action("Sort chest", () -&gt; sorting ? "Sorting..." : "", this::sort));
+     * </pre>
+     *
+     * @param label the option's text
+     * @param value the text shown on the button, asked on every draw (keep it cheap; null shows
+     *     nothing)
+     * @param run what the click does
+     * @return the option
+     */
+    @Experimental(since = "0.2.0")
+    public static Option action(String label, Supplier<String> value, Runnable run) {
+        if (value == null) {
+            throw new IllegalArgumentException("Option.action: the value supplier is null");
+        }
+        return new Option(label) {
+            @Override
+            String value() {
+                String v = value.get();
+                return v == null ? "" : v;
+            }
+
+            @Override
+            void click(boolean forward) {
+                run.run();
+            }
+        };
+    }
+
+    /**
      * "Restore defaults", the same name and the same way everywhere: the first click asks for
      * confirmation ("Confirm?" for 3 seconds) and only the second one runs — returning everything
      * to default by an accidental click would erase what the player took time to choose. Each Panel

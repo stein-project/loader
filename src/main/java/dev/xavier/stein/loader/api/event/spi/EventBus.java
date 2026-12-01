@@ -106,6 +106,14 @@ public abstract class EventBus {
     /** The owners (mod ids) whose listeners stop firing: replaces the previous set. */
     public abstract void suspend(Set<String> ownerIds);
 
+    /**
+     * Removes every listener of an owner (a mod that failed while starting: its index goes to the
+     * next mod).
+     *
+     * @param ownerId the owner's mod id
+     */
+    public abstract void removeOwner(String ownerId);
+
     /** Whether anyone listens to this event now. */
     public abstract boolean any(Class<? extends Event> type);
 

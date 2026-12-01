@@ -47,8 +47,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * {@link Relation#NEUTRAL} — with nothing at all, {@link Relation#NONE}.
  *
  * <p>It can be queried per player every frame: the answer is cached until the next {@link #version}
- * (or one second, because the group comes from the scoreboard). When something changes, the
- * listeners of {@link #onChange} hear it at the end of the tick.
+ * (or one second, because the group comes from the scoreboard). The tick listener is shared and
+ * never stops as a whole: the providers and {@link #onChange} listeners of a mod that is turned off
+ * are skipped (its providers within a second, as the cached answers expire). When something
+ * changes, the listeners of {@link #onChange} hear it at the end of the tick.
  *
  * <p>Built only on the public API: {@link Players} (yourself, the Tab list), {@link PlayerGroups}
  * and {@link ClientTick.End} for the change notice. Call from the game thread.
@@ -79,9 +81,13 @@ public final class Relations {
     private static final Map<String, Map<String, Relation>> GROUPS =
             new HashMap<>(); // uppercase group name -> source -> r
     private static final Map<String, Provider> PROVIDERS = new LinkedHashMap<>();
+
+    /** The mod that registered each provider (source -> mod id; absent: none). */
+    private static final Map<String, String> PROVIDER_MODS = new HashMap<>();
+
     private static final Map<Relation, Integer> COLORS = new EnumMap<>(Relation.class);
     private static final Map<String, Relation> CACHE = new HashMap<>();
-    private static final List<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
+    private static final List<Listener> LISTENERS = new CopyOnWriteArrayList<>();
     private static int version;
     private static int cacheVersion = -1;
     private static long cacheAt;
@@ -96,6 +102,9 @@ public final class Relations {
         COLORS.put(Relation.ENEMY, 0xFF5555);
         COLORS.put(Relation.NEUTRAL, WHITE);
     }
+
+    /** A change listener and the mod that registered it (or null). */
+    private record Listener(Runnable run, String mod) {}
 
     private Relations() {}
 
@@ -192,6 +201,12 @@ public final class Relations {
     /** Registers (or replaces) the source's provider. */
     public static void register(String source, Provider provider) {
         PROVIDERS.put(source, provider);
+        String mod = Callers.caller();
+        if (mod == null) {
+            PROVIDER_MODS.remove(source);
+        } else {
+            PROVIDER_MODS.put(source, mod);
+        }
         changed();
     }
 
@@ -201,6 +216,7 @@ public final class Relations {
      * @param source the name given to {@link #register}
      */
     public static void unregister(String source) {
+        PROVIDER_MODS.remove(source);
         if (PROVIDERS.remove(source) != null) {
             changed();
         }
@@ -232,12 +248,13 @@ public final class Relations {
      * @return the handle that removes the listener
      */
     public static Subscription onChange(Runnable listener) {
-        LISTENERS.add(listener);
+        Listener l = new Listener(listener, Callers.caller());
+        LISTENERS.add(l);
         if (!listening) {
             listening = true;
             Events.on(ClientTick.End.class, Integer.MAX_VALUE, e -> notifyChange());
         }
-        return () -> LISTENERS.remove(listener);
+        return () -> LISTENERS.remove(l);
     }
 
     private static void notifyChange() {
@@ -245,9 +262,12 @@ public final class Relations {
             return;
         }
         dirty = false;
-        for (Runnable r : LISTENERS) {
+        for (Listener l : LISTENERS) {
+            if (!Callers.active(l.mod())) {
+                continue; // a mod that is off now does not hear it
+            }
             try {
-                r.run();
+                l.run().run();
             } catch (RuntimeException e) {
                 Log.of("relations").error("relations listener failed", e);
             }
@@ -266,9 +286,12 @@ public final class Relations {
             return strongest(by);
         }
         String group = PlayerGroups.group(nick);
-        for (Provider p : PROVIDERS.values()) {
+        for (Map.Entry<String, Provider> p : PROVIDERS.entrySet()) {
+            if (!Callers.active(PROVIDER_MODS.get(p.getKey()))) {
+                continue; // a mod that is off now: its provider is not asked
+            }
             try {
-                Relation r = p.relationOf(nick, group);
+                Relation r = p.getValue().relationOf(nick, group);
                 if (r != null) {
                     return r;
                 }

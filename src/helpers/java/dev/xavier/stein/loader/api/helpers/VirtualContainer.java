@@ -25,6 +25,9 @@ import net.minecraft.client.gui.inventory.GuiInventory;
  * stays open. Clicks on it keep working ({@link Inventory#click}, through the window's slots), and
  * {@link Inventory#closeContainer} closes it.
  *
+ * <p>The listener is shared and never stops as a whole; a request made by a mod that is turned off
+ * before the container opens is dropped.
+ *
  * <p>Built only on the public API: {@link ScreenOpen} (cancelled for the armed chest, before every
  * other listener) and the game's own classes. Game thread only.
  */
@@ -33,6 +36,9 @@ public final class VirtualContainer {
 
     /** Until when (nanos) the next container screen becomes virtual; 0 = disarmed. */
     private static long until;
+
+    /** The mod that armed it (null: none): disarmed if that mod is turned off meanwhile. */
+    private static String armedBy;
 
     private static boolean listening;
 
@@ -48,6 +54,7 @@ public final class VirtualContainer {
      */
     public static void openNext(long millis) {
         until = millis <= 0 ? 0L : System.nanoTime() + millis * 1_000_000L;
+        armedBy = Callers.caller();
         if (until != 0L && !listening) {
             listening = true;
             Events.on(ScreenOpen.class, Integer.MIN_VALUE, VirtualContainer::screenOpen);
@@ -73,7 +80,7 @@ public final class VirtualContainer {
             return;
         }
         GuiScreen s = e.screen();
-        if (System.nanoTime() > until) {
+        if (System.nanoTime() > until || !Callers.active(armedBy)) {
             until = 0L;
             return;
         }

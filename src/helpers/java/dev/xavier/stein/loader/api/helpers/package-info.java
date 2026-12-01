@@ -36,9 +36,13 @@
  * </ul>
  *
  * <p><b>Listeners.</b> A helper that needs an event registers its listener the first time it is
- * used (until then the event costs nothing), as the mod that called it would ({@code Events.on}
- * gives it the owner of the call in progress): when that mod is turned off, the listener stops with
- * it. Helpers are shared: there is one Gameplay, one click queue and one Relations for every mod.
+ * used (until then the event costs nothing). Helpers are shared: there is one Gameplay, one click
+ * queue and one Relations for every mod, so their listeners belong to no mod and never stop as a
+ * whole. Each helper notes which mod asked for something ({@link
+ * dev.xavier.stein.loader.api.Mods#caller}) and ignores it while that mod is turned off ({@link
+ * dev.xavier.stein.loader.api.Mods#isActive}): its switches go back to the game's behavior, its
+ * queued clicks are discarded, its callbacks are skipped — and the other mods are not affected. A
+ * library shared by several mods can do the same.
  *
  * <p>Everything here is {@code @Experimental(since = "0.2.0")}, versioned with the rest of the
  * Stein Loader API.

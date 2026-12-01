@@ -122,6 +122,25 @@ final class Point<E extends Event> {
         refresh();
     }
 
+    /** Removes every listener of the owner (mod id). */
+    void removeOwner(String ownerId) {
+        synchronized (this) {
+            Entry[] a = all;
+            int n = 0;
+            Entry[] keep = new Entry[a.length];
+            for (Entry e : a) {
+                if (!e.ownerId.equals(ownerId)) {
+                    keep[n++] = e;
+                }
+            }
+            if (n == a.length) {
+                return;
+            }
+            all = n == 0 ? NONE : Arrays.copyOf(keep, n);
+        }
+        refresh();
+    }
+
     /**
      * Rebuilds {@link #active} from the suspended owners, and tells the host when it empties or
      * fills.

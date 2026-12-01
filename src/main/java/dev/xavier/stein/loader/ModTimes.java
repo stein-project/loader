@@ -98,6 +98,19 @@ public final class ModTimes {
         }
     }
 
+    /** Time counted for the instance at index i in the current window (for the tests). */
+    static long spent(int i) {
+        return spent[i];
+    }
+
+    /**
+     * The instances from {@code index} on failed to start: their elements and keys are nobody's.
+     */
+    static void forget(int index) {
+        ELEMENTS.values().removeIf(i -> i >= index);
+        KEYS.values().removeIf(i -> i >= index);
+    }
+
     /** The mod of the instance at index i (the Loader's mod array). */
     static ModInfo owner(int i) {
         return owners[i];

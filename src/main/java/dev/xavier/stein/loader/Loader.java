@@ -17,6 +17,7 @@ import dev.xavier.stein.loader.api.Page;
 import dev.xavier.stein.loader.api.SteinMod;
 import dev.xavier.stein.loader.api.event.PluginMessage;
 import dev.xavier.stein.loader.api.spi.PanelState;
+import dev.xavier.stein.loader.draw.LoaderDraw;
 import dev.xavier.stein.loader.font.GameText;
 import dev.xavier.stein.loader.gui.Discord;
 import dev.xavier.stein.loader.hud.HudGrid;
@@ -129,16 +130,6 @@ public final class Loader extends LoaderHooks {
         return true;
     }
 
-    /** The number of mod instances (the owners of listeners). */
-    int instanceCount() {
-        return loadedMods.length;
-    }
-
-    /** The package of the instance's class ("" for none): its mod's listeners come from there. */
-    String instancePackage(int i) {
-        return loadedMods[i].getClass().getPackageName();
-    }
-
     /** Whether the instance at index i is running (not turned off for now). */
     boolean active(int i) {
         return i >= 0 && i < mods.length && mods[i] != IDLE;
@@ -243,7 +234,12 @@ public final class Loader extends LoaderHooks {
                         + ")");
 
         for (int i = 0; i < loadedMods.length; i++) {
-            legacy.adapt(i, loadedMods[i]);
+            ModTimes.current = i; // the adapters' registrations (drawing too) are the mod's
+            try {
+                legacy.adapt(i, loadedMods[i]);
+            } finally {
+                ModTimes.current = -1;
+            }
         }
     }
 
@@ -472,7 +468,9 @@ public final class Loader extends LoaderHooks {
         for (int i = 0; i < mods.length; i++) {
             mods[i] = ids.contains(ModTimes.owner(i).id) ? IDLE : loadedMods[i];
         }
+        Owners.off(ids);
         BUS.suspend(ids); // their listeners stop with them
+        LoaderDraw.suspend(); // and their drawing descriptions
         HudGrid.hide(e -> ModTimes.isOwnedBy(e, ids));
         GameOps.parkKeys(ids);
         // Last: a mod that is told sees the game already the way it will stay.

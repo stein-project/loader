@@ -18,6 +18,11 @@ import dev.xavier.stein.loader.api.Experimental;
  * ...
  * r.remove(); // the entities look as before from the next frame on
  * </pre>
+ *
+ * <p>A registration belongs to the mod that made it (register from your mod's constructor or its
+ * own callbacks): while the mod is turned off — by the player, by a server, or because one of its
+ * mixins failed — its providers and drawers are skipped, at no cost per frame, and their time
+ * counts for the mod in F3 and in the profiler.
  */
 @Experimental(since = "0.2.0")
 @FunctionalInterface

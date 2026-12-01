@@ -54,7 +54,6 @@ import dev.xavier.stein.loader.api.event.SlotChanged;
 import dev.xavier.stein.loader.api.event.SoundPlay;
 import dev.xavier.stein.loader.api.event.WindowClick;
 import dev.xavier.stein.loader.api.event.WindowItems;
-import dev.xavier.stein.loader.render.LoaderRender;
 
 import net.minecraft.client.audio.ISound;
 import net.minecraft.client.resources.model.IBakedModel;
@@ -514,8 +513,9 @@ final class LegacyEvents {
     }
 
     /**
-     * The older onRenderWorld as a drawer of the layer after the translucent terrain, each mod in a
-     * render session of its own, its time counted for it.
+     * The older onRenderWorld as a drawer of the layer after the translucent terrain. The drawer is
+     * the mod's (the Loader runs adapt as it): the layer gives it a render session of its own,
+     * counts its time for it and skips it while the mod is off.
      */
     private void renderWorld(int i, SteinMod m) {
         if (!Overrides.overrides(m, "onRenderWorld", float.class)) {
@@ -525,22 +525,7 @@ final class LegacyEvents {
                 WorldDraw.register(
                                 WorldDraw.Layer.AFTER_TRANSLUCENT,
                                 ModTimes.owner(i).priority(),
-                                partialTicks -> {
-                                    if (!loader.active(i)) {
-                                        return;
-                                    }
-                                    LoaderRender.INSTANCE.nextSession();
-                                    if (ModProfile.active) {
-                                        ModProfile.drawOwner = i;
-                                    }
-                                    long t = System.nanoTime();
-                                    try {
-                                        m.onRenderWorld(partialTicks);
-                                    } finally {
-                                        ModTimes.add(i, ModProfile.WORLD, System.nanoTime() - t);
-                                        ModProfile.drawOwner = -1;
-                                    }
-                                })
+                                m::onRenderWorld)
                         ::remove);
     }
 }
