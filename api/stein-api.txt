@@ -719,9 +719,11 @@ M dev/xavier/stein/loader/api/Option.action(Ljava/lang/String;Ljava/util/functio
 M dev/xavier/stein/loader/api/Option.advanced()Ldev/xavier/stein/loader/api/Option; public
 M dev/xavier/stein/loader/api/Option.color(Ljava/lang/String;Ljava/util/function/Supplier;Ljava/util/function/Consumer;)Ldev/xavier/stein/loader/api/Option; public static
 M dev/xavier/stein/loader/api/Option.cycle(Ljava/lang/String;[Ljava/lang/String;Ljava/util/function/IntSupplier;Ljava/util/function/IntConsumer;)Ldev/xavier/stein/loader/api/Option; public static
+M dev/xavier/stein/loader/api/Option.describe(Ljava/lang/String;)Ldev/xavier/stein/loader/api/Option; public @Experimental
 M dev/xavier/stein/loader/api/Option.key(Ljava/lang/String;Ljava/util/function/IntSupplier;Ljava/util/function/IntConsumer;)Ldev/xavier/stein/loader/api/Option$Key; public static @Experimental
 M dev/xavier/stein/loader/api/Option.keyRow(Ljava/lang/String;Ljava/util/function/IntSupplier;Ljava/util/function/IntConsumer;)Ldev/xavier/stein/loader/api/Option; public static @Experimental
 M dev/xavier/stein/loader/api/Option.restore(Ljava/lang/Runnable;)Ldev/xavier/stein/loader/api/Option; public static
+M dev/xavier/stein/loader/api/Option.screen(Ljava/lang/String;Ljava/util/function/Function;)Ldev/xavier/stein/loader/api/Option; public static @Experimental
 M dev/xavier/stein/loader/api/Option.slider(Ljava/lang/String;DDDLjava/util/function/DoubleSupplier;Ljava/util/function/DoubleConsumer;Ljava/util/function/DoubleFunction;)Ldev/xavier/stein/loader/api/Option$Slider; public static @Experimental
 M dev/xavier/stein/loader/api/Option.toggle(Ljava/lang/String;Ljava/util/function/BooleanSupplier;Ljava/util/function/Consumer;)Ldev/xavier/stein/loader/api/Option; public static
 M dev/xavier/stein/loader/api/Option.visibleWhen(Ljava/util/function/BooleanSupplier;)Ldev/xavier/stein/loader/api/Option; public @Experimental
@@ -736,6 +738,7 @@ M dev/xavier/stein/loader/api/Page.restore(Ljava/lang/Runnable;)Ldev/xavier/stei
 M dev/xavier/stein/loader/api/Page.rows(Ljava/util/function/Supplier;Ljava/lang/String;)Ldev/xavier/stein/loader/api/Page; public
 M dev/xavier/stein/loader/api/Page.screen(Ljava/lang/String;Ljava/util/function/Function;)Ldev/xavier/stein/loader/api/Page; public
 M dev/xavier/stein/loader/api/Page.section(Ljava/lang/String;)Ldev/xavier/stein/loader/api/Page; public
+M dev/xavier/stein/loader/api/Page.section(Ljava/lang/String;Ljava/util/function/BooleanSupplier;Ljava/util/function/Consumer;)Ldev/xavier/stein/loader/api/Page; public @Experimental
 M dev/xavier/stein/loader/api/Page.title(Ljava/lang/String;)Ldev/xavier/stein/loader/api/Page; public
 M dev/xavier/stein/loader/api/Panel.close()V public static
 M dev/xavier/stein/loader/api/Panel.open(Ljava/lang/Object;)V public static
@@ -796,6 +799,7 @@ M dev/xavier/stein/loader/api/Render.line(FFFFFI)V public static @Experimental
 M dev/xavier/stein/loader/api/Render.mesh(Ldev/xavier/stein/loader/api/Mesh;)V public static @Experimental
 M dev/xavier/stein/loader/api/Render.mesh(Ldev/xavier/stein/loader/api/Mesh;Ldev/xavier/stein/loader/api/Render$Texture;)V public static @Experimental
 M dev/xavier/stein/loader/api/Render.mesh(Ldev/xavier/stein/loader/api/Mesh;Ljava/lang/String;)V public static @Experimental
+M dev/xavier/stein/loader/api/Render.picture(Ljava/lang/String;FFFFF)V public static @Experimental
 M dev/xavier/stein/loader/api/Render.pingIcon(IFF)V public static @Experimental
 M dev/xavier/stein/loader/api/Render.playerHead(Ljava/lang/String;FFF)V public static @Experimental
 M dev/xavier/stein/loader/api/Render.playerHead(Ljava/lang/String;FFFZ)V public static @Experimental
@@ -959,6 +963,7 @@ M dev/xavier/stein/loader/api/draw/EntityAppearance.ghostAlpha()F public @Experi
 M dev/xavier/stein/loader/api/draw/EntityAppearance.hidden()Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.hiddenParts()I public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.hide(I)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.isTintOverDamage()Z public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.outline()I public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.outline(I)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.register(ILdev/xavier/stein/loader/api/draw/EntityAppearance$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
@@ -969,6 +974,7 @@ M dev/xavier/stein/loader/api/draw/EntityAppearance.scale(F)Ldev/xavier/stein/lo
 M dev/xavier/stein/loader/api/draw/EntityAppearance.show(I)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.tint()I public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.tint(I)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.tintOverDamage()Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.visibility()Ldev/xavier/stein/loader/api/draw/EntityAppearance$Visibility; public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.visible()Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
 M dev/xavier/stein/loader/api/draw/FogParams$Provider.fog(Ldev/xavier/stein/loader/api/draw/FogParams;)V public abstract @Experimental

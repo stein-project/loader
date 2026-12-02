@@ -10,12 +10,12 @@ package dev.xavier.stein.loader.gui;
 
 import dev.xavier.stein.loader.Remote;
 import dev.xavier.stein.ui.HoverFade;
+import dev.xavier.stein.ui.Icons;
 import dev.xavier.stein.ui.Ui;
 
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.util.ResourceLocation;
 
 import org.lwjgl.input.Mouse;
 
@@ -33,9 +33,13 @@ import java.net.URI;
  */
 public final class Discord {
 
-    /** The Discord mark, white: whoever uses it picks the color. */
-    public static final ResourceLocation MARK =
-            new ResourceLocation("steinloader", "textures/gui/discord.png");
+    /**
+     * The Discord mark in the Stein icons' style (stroke only, drawn at the screen's resolution):
+     * {@code size} interface units centered at (cx, cy), in {@code argb}.
+     */
+    public static void mark(float cx, float cy, float size, int argb) {
+        Icons.draw("discord", cx, cy, size, argb);
+    }
 
     /** Color of the Discord mark. */
     public static final int BLURPLE = 0xFF5865F2;
@@ -74,8 +78,7 @@ public final class Discord {
         // no background. With the mouse over it, the Discord circle appears behind and the mark
         // turns white.
         Ui.circle(cx, cy, RADIUS, Ui.alpha(BLURPLE, e));
-        // 16 GUI points, the texture size: each of its pixels becomes a whole pixel on screen.
-        Ui.tinted(MARK, cx - 8, cy - 8, 16, 16, Ui.mix(0x7FE6E8F5, 0xFFFFFFFF, e));
+        mark(cx, cy, 14.0F, Ui.mix(0x7FE6E8F5, 0xFFFFFFFF, e));
         if (e > 0.85F) {
             String label = I18n.format("steinloader.discord");
             Ui.tooltipLeftOf(label, cx - RADIUS, cy - 8);

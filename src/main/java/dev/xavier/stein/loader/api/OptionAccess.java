@@ -61,6 +61,16 @@ final class OptionAccess implements PanelState.Access {
     }
 
     @Override
+    public boolean isScreen(Option o) {
+        return o.isScreen();
+    }
+
+    @Override
+    public String description(Option o) {
+        return o.description();
+    }
+
+    @Override
     public Option.Key key(Option o) {
         return o.key();
     }

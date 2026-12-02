@@ -11,6 +11,7 @@ import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Page;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -23,6 +24,12 @@ import java.util.function.Supplier;
 public final class PanelEntry {
     /** Section title, or null. */
     public final String section;
+
+    /** The switch on a section's title: reads it, or null for a title without a switch. */
+    public final BooleanSupplier sectionOn;
+
+    /** The switch on a section's title: stores it, or null. */
+    public final Consumer<Boolean> sectionSet;
 
     /** The option, or null. */
     public final Option option;
@@ -61,7 +68,24 @@ public final class PanelEntry {
             String empty,
             boolean removes,
             Supplier<List<Page.Item>> rows) {
+        this(section, null, null, option, label, screen, items, onClick, empty, removes, rows);
+    }
+
+    public PanelEntry(
+            String section,
+            BooleanSupplier sectionOn,
+            Consumer<Boolean> sectionSet,
+            Option option,
+            String label,
+            Function<Object, Object> screen,
+            Supplier<List<String>> items,
+            Consumer<String> onClick,
+            String empty,
+            boolean removes,
+            Supplier<List<Page.Item>> rows) {
         this.section = section;
+        this.sectionOn = sectionOn;
+        this.sectionSet = sectionSet;
         this.option = option;
         this.label = label;
         this.screen = screen;

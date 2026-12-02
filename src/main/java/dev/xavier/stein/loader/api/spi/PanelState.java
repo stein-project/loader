@@ -50,6 +50,12 @@ public final class PanelState {
         /** See {@link PanelState#isRestore}. */
         boolean isRestore(Option o);
 
+        /** See {@link PanelState#isScreen}. */
+        boolean isScreen(Option o);
+
+        /** See {@link PanelState#description}. */
+        String description(Option o);
+
         /** See {@link PanelState#key}. */
         Option.Key key(Option o);
 
@@ -172,6 +178,16 @@ public final class PanelState {
     /** Is it a section's "Restore defaults"? */
     public static boolean isRestore(Option o) {
         return a().isRestore(o);
+    }
+
+    /** Is it a button that opens a screen ({@code Option.screen}, {@code Page.screen})? */
+    public static boolean isScreen(Option o) {
+        return a().isScreen(o);
+    }
+
+    /** The short description under the label ({@code Option.describe}), or null. */
+    public static String description(Option o) {
+        return a().description(o);
     }
 
     /** The row's key picker (withKey), or null. */

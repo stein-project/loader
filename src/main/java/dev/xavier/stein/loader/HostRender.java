@@ -163,6 +163,14 @@ abstract class HostRender extends HostWorld {
     }
 
     @Override
+    public void drawPicture(String texture, float x, float y, float w, float h, float alpha) {
+        if (ModProfile.active) {
+            ModProfile.draw(4);
+        }
+        Draw2D.picture(texture, x, y, w, h, alpha);
+    }
+
+    @Override
     public void drawItem(Object stack, int x, int y, boolean overlay) {
         if (ModProfile.active) {
             ModProfile.draw(0);

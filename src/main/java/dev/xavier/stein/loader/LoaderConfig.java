@@ -18,6 +18,7 @@ import com.google.gson.JsonPrimitive;
 import dev.xavier.stein.bridge.core.Log;
 import dev.xavier.stein.bridge.core.SteinLog;
 import dev.xavier.stein.loader.font.GameText;
+import dev.xavier.stein.loader.perf.PerfConfig;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -74,8 +75,12 @@ final class LoaderConfig {
     void read() {
         addDisabledOption();
         if (!configFile.isFile()) {
+            if (PerfConfig.read(null, configFile.getParentFile())) {
+                save();
+            }
             return;
         }
+        boolean migrated = false;
         try (Reader r =
                 new InputStreamReader(new FileInputStream(configFile), StandardCharsets.UTF_8)) {
             JsonElement root = new JsonParser().parse(r);
@@ -116,8 +121,16 @@ final class LoaderConfig {
                     disabled.add(e.getAsString());
                 }
             }
+            JsonElement perf = o.get("profiler");
+            migrated =
+                    PerfConfig.read(
+                            perf != null && perf.isJsonObject() ? perf.getAsJsonObject() : null,
+                            configFile.getParentFile());
         } catch (IOException | RuntimeException e) {
             Log.info("loader", configFile + " unreadable, continuing with all mods enabled: " + e);
+        }
+        if (migrated) {
+            save();
         }
     }
 
@@ -139,6 +152,7 @@ final class LoaderConfig {
         root.addProperty("noticia", newsRead);
         root.addProperty("teclaPainel", panelKeySet);
         root.addProperty("versaoAvisada", seenUpdate);
+        root.add("profiler", PerfConfig.write());
         configFile.getParentFile().mkdirs();
         try (Writer w =
                 new OutputStreamWriter(new FileOutputStream(configFile), StandardCharsets.UTF_8)) {

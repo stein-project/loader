@@ -59,6 +59,10 @@ final class ModDiscovery {
             if ("steinaltmanager".equals(m.id) || "steinreconnect".equals(m.id)) {
                 // Both became Connect in 0.1.0, which reads each one's configuration once.
                 m.reject("steinloader.reject.merged", "Connect");
+            } else if ("steinprofiler".equals(m.id)) {
+                // Up to 0.1.x the Profiler was a mod; now it is Stein's Performance page (Panel).
+                m.reject("steinloader.reject.merged", "Stein Loader");
+                Log.info("loader", "the Profiler mod is now part of Stein Loader: ignored " + m.id);
             } else if ("steinlens".equals(m.id)) {
                 // Up to 0.0.12 Lens was a mod; now it belongs to the Bridge (Video settings).
                 m.reject("steinloader.reject.merged", SteinBridge.NAME);

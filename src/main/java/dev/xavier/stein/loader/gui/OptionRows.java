@@ -48,6 +48,17 @@ public final class OptionRows {
             Draw2D.rect(x - 6, y, w + 12, h - 2, Ui.alpha(Widgets.SURFACE_HOVER, alpha));
         }
         int name = Ui.alpha(hover ? Theme.INK : Theme.INK_SOFT, alpha);
+        if (PanelState.isScreen(o)) {
+            // Opens a screen of the mod: the name and an arrow pointing out of the page.
+            Ui.text(Ui.trim(o.label, w - 24), x, y + 7, name);
+            Icons.chevron(
+                    x + w - 6,
+                    y + h / 2 - 1,
+                    7.0F,
+                    -90.0F,
+                    Ui.alpha(hover ? Theme.GOLD : Theme.MUTED, alpha));
+            return h;
+        }
         if (o instanceof Option.Slider s) {
             sliderRow(s, key, row, mx, hover, name, alpha, delta);
             return h;

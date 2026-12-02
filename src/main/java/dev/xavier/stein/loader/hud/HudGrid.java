@@ -116,6 +116,11 @@ public final class HudGrid {
         HudRegistry.register(e);
     }
 
+    /** Registers one of Stein's own elements; it starts disabled, like a mod's. */
+    public static void registerStein(HudElement e) {
+        HudRegistry.addStein(e);
+    }
+
     /** See {@link HudRegistry#hide}. */
     public static void hide(Predicate<HudElement> out) {
         HudRegistry.hide(out);

@@ -269,6 +269,8 @@ public interface Host {
             float v1,
             int argb);
 
+    void drawPicture(String texture, float x, float y, float w, float h, float alpha);
+
     void drawItem(Object stack, int x, int y, boolean overlay);
 
     void drawPlayerHead(String nick, float x, float y, float size);

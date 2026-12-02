@@ -22,6 +22,7 @@ import dev.xavier.stein.loader.draw.LoaderDraw;
 import dev.xavier.stein.loader.font.GameText;
 import dev.xavier.stein.loader.gui.Discord;
 import dev.xavier.stein.loader.hud.HudGrid;
+import dev.xavier.stein.loader.perf.Performance;
 
 import io.netty.buffer.ByteBuf;
 
@@ -296,6 +297,11 @@ public final class Loader extends LoaderHooks {
     }
 
     /** Did the Panel key already get the new default (Insert)? Once per installation. */
+    /** Writes the Loader's configuration file (also the Performance page's settings). */
+    public void saveConfig() {
+        config.save();
+    }
+
     public boolean panelKeySet() {
         return config.panelKeySet;
     }
@@ -380,6 +386,8 @@ public final class Loader extends LoaderHooks {
                 }
             }
         }
+        // Stein's own page, after the mods' (it is not a mod: always there).
+        out.add(Performance.page());
         return out;
     }
 
@@ -542,6 +550,11 @@ public final class Loader extends LoaderHooks {
         } catch (Throwable e) {
             failLoader("HUD grid", e);
         }
+        try {
+            Performance.start();
+        } catch (Throwable e) {
+            failLoader("Performance", e);
+        }
         BUS.gameStarted();
         // A mod that fell halfway may have left a key created without registration: the Controls
         // screen would break.
@@ -587,6 +600,11 @@ public final class Loader extends LoaderHooks {
             HudGrid.tick();
         } catch (Throwable e) {
             failLoader("HUD grid", e);
+        }
+        try {
+            Performance.tick();
+        } catch (Throwable e) {
+            failLoader("Performance", e);
         }
         try {
             Latency.tick();

@@ -11,6 +11,7 @@ import dev.xavier.stein.loader.api.spi.PanelEntry;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -157,6 +158,28 @@ public final class Page {
         return this;
     }
 
+    /**
+     * A section whose title carries a switch: a click on the switch turns the whole subject on or
+     * off, a click elsewhere on the title opens or closes the section as usual. Closed, the card
+     * shows only the title and the switch. The options inside stay the mod's: hide the ones that
+     * make no sense while off with {@link Option#visibleWhen}.
+     *
+     * @param title the section's name
+     * @param on reads the switch
+     * @param set stores the switch
+     * @return this page
+     */
+    @Experimental(since = "0.2.0")
+    public Page section(String title, BooleanSupplier on, Consumer<Boolean> set) {
+        if (on == null || set == null) {
+            throw new IllegalArgumentException(
+                    "Page.section: the switch's getter or setter is null");
+        }
+        entries.add(
+                new PanelEntry(title, on, set, null, null, null, null, null, null, false, null));
+        return this;
+    }
+
     /** An option, clicked on its own row (left advances, right goes back). */
     public Page option(Option option) {
         entries.add(new PanelEntry(null, option, null, null, null, null, null, false, null));
@@ -189,12 +212,13 @@ public final class Page {
     }
 
     /**
-     * Opens a mod screen, for what is not configuration — the grid editor, which is used by
-     * dragging in the world. The function receives the screen it came from — keep it to return to
-     * it when the player is done.
+     * A button that opens a mod screen, for what is not configuration — an editor used by dragging
+     * in the world, a long list. It is drawn as a row inside the current section, where it was
+     * added, never outside the mod's page. The function receives the screen it came from — keep it
+     * to return to it when the player is done. The same as {@code option(Option.screen(label,
+     * open))}; use that form to hide it with {@link Option#visibleWhen}.
      */
     public Page screen(String label, Function<Object, Object> open) {
-        entries.add(new PanelEntry(null, null, label, open, null, null, null, false, null));
-        return this;
+        return option(Option.screen(label, open));
     }
 }

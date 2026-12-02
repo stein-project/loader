@@ -15,6 +15,7 @@ import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 import java.util.function.DoubleSupplier;
+import java.util.function.Function;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
@@ -168,6 +169,37 @@ public abstract class Option {
      */
     @Experimental(since = "0.1.20")
     boolean isStepped() {
+        return false;
+    }
+
+    /** The short description under the label ({@link #describe}); null if none. */
+    private String description;
+
+    /**
+     * A short description, drawn as a dim line under the option's label (wrapped when it does not
+     * fit). Without one the row takes its usual height; hidden with the option ({@link
+     * #visibleWhen}). Returns this option, for chaining.
+     *
+     * <pre>
+     * page.option(Option.toggle("Invert colors", get, set).describe("Light on dark, dark on light"));
+     * </pre>
+     *
+     * @param text the description, already translated (null or empty: none)
+     * @return this option
+     */
+    @Experimental(since = "0.2.0")
+    public Option describe(String text) {
+        description = text == null || text.isEmpty() ? null : text;
+        return this;
+    }
+
+    /** The description ({@link #describe}), or null. */
+    String description() {
+        return description;
+    }
+
+    /** Is it a button that opens a screen ({@link #screen})? */
+    boolean isScreen() {
         return false;
     }
 
@@ -386,6 +418,43 @@ public abstract class Option {
             @Override
             void click(boolean forward) {
                 run.run();
+            }
+        };
+    }
+
+    /**
+     * A button that opens a screen of the mod, for what is not configuration (an editor used by
+     * dragging, a long list): drawn as a row with an arrow, inside the page and section where it is
+     * added, like any other option ({@link #visibleWhen}, {@link #advanced} and {@link #describe}
+     * work on it). {@link Page#screen} adds one.
+     *
+     * @param label the row's text
+     * @param open receives the screen the player is on (to return to it) and returns the screen to
+     *     open (a GuiScreen), or null to stay
+     * @return the option
+     */
+    @Experimental(since = "0.2.0")
+    public static Option screen(String label, Function<Object, Object> open) {
+        if (open == null) {
+            throw new IllegalArgumentException("Option.screen: open is null");
+        }
+        return new Option(label) {
+            @Override
+            String value() {
+                return "";
+            }
+
+            @Override
+            boolean isScreen() {
+                return true;
+            }
+
+            @Override
+            void click(boolean forward) {
+                Object next = open.apply(Screens.current());
+                if (next != null) {
+                    Screens.open(next);
+                }
             }
         };
     }

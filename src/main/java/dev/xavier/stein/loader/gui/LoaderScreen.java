@@ -230,13 +230,13 @@ public final class LoaderScreen extends GuiScreen {
         super.drawScreen(mx, my, partialTicks);
     }
 
-    /** Stein Loader logo in the header, at the texture's aspect ratio (1.41). */
+    /** Stein Loader logo in the header, at the texture's aspect ratio. */
     private static final int LOGO_H = 48;
 
-    private static final int LOGO_W = 67;
+    private static final int LOGO_W = Math.round(LOGO_H * Ui.LOGO_ASPECT);
 
     private void header() {
-        Ui.image(Ui.LOGO, px + 10, 6, LOGO_W, LOGO_H, 1.0F);
+        Ui.logo(px + 10, 6, LOGO_H, 1.0F);
         int x = px + 20 + LOGO_W;
         int tw = pw - 30 - LOGO_W;
         // The name as a title, the versions in golden mono (the design system's numbers), the
@@ -583,13 +583,7 @@ public final class LoaderScreen extends GuiScreen {
         } else {
             Shapes.stroke(x, y, w, DISCORD_H, rr, 1, Theme.RULE_STRONG);
         }
-        Ui.tinted(
-                Discord.MARK,
-                x + 10,
-                y + (DISCORD_H - 16) / 2.0F,
-                16,
-                16,
-                hover ? Theme.ON_ACCENT : Theme.GOLD);
+        Discord.mark(x + 18, y + DISCORD_H / 2.0F, 14.0F, hover ? Theme.ON_ACCENT : Theme.GOLD);
         Ui.label(label, x + 31, y + (DISCORD_H - 8) / 2, hover ? Theme.ON_ACCENT : Theme.INK);
         discordX = x;
         discordY = y;

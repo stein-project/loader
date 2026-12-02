@@ -100,7 +100,7 @@ public final class Tab {
                 Math.round(0x90 + 0x60 * e) << 24 | (Theme.BG & 0xFFFFFF));
         Shapes.stroke(
                 x, top, WIDTH + RADIUS, SIZE, RADIUS, 1, Ui.mix(Theme.RULE_STRONG, Theme.GOLD, e));
-        Ui.image(Ui.ICON, x + 5.0F, top + 3.0F, 18, 18, 0.5F + 0.5F * e);
+        Ui.icon(x + 5.0F, top + 3.0F, 18, 0.5F + 0.5F * e);
         Ui.unclip();
         if (e > 0.85F) {
             Ui.tooltipLeftOf(tooltip, x, top + 4);

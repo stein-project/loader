@@ -42,9 +42,8 @@ import java.util.Set;
  * options", inside the section itself ({@link Option#advanced()}).
  *
  * <p>It is not the Stein Loader menu: there you see what is installed, whether it loaded, and turn
- * it on or off; here you use it. Only the grid editor opens separately, because it is not
- * configuration — it is used by dragging in the world — and that is why it sits at the foot of the
- * rail, not among the options.
+ * it on or off; here you use it. What is not configuration (an editor used by dragging in the
+ * world) opens a screen of its own, from a row inside the mod's page.
  *
  * <p>The pages are built on every open ({@code Loader.pages()}), so the values are always fresh.
  *
@@ -186,18 +185,6 @@ public final class PanelScreen extends PanelDrawing {
             if (my < r[0] || my >= r[0] + r[1]) {
                 continue;
             }
-            if (r.length == 3) { // own-screen button (the grid editor)
-                Page page = page();
-                PanelEntry e = page == null ? null : PanelState.entries(page).get(r[2]);
-                if (e != null && e.screen != null) {
-                    Ui.click();
-                    Object s = e.screen.apply(this);
-                    if (s instanceof GuiScreen gui) {
-                        this.mc.displayGuiScreen(gui);
-                    }
-                }
-                return;
-            }
             if (i != selected && i < pages.size()) {
                 scrollByPage.put(pageKey(), scroll);
                 selected = i;
@@ -214,7 +201,16 @@ public final class PanelScreen extends PanelDrawing {
         List<PanelEntry> all = PanelState.entries(page);
         switch (r.kind) {
             case SECTION -> {
-                toggleSection(r.section);
+                PanelEntry head = sectionEntry(all, r.section);
+                if (head != null
+                        && head.sectionOn != null
+                        && mx >= sectionSwitchX() - 4
+                        && mx < sectionSwitchX() + 24) {
+                    // The title's switch turns the subject on and off, without opening it.
+                    head.sectionSet.accept(!head.sectionOn.getAsBoolean());
+                } else {
+                    toggleSection(r.section);
+                }
                 Ui.click();
             }
             case MORE_ROW -> {
@@ -243,6 +239,15 @@ public final class PanelScreen extends PanelDrawing {
                             my);
             default -> clickOption(all.get(r.index).option, r, mx, my, button);
         }
+    }
+
+    private static PanelEntry sectionEntry(List<PanelEntry> all, String section) {
+        for (PanelEntry e : all) {
+            if (section.equals(e.section)) {
+                return e;
+            }
+        }
+        return null;
     }
 
     /** A click on an option row: its checkbox, its key label, its slider, or the option itself. */

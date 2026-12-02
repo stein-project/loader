@@ -68,9 +68,9 @@ abstract class PanelBase extends GuiScreen {
 
     /**
      * Mod chosen last time: someone who opens it in the middle of a fight returns to the same
-     * place.
+     * place. {@code -Dsteinloader.diag.panelPage=<page title>} chooses the first one (tests).
      */
-    static String lastPage = "";
+    static String lastPage = System.getProperty("steinloader.diag.panelPage", "");
 
     /**
      * Open sections and where the list was, per page: reopening lands exactly where it stopped, not
@@ -144,7 +144,8 @@ abstract class PanelBase extends GuiScreen {
         ITEMS,
         MORE_ROW,
         RESTORE,
-        ROWS
+        ROWS,
+        SCREEN
     }
 
     /** A drawn row: what it is and where it ended up. */
@@ -241,6 +242,9 @@ abstract class PanelBase extends GuiScreen {
         if (e.option != null && PanelState.isRestore(e.option)) {
             return Kind.RESTORE;
         }
+        if (e.option != null && PanelState.isScreen(e.option)) {
+            return Kind.SCREEN;
+        }
         return Kind.OPTION;
     }
 
@@ -257,9 +261,25 @@ abstract class PanelBase extends GuiScreen {
             return PanelLists.chipLines(items, listW - 20) * (PanelLists.CHIP_H + 2) + 4;
         }
         if (e.option instanceof Option.Text) {
-            return FIELD_H + 16;
+            return FIELD_H + 16 + descriptionHeight(e.option, listW - 20);
         }
-        return ROW;
+        return ROW + descriptionHeight(e.option, listW - 20);
+    }
+
+    /** Line height of an option's description ({@code Option.describe}). */
+    static final int DESC_LINE = 9;
+
+    /** The extra height of an option's description under its label: 0 without one. */
+    static int descriptionHeight(Option o, int w) {
+        String d = o == null ? null : PanelState.description(o);
+        return d == null ? 0 : Ui.wrap(d, w).size() * DESC_LINE + 2;
+    }
+
+    /**
+     * Where a section's title switch sits: its left x (the switch is 20 wide), for draw and click.
+     */
+    int sectionSwitchX() {
+        return listX + listW - 48;
     }
 
     /** Summary of a closed section: how many switches are on, or the value of the single option. */

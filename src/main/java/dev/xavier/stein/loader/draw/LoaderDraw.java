@@ -245,6 +245,7 @@ public final class LoaderDraw implements DrawHost {
             out.visibility = a.visibility().ordinal();
             out.ghostAlpha = a.ghostAlpha();
             out.tint = a.tint();
+            out.tintOverDamage = a.isTintOverDamage();
             out.outline = a.outline();
             out.hiddenParts = a.hiddenParts();
             out.scale = a.scale();

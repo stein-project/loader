@@ -225,6 +225,29 @@ public final class Render {
     }
 
     /**
+     * A whole resource image ("domain:path") as a <b>picture</b>: reduced, once per size, to
+     * exactly the screen pixels it covers (the interface scale times the current scale, a HUD
+     * element's included), with smoothing. For a large logo drawn small, where {@link #image} would
+     * stretch the texture and come out jagged. Stein's own logo is there for mods: {@code
+     * "steinloader:textures/gui/stein.png"} (532 x 256, white on transparent).
+     *
+     * <pre>
+     * Render.picture("steinloader:textures/gui/stein.png", 0, 0, 42, 20, 1.0F);
+     * </pre>
+     *
+     * @param texture the resource, "domain:path" (a PNG)
+     * @param x left
+     * @param y top
+     * @param w width
+     * @param h height
+     * @param alpha opacity, 0 to 1
+     */
+    @Experimental(since = "0.2.0")
+    public static void picture(String texture, float x, float y, float w, float h, float alpha) {
+        Host.INSTANCE.drawPicture(texture, x, y, w, h, alpha);
+    }
+
+    /**
      * The item (ItemStack) as in the inventory, 16x16 at x, y; with {@code overlay}, the count and
      * the durability.
      */
