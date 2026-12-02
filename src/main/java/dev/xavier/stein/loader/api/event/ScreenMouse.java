@@ -58,6 +58,11 @@ public final class ScreenMouse {
             this.wheel = wheel;
         }
 
+        @Override
+        void clear() {
+            this.screen = null;
+        }
+
         /** Returns the screen. */
         public GuiScreen screen() {
             return screen;
@@ -121,6 +126,11 @@ public final class ScreenMouse {
             this.x = x;
             this.y = y;
             this.wheel = wheel;
+        }
+
+        @Override
+        void clear() {
+            this.screen = null;
         }
 
         /** Returns the screen. */

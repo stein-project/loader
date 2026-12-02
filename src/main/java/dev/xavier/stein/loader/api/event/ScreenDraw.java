@@ -55,6 +55,11 @@ public final class ScreenDraw {
             this.partialTicks = partialTicks;
         }
 
+        @Override
+        void clear() {
+            this.screen = null;
+        }
+
         /** Returns the screen. */
         public GuiScreen screen() {
             return screen;
@@ -106,6 +111,11 @@ public final class ScreenDraw {
             this.mouseX = mouseX;
             this.mouseY = mouseY;
             this.partialTicks = partialTicks;
+        }
+
+        @Override
+        void clear() {
+            this.screen = null;
         }
 
         /** Returns the screen. */

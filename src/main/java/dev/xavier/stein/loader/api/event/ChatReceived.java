@@ -45,6 +45,11 @@ public final class ChatReceived extends CancellableEvent {
         this.type = type;
     }
 
+    @Override
+    void clear() {
+        this.message = null;
+    }
+
     /** Returns the message. */
     public IChatComponent message() {
         return message;

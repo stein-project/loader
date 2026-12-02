@@ -13,7 +13,8 @@ import dev.xavier.stein.loader.api.Profiler;
 /**
  * The camera's angles for this frame (EntityRenderer.orientCamera). Changes turn the view only: the
  * player's own rotation, aim and movement stay. In third person the view turns around the camera,
- * not around the player.
+ * not around the player. What faces the camera follows the turned view (particles, name labels and
+ * other sprites); the roll turns the view only, so those stay upright.
  *
  * <p><b>Contract.</b> Fires before the game acts, on the game thread; each listener gets the value
  * the one before it left.

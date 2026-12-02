@@ -43,6 +43,11 @@ public final class ChatRowDraw extends Event {
         this.alpha = alpha;
     }
 
+    @Override
+    void clear() {
+        this.message = null;
+    }
+
     /** Returns the message the row belongs to. */
     public IChatComponent message() {
         return message;

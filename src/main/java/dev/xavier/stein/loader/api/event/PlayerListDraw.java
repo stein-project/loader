@@ -55,6 +55,13 @@ public final class PlayerListDraw extends CancellableEvent {
         this.objective = objective;
     }
 
+    @Override
+    void clear() {
+        this.overlay = null;
+        this.scoreboard = null;
+        this.objective = null;
+    }
+
     /** Returns the game's Tab list. */
     public GuiPlayerTabOverlay overlay() {
         return overlay;

@@ -38,6 +38,11 @@ public final class MainMenuBranding extends Event {
         this.lines = lines;
     }
 
+    @Override
+    void clear() {
+        this.lines = null;
+    }
+
     /** Returns the lines, from top to bottom: add or change them. */
     public List<String> lines() {
         return lines;

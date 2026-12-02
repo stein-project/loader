@@ -15,6 +15,7 @@ import dev.xavier.stein.bridge.hooks.HookSink;
 import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Page;
 import dev.xavier.stein.loader.api.SteinMod;
+import dev.xavier.stein.loader.api.event.BlockModelSelect;
 import dev.xavier.stein.loader.api.event.PluginMessage;
 import dev.xavier.stein.loader.api.spi.PanelState;
 import dev.xavier.stein.loader.draw.LoaderDraw;
@@ -452,8 +453,10 @@ public final class Loader extends LoaderHooks {
         for (int i = 0; i < mods.length; i++) {
             mods[i] = ids.contains(ModTimes.owner(i).id) ? IDLE : loadedMods[i];
         }
+        Set<String> wasOff = Owners.off();
         Owners.off(ids);
         BUS.suspend(ids); // their listeners stop with them
+        rebuildChunksIfModels(wasOff, ids);
         LoaderDraw.suspend(); // and their drawing descriptions
         HudGrid.hide(e -> ModTimes.isOwnedBy(e, ids));
         GameOps.parkKeys(ids);
@@ -470,6 +473,23 @@ public final class Loader extends LoaderHooks {
                 }
             } catch (Throwable e) {
                 fail(loadedMods[i], "onSuspend/onResume", e);
+            }
+        }
+    }
+
+    /**
+     * A mod with BlockModelSelect listeners went off or came back: the loaded chunks keep the
+     * models they were built with, so they are built again without (or with) it.
+     */
+    private static void rebuildChunksIfModels(Set<String> wasOff, Set<String> off) {
+        for (String l : BUS.listeners(BlockModelSelect.class)) {
+            String owner = l.substring(0, l.lastIndexOf(':'));
+            if (wasOff.contains(owner) != off.contains(owner)) {
+                Minecraft mc = Minecraft.getMinecraft();
+                if (mc != null && mc.renderGlobal != null && mc.theWorld != null) {
+                    mc.renderGlobal.loadRenderers();
+                }
+                return;
             }
         }
     }

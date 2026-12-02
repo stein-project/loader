@@ -38,6 +38,11 @@ public final class ChatSend extends CancellableEvent {
         this.message = message;
     }
 
+    @Override
+    void clear() {
+        this.message = null;
+    }
+
     /** Returns the text (a chat line or a command). */
     public String message() {
         return message;

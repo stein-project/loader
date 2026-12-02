@@ -34,6 +34,11 @@ public final class UseItem extends CancellableEvent {
         this.stack = stack;
     }
 
+    @Override
+    void clear() {
+        this.stack = null;
+    }
+
     /** Returns the held item. */
     public ItemStack stack() {
         return stack;

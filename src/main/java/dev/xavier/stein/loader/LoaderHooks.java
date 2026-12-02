@@ -625,10 +625,21 @@ abstract class LoaderHooks implements HookDispatcher {
     /** The player's sprinting at the end of the last living update (SprintChange). */
     private boolean sprintWas;
 
+    /** The player (entity id) and its tick (ticksExisted) of that living update. */
+    private int sprintEntity = -1;
+
+    private int sprintTick = Integer.MIN_VALUE;
+
     @Override
     public void livingUpdate(Object player, boolean post) {
         EntityPlayerSP p = (EntityPlayerSP) player;
         if (!post) {
+            // The last update seen is not this player's previous tick (the hook just turned on, a
+            // new player after a world change or a respawn): the state now is the starting point,
+            // not a change.
+            if (p.getEntityId() != sprintEntity || p.ticksExisted != sprintTick + 1) {
+                sprintWas = p.isSprinting();
+            }
             BUS.livingUpdatePre(p);
             return;
         }
@@ -642,6 +653,8 @@ abstract class LoaderHooks implements HookDispatcher {
             }
         }
         sprintWas = now;
+        sprintEntity = p.getEntityId();
+        sprintTick = p.ticksExisted;
     }
 
     @Override

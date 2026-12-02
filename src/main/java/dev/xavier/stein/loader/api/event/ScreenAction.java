@@ -52,6 +52,12 @@ public final class ScreenAction {
             this.button = button;
         }
 
+        @Override
+        void clear() {
+            this.screen = null;
+            this.button = null;
+        }
+
         /** Returns the screen. */
         public GuiScreen screen() {
             return screen;
@@ -87,6 +93,12 @@ public final class ScreenAction {
         void set(GuiScreen screen, GuiButton button) {
             this.screen = screen;
             this.button = button;
+        }
+
+        @Override
+        void clear() {
+            this.screen = null;
+            this.button = null;
         }
 
         /** Returns the screen. */

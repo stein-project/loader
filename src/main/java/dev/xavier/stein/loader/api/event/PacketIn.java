@@ -39,6 +39,11 @@ public final class PacketIn extends CancellableEvent {
         this.packet = packet;
     }
 
+    @Override
+    void clear() {
+        this.packet = null;
+    }
+
     /** Returns the packet. */
     public Packet<?> packet() {
         return packet;

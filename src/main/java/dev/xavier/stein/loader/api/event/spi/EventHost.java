@@ -52,7 +52,8 @@ public interface EventHost {
     }
 
     /**
-     * Before a listener of a point with flags (or while profiling).
+     * Before a listener of a point with flags (or while profiling), on the game thread: the
+     * listener's owner (-1 for none) becomes the running one.
      *
      * @return the start time to hand back to {@link #exit}
      */
@@ -63,8 +64,16 @@ public interface EventHost {
     /** After that listener. */
     default void exit(int owner, int flags, int profilerPhase, long start) {}
 
-    /** After the last listener of such a firing. */
-    default void done(int flags) {}
+    /**
+     * Before the first listener of such a firing (game thread): the accounting state to give back
+     * at its end, so a firing nested in a listener leaves the outer listener's owner in place.
+     */
+    default long save() {
+        return 0L;
+    }
+
+    /** After the last listener of such a firing, with what {@link #save} returned. */
+    default void done(int flags, long saved) {}
 
     /** A listener threw (the first few times per listener). */
     default void failed(int owner, String event, Object listener, Throwable error) {}

@@ -45,6 +45,11 @@ public final class LivingUpdate {
             this.player = player;
         }
 
+        @Override
+        void clear() {
+            this.player = null;
+        }
+
         /** Returns the player. */
         public EntityPlayerSP player() {
             return player;
@@ -73,6 +78,11 @@ public final class LivingUpdate {
 
         void set(EntityPlayerSP player) {
             this.player = player;
+        }
+
+        @Override
+        void clear() {
+            this.player = null;
         }
 
         /** Returns the player. */

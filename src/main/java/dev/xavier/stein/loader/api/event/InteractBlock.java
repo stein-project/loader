@@ -43,6 +43,13 @@ public final class InteractBlock extends CancellableEvent {
         this.face = face;
     }
 
+    @Override
+    void clear() {
+        this.click = null;
+        this.pos = null;
+        this.face = null;
+    }
+
     /** Returns left (start breaking) or right (use the block). */
     public InteractBlock.Click click() {
         return click;

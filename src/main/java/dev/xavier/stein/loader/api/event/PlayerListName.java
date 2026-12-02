@@ -39,6 +39,12 @@ public final class PlayerListName extends Event {
         this.name = name;
     }
 
+    @Override
+    void clear() {
+        this.info = null;
+        this.name = null;
+    }
+
     /** Returns the player's entry. */
     public NetworkPlayerInfo info() {
         return info;

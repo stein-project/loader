@@ -132,6 +132,15 @@ def class_body(e, cls, indent, nested):
             lines.append(ind + "        this.hidden = false;")
         lines.append(ind + "    }")
         lines.append("")
+    refs = [n for (t, n, m, d) in e["fields"] if is_obj(t)]
+    if refs:
+        # Point.end calls it: a reused event object keeps no world, chunk or entity alive.
+        lines.append(ind + "    @Override")
+        lines.append(ind + "    void clear() {")
+        for n in refs:
+            lines.append(ind + "        this." + n + " = null;")
+        lines.append(ind + "    }")
+        lines.append("")
     for (t, n, m, d) in e["fields"]:
         lines.append(ind + "    /** Returns " + d + ". */")
         lines.append(ind + "    public " + t + " " + n + "() {")

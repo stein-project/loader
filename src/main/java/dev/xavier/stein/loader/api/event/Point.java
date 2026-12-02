@@ -36,6 +36,9 @@ final class Point<E extends Event> {
     private static final Entry[] NONE = new Entry[0];
     private static final List<Point<?>> ALL = new ArrayList<>();
 
+    /** Serializes {@link #refresh} with the host's flags ({@link EventHost#wanted}). */
+    private static final Object REFRESH = new Object();
+
     final Class<E> type;
     final String name;
     final int flags;
@@ -146,6 +149,14 @@ final class Point<E extends Event> {
      * fills.
      */
     void refresh() {
+        // One refresh at a time over every point: the host recomputes its flags from all the
+        // points, and two threads (un)registering at once must not leave a stale flag behind.
+        synchronized (REFRESH) {
+            refreshLocked();
+        }
+    }
+
+    private void refreshLocked() {
         boolean was;
         boolean now;
         synchronized (this) {
@@ -192,7 +203,9 @@ final class Point<E extends Event> {
         return e;
     }
 
+    /** Ends the firing: the event drops its references, and the shared one is free again. */
     void end(E e) {
+        e.clear();
         if (e == shared) {
             busy = false;
         }
@@ -203,7 +216,9 @@ final class Point<E extends Event> {
     void post(E e) {
         Entry[] a = active;
         EventHost host = Points.host();
-        if (flags == 0 && !host.profiling()) {
+        // Off the game thread nothing is accounted: the per-mod owner, times and profile are the
+        // game thread's (a chunk build thread or the network must not overwrite them).
+        if (!gameThread || flags == 0 && !host.profiling()) {
             for (Entry en : a) {
                 try {
                     ((EventListener<E>) en.listener).on(e);
@@ -216,6 +231,8 @@ final class Point<E extends Event> {
             }
             return;
         }
+        // A firing inside a listener (nested) gives the outer listener's owner back at its end.
+        long saved = host.save();
         for (Entry en : a) {
             long t0 = host.enter(en.owner, flags);
             try {
@@ -228,7 +245,7 @@ final class Point<E extends Event> {
                 break;
             }
         }
-        host.done(flags);
+        host.done(flags, saved);
     }
 
     /** Every point created so far. */

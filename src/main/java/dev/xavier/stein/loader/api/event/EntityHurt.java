@@ -40,6 +40,11 @@ public final class EntityHurt extends CancellableEvent {
         this.entity = entity;
     }
 
+    @Override
+    void clear() {
+        this.entity = null;
+    }
+
     /** Returns the entity. */
     public Entity entity() {
         return entity;

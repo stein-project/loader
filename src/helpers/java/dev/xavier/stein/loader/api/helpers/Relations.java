@@ -20,9 +20,12 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -85,6 +88,21 @@ public final class Relations {
     /** The mod that registered each provider (source -> mod id; absent: none). */
     private static final Map<String, String> PROVIDER_MODS = new HashMap<>();
 
+    /**
+     * The mod that last stated a player or group relation under each source (source -> mod id;
+     * absent: none): while that mod is off, its relations do not count.
+     */
+    private static final Map<String, String> SOURCE_MODS = new HashMap<>();
+
+    /** The mods behind the sources and providers (distinct), and which of them ran last time. */
+    private static String[] mods = new String[0];
+
+    private static long modsActive;
+    private static long modsCheckedAt;
+
+    /** How often {@link #of} looks for a mod turned off or on (the cached answers then drop). */
+    private static final long MODS_CHECK_NANOS = 50_000_000L;
+
     private static final Map<Relation, Integer> COLORS = new EnumMap<>(Relation.class);
     private static final Map<String, Relation> CACHE = new HashMap<>();
     private static final List<Listener> LISTENERS = new CopyOnWriteArrayList<>();
@@ -116,6 +134,10 @@ public final class Relations {
             return Relation.NONE;
         }
         long now = System.nanoTime();
+        if (now - modsCheckedAt > MODS_CHECK_NANOS) {
+            modsCheckedAt = now;
+            checkMods();
+        }
         if (cacheVersion != version || now - cacheAt > CACHE_NANOS) {
             CACHE.clear();
             cacheVersion = version;
@@ -175,8 +197,11 @@ public final class Relations {
 
     /** Registers (or, with null, removes) the relation with the player, by source. */
     public static void setPlayer(String source, String nick, Relation r) {
-        if (nick != null && put(PLAYERS, nick.toLowerCase(Locale.ROOT), source, r)) {
-            changed();
+        if (nick != null) {
+            boolean owner = r != null && ownSource(source);
+            if (put(PLAYERS, nick.toLowerCase(Locale.ROOT), source, r) || owner) {
+                changed();
+            }
         }
     }
 
@@ -185,8 +210,11 @@ public final class Relations {
      * insensitive), by source. {@link Relation#GROUP} = your own group.
      */
     public static void setGroup(String source, String tag, Relation r) {
-        if (tag != null && put(GROUPS, tag.trim().toUpperCase(Locale.ROOT), source, r)) {
-            changed();
+        if (tag != null) {
+            boolean owner = r != null && ownSource(source);
+            if (put(GROUPS, tag.trim().toUpperCase(Locale.ROOT), source, r) || owner) {
+                changed();
+            }
         }
     }
 
@@ -207,6 +235,7 @@ public final class Relations {
         } else {
             PROVIDER_MODS.put(source, mod);
         }
+        collectMods();
         changed();
     }
 
@@ -217,6 +246,7 @@ public final class Relations {
      */
     public static void unregister(String source) {
         PROVIDER_MODS.remove(source);
+        collectMods();
         if (PROVIDERS.remove(source) != null) {
             changed();
         }
@@ -276,14 +306,69 @@ public final class Relations {
 
     // --- internals ---
 
+    /**
+     * Records the calling mod as the source's (a relation stated now counts while that mod runs).
+     *
+     * @return whether the source's mod changed
+     */
+    private static boolean ownSource(String source) {
+        String mod = Callers.caller();
+        String was = mod == null ? SOURCE_MODS.remove(source) : SOURCE_MODS.put(source, mod);
+        if (Objects.equals(was, mod)) {
+            return false;
+        }
+        collectMods();
+        return true;
+    }
+
+    /** Rebuilds {@link #mods} from the sources and providers (rare: on registering). */
+    private static void collectMods() {
+        Set<String> all = new LinkedHashSet<>(SOURCE_MODS.values());
+        all.addAll(PROVIDER_MODS.values());
+        mods = all.toArray(new String[0]);
+        modsActive = activeMask();
+    }
+
+    /** Which of {@link #mods} run now, one bit each (the first 64). */
+    private static long activeMask() {
+        long m = 0L;
+        String[] ms = mods;
+        for (int i = 0; i < ms.length && i < Long.SIZE; i++) {
+            if (Callers.active(ms[i])) {
+                m |= 1L << i;
+            }
+        }
+        return m;
+    }
+
+    /**
+     * A mod behind a source or provider was turned off or back on: its relations leave (or come
+     * back) now, and the {@link #onChange} listeners hear it, instead of when the cache expires.
+     */
+    private static void checkMods() {
+        long m = activeMask();
+        if (m != modsActive) {
+            modsActive = m;
+            changed();
+        }
+    }
+
+    /** Whether the source's relations count now (its mod runs, or it has no mod). */
+    private static boolean counts(String source) {
+        return Callers.active(SOURCE_MODS.get(source));
+    }
+
     private static Relation resolve(String nick) {
         String self = Players.self();
         if (self != null && self.equalsIgnoreCase(nick)) {
             return Relation.SELF;
         }
         Map<String, Relation> by = PLAYERS.get(nick.toLowerCase(Locale.ROOT));
-        if (by != null && !by.isEmpty()) {
-            return strongest(by);
+        if (by != null) {
+            Relation r = strongest(by); // NONE: only mods that are off said something
+            if (r != Relation.NONE) {
+                return r;
+            }
         }
         String group = PlayerGroups.group(nick);
         for (Map.Entry<String, Provider> p : PROVIDERS.entrySet()) {
@@ -301,8 +386,11 @@ public final class Relations {
         }
         if (group != null) {
             Map<String, Relation> c = GROUPS.get(group.toUpperCase(Locale.ROOT));
-            if (c != null && !c.isEmpty()) {
-                return strongest(c);
+            if (c != null) {
+                Relation r = strongest(c);
+                if (r != Relation.NONE) {
+                    return r;
+                }
             }
         }
         return PLAYERS.isEmpty() && GROUPS.isEmpty() && PROVIDERS.isEmpty()
@@ -313,8 +401,9 @@ public final class Relations {
     /** Across sources: your group, then enemy, ally, neutral. */
     private static Relation strongest(Map<String, Relation> by) {
         Relation best = null;
-        for (Relation r : by.values()) {
-            if (best == null || rank(r) > rank(best)) {
+        for (Map.Entry<String, Relation> e : by.entrySet()) {
+            Relation r = e.getValue();
+            if (counts(e.getKey()) && (best == null || rank(r) > rank(best))) {
                 best = r;
             }
         }

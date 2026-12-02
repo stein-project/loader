@@ -40,6 +40,12 @@ public final class Tooltip extends Event {
         this.advanced = advanced;
     }
 
+    @Override
+    void clear() {
+        this.stack = null;
+        this.lines = null;
+    }
+
     /** Returns the item. */
     public ItemStack stack() {
         return stack;

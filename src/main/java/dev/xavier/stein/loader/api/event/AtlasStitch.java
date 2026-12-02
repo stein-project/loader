@@ -39,6 +39,11 @@ public final class AtlasStitch extends Event {
         this.textureMap = textureMap;
     }
 
+    @Override
+    void clear() {
+        this.textureMap = null;
+    }
+
     /** Returns the block and item atlas being built: register extra sprites on it. */
     public TextureMap textureMap() {
         return textureMap;

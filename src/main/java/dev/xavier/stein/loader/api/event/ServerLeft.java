@@ -39,6 +39,12 @@ public final class ServerLeft extends Event {
         this.reason = reason;
     }
 
+    @Override
+    void clear() {
+        this.address = null;
+        this.reason = null;
+    }
+
     /** Returns the server's address, or "". */
     public String address() {
         return address;

@@ -27,6 +27,13 @@ final class Bus extends EventBus {
     }
 
     @Override
+    public void removeOwner(String ownerId) {
+        for (Point<?> p : Point.all()) {
+            p.removeOwner(ownerId);
+        }
+    }
+
+    @Override
     public boolean any(Class<? extends Event> type) {
         return Points.of(type).any();
     }

@@ -36,6 +36,12 @@ public final class DebugText extends Event {
         this.lines = lines;
     }
 
+    @Override
+    void clear() {
+        this.side = null;
+        this.lines = null;
+    }
+
     /** Returns which side of the F3 screen. */
     public DebugText.Side side() {
         return side;

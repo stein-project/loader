@@ -49,6 +49,11 @@ public final class ScreenBackground {
             this.screen = screen;
         }
 
+        @Override
+        void clear() {
+            this.screen = null;
+        }
+
         /** Returns the screen. */
         public GuiScreen screen() {
             return screen;
@@ -77,6 +82,11 @@ public final class ScreenBackground {
 
         void set(GuiScreen screen) {
             this.screen = screen;
+        }
+
+        @Override
+        void clear() {
+            this.screen = null;
         }
 
         /** Returns the screen. */

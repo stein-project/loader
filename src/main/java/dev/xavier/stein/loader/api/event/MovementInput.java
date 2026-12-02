@@ -33,6 +33,11 @@ public final class MovementInput extends Event {
         this.input = input;
     }
 
+    @Override
+    void clear() {
+        this.input = null;
+    }
+
     /**
      * Returns the game's movement input: change its fields (moveForward, moveStrafe, jump, sneak).
      */

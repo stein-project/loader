@@ -43,6 +43,13 @@ public final class ArmorTexture extends Event {
         this.texture = texture;
     }
 
+    @Override
+    void clear() {
+        this.stack = null;
+        this.overlay = null;
+        this.texture = null;
+    }
+
     /** Returns the armor piece. */
     public ItemStack stack() {
         return stack;

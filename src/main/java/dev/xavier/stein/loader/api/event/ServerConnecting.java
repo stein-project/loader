@@ -34,6 +34,11 @@ public final class ServerConnecting extends Event {
         this.address = address;
     }
 
+    @Override
+    void clear() {
+        this.address = null;
+    }
+
     /** Returns the server's address, as typed (host or host:port). */
     public String address() {
         return address;

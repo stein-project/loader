@@ -44,6 +44,12 @@ public final class ScreenOpen extends CancellableEvent {
         this.screen = screen;
     }
 
+    @Override
+    void clear() {
+        this.current = null;
+        this.screen = null;
+    }
+
     /** Returns the screen open now, or null (playing). */
     public GuiScreen current() {
         return current;

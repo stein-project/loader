@@ -31,7 +31,8 @@ abstract class HostWorld extends HostInventory {
 
     @Override
     public void watchBlockModel(Object block, boolean watched) {
-        GameHooks.watchBlockModel(block, watched);
+        // Each mod's marks are its own: one mod unmarking a block leaves another's mark in place.
+        GameHooks.watchBlockModel("mod:" + Owners.callerId(), block, watched);
     }
 
     @Override

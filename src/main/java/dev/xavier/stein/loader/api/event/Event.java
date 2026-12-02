@@ -26,4 +26,10 @@ public abstract class Event {
     boolean cancelled;
 
     Event() {}
+
+    /**
+     * Drops the references the firing filled in (the world, a chunk, an entity...), once the firing
+     * ended: the reused event object keeps nothing alive between firings.
+     */
+    void clear() {}
 }

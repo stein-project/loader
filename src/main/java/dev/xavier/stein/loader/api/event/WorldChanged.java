@@ -41,6 +41,12 @@ public final class WorldChanged extends Event {
         this.world = world;
     }
 
+    @Override
+    void clear() {
+        this.previous = null;
+        this.world = null;
+    }
+
     /** Returns the world left, or null. */
     public WorldClient previous() {
         return previous;

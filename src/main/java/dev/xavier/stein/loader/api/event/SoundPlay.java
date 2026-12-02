@@ -38,6 +38,11 @@ public final class SoundPlay extends CancellableEvent {
         this.sound = sound;
     }
 
+    @Override
+    void clear() {
+        this.sound = null;
+    }
+
     /** Returns the sound. */
     public ISound sound() {
         return sound;

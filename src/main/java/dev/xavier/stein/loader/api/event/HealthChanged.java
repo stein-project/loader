@@ -52,6 +52,11 @@ public final class HealthChanged extends Event {
         this.newAbsorption = newAbsorption;
     }
 
+    @Override
+    void clear() {
+        this.entity = null;
+    }
+
     /** Returns the entity. */
     public EntityLivingBase entity() {
         return entity;

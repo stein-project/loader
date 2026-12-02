@@ -36,6 +36,11 @@ public final class ServerJoined extends Event {
         this.address = address;
     }
 
+    @Override
+    void clear() {
+        this.address = null;
+    }
+
     /** Returns the server's address, or "" for a singleplayer world. */
     public String address() {
         return address;

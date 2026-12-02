@@ -38,6 +38,11 @@ public final class EntityDeath extends Event {
         this.entity = entity;
     }
 
+    @Override
+    void clear() {
+        this.entity = null;
+    }
+
     /** Returns the entity. */
     public Entity entity() {
         return entity;

@@ -15,6 +15,9 @@ import net.minecraft.entity.Entity;
 /**
  * An entity left the client world (despawned, killed, out of range, its chunk unloaded).
  *
+ * <p>Not sent for the entities of a world that is left: drop what you keep per entity on {@code
+ * WorldChanged}.
+ *
  * <p><b>Contract.</b> Fires after the game acted, on the game thread; every listener hears it.
  */
 @Experimental(since = "0.2.0")
@@ -31,6 +34,11 @@ public final class EntityRemoved extends Event {
 
     void set(Entity entity) {
         this.entity = entity;
+    }
+
+    @Override
+    void clear() {
+        this.entity = null;
     }
 
     /** Returns the entity. */

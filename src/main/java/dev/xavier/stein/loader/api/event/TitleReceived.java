@@ -47,6 +47,12 @@ public final class TitleReceived extends CancellableEvent {
         this.fadeOut = fadeOut;
     }
 
+    @Override
+    void clear() {
+        this.title = null;
+        this.subtitle = null;
+    }
+
     /** Returns the title (formatted text), or null when the packet sets none. */
     public String title() {
         return title;

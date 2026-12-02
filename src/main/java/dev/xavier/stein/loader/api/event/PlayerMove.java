@@ -38,6 +38,11 @@ public final class PlayerMove extends Event {
         this.player = player;
     }
 
+    @Override
+    void clear() {
+        this.player = null;
+    }
+
     /** Returns the player. */
     public EntityPlayerSP player() {
         return player;

@@ -33,7 +33,9 @@ import java.util.Set;
  *
  * <p>The table is copied on every change and published whole (a volatile field): the build threads
  * read a table that never changes under them. The block itself is marked for the Bridge's model
- * hook (a field on the Block), so blocks without rules never reach here.
+ * hook (a field on the Block), so blocks without rules never reach here. The mark is the rules' own
+ * (source {@code BlockRules}): a resource reload, the visual options or another mod unmarking the
+ * same block never takes it away.
  *
  * <p>Each rule belongs to the mod that registered it: while that mod is off, its rules leave the
  * table and the loaded chunks are built again without them.
@@ -97,7 +99,7 @@ final class BlockRules {
             ALL.add(c);
             publish();
         }
-        GameHooks.watchBlockModel(rule.block(), true);
+        GameHooks.watchBlockModel(BlockRules.class, rule.block(), true);
         rebuild();
         return c;
     }
@@ -108,10 +110,22 @@ final class BlockRules {
                 return;
             }
             publish();
+            unwatchIfUnused(c.rule.block());
         }
-        // The block stays marked: another mod may watch it through the older hook, and an
-        // unmatched block costs one lookup here.
         rebuild();
+    }
+
+    /**
+     * The rules' mark on a block with no rule left goes (holding the class lock); other sources'
+     * marks on it (another mod's model hook, the visual options) stay.
+     */
+    private static void unwatchIfUnused(Block block) {
+        for (Compiled other : ALL) {
+            if (other.rule.block() == block) {
+                return;
+            }
+        }
+        GameHooks.watchBlockModel(BlockRules.class, block, false);
     }
 
     /** The mods turned off now changed: the table follows, and the chunks are built again. */
@@ -130,10 +144,19 @@ final class BlockRules {
     /** Removes every rule of the owner (a mod that failed while starting). */
     static void removeOwner(String ownerId) {
         synchronized (BlockRules.class) {
+            List<Block> blocks = new ArrayList<>();
+            for (Compiled c : ALL) {
+                if (c.ownerId.equals(ownerId)) {
+                    blocks.add(c.rule.block());
+                }
+            }
             if (!ALL.removeIf(c -> c.ownerId.equals(ownerId))) {
                 return;
             }
             publish();
+            for (Block b : blocks) {
+                unwatchIfUnused(b);
+            }
         }
         rebuild();
     }

@@ -47,6 +47,11 @@ public final class PluginMessage {
             this.data = data;
         }
 
+        @Override
+        void clear() {
+            this.channel = null;
+        }
+
         /** Returns the channel. */
         public String channel() {
             return channel;
@@ -59,7 +64,10 @@ public final class PluginMessage {
     }
 
     /**
-     * A plugin message the client is about to send (C17). Cancelled, it is not sent.
+     * A plugin message the client is about to send (C17) through
+     * NetHandlerPlayClient.addToSendQueue, on the game thread. Cancelled, it is not sent. Messages
+     * the game hands straight to the connection (the client brand right after joining) and the rare
+     * ones sent from the network thread go out without it.
      *
      * <p><b>Contract.</b> Fires before the game acts, on the game thread; the first listener that
      * cancels ends it: the ones after it do not hear it.
@@ -83,6 +91,11 @@ public final class PluginMessage {
         void set(String channel, byte[] data) {
             this.channel = channel;
             this.data = data;
+        }
+
+        @Override
+        void clear() {
+            this.channel = null;
         }
 
         /** Returns the channel. */

@@ -56,6 +56,14 @@ public final class BlockModelSelect extends Event {
         this.hidden = false;
     }
 
+    @Override
+    void clear() {
+        this.world = null;
+        this.state = null;
+        this.pos = null;
+        this.model = null;
+    }
+
     /** Returns the chunk's view of the world. */
     public IBlockAccess world() {
         return world;

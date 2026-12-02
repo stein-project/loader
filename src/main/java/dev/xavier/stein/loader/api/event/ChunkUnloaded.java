@@ -15,6 +15,9 @@ import net.minecraft.world.chunk.Chunk;
 /**
  * A chunk is about to leave the client world (ChunkProviderClient.unloadChunk).
  *
+ * <p>Not sent for the chunks of a world that is left: drop what you keep per chunk on {@code
+ * WorldChanged}.
+ *
  * <p><b>Contract.</b> Fires before the game acts, on the game thread; every listener hears it.
  */
 @Experimental(since = "0.2.0")
@@ -31,6 +34,11 @@ public final class ChunkUnloaded extends Event {
 
     void set(Chunk chunk) {
         this.chunk = chunk;
+    }
+
+    @Override
+    void clear() {
+        this.chunk = null;
     }
 
     /** Returns the chunk, still in the world. */

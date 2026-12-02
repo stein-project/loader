@@ -93,19 +93,26 @@ final class LoaderEventHost implements EventHost {
     }
 
     @Override
+    public long save() {
+        return ((long) ModTimes.current << 32) | (ModProfile.drawOwner & 0xFFFFFFFFL);
+    }
+
+    @Override
     public long enter(int owner, int flags) {
-        if (owner < 0) {
-            return 0L;
-        }
+        // Every entry sets its own owner, -1 included: a listener of no mod (the helpers, the
+        // Lens) never runs as the previous listener's mod.
         if ((flags & OWNED) != 0) {
             ModTimes.current = owner;
-        }
-        if ((flags & SESSION) != 0) {
-            LoaderRender.INSTANCE.nextSession();
         }
         boolean profiled = ModProfile.active;
         if (profiled && (flags & DRAWS) != 0) {
             ModProfile.drawOwner = owner;
+        }
+        if (owner < 0) {
+            return 0L;
+        }
+        if ((flags & SESSION) != 0) {
+            LoaderRender.INSTANCE.nextSession();
         }
         return (flags & TIMED) != 0 || profiled ? System.nanoTime() : 0L;
     }
@@ -123,9 +130,9 @@ final class LoaderEventHost implements EventHost {
     }
 
     @Override
-    public void done(int flags) {
-        ModTimes.current = -1;
-        ModProfile.drawOwner = -1;
+    public void done(int flags, long saved) {
+        ModTimes.current = (int) (saved >> 32);
+        ModProfile.drawOwner = (int) saved;
         if ((flags & SESSION) != 0) {
             LoaderRender.INSTANCE.nextSession();
         }
@@ -144,8 +151,11 @@ final class LoaderEventHost implements EventHost {
         flags();
     }
 
-    /** Recomputes every hook flag from the listeners (rare: on registering and suspending). */
-    static void flags() {
+    /**
+     * Recomputes every hook flag from the listeners (rare: on registering and suspending). One at a
+     * time: two threads recomputing at once could otherwise write a stale value last.
+     */
+    static synchronized void flags() {
         HookWanted.tickStart = any(ClientTick.Start.class);
         HookWanted.frameStart = any(FrameStart.class);
         HookWanted.world = true; // the Loader itself follows the world (ServerLeft); rare

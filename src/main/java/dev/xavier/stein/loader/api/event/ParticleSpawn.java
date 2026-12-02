@@ -34,6 +34,11 @@ public final class ParticleSpawn extends CancellableEvent {
         this.particle = particle;
     }
 
+    @Override
+    void clear() {
+        this.particle = null;
+    }
+
     /** Returns the particle. */
     public EntityFX particle() {
         return particle;

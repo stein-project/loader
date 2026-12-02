@@ -41,6 +41,12 @@ public final class ItemModelSelect extends Event {
         this.model = model;
     }
 
+    @Override
+    void clear() {
+        this.stack = null;
+        this.model = null;
+    }
+
     /** Returns the item. */
     public ItemStack stack() {
         return stack;

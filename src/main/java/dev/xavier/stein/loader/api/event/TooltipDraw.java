@@ -15,8 +15,9 @@ import net.minecraft.item.ItemStack;
 import java.util.List;
 
 /**
- * An item's tooltip is drawn on a screen (GuiScreen.renderToolTip). Listen to {@link Pre} or {@link
- * Post}.
+ * A tooltip is drawn on a screen: an item's (GuiScreen.renderToolTip, with its stack) or a text one
+ * (a chat component's hover text, a tab's or button's name in a container screen). Listen to {@link
+ * Pre} or {@link Post}.
  */
 @Experimental(since = "0.2.0")
 public final class TooltipDraw {
@@ -55,6 +56,12 @@ public final class TooltipDraw {
             this.lines = lines;
             this.x = x;
             this.y = y;
+        }
+
+        @Override
+        void clear() {
+            this.stack = null;
+            this.lines = null;
         }
 
         /** Returns the item, or null for a text tooltip. */
@@ -106,6 +113,12 @@ public final class TooltipDraw {
             this.lines = lines;
             this.x = x;
             this.y = y;
+        }
+
+        @Override
+        void clear() {
+            this.stack = null;
+            this.lines = null;
         }
 
         /** Returns the item, or null for a text tooltip. */

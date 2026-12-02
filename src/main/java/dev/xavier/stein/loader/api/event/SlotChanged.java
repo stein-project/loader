@@ -42,6 +42,11 @@ public final class SlotChanged extends Event {
         this.stack = stack;
     }
 
+    @Override
+    void clear() {
+        this.stack = null;
+    }
+
     /** Returns the window (-1 with slot -1: the item on the cursor). */
     public int windowId() {
         return windowId;

@@ -40,6 +40,12 @@ public final class NameLabelText extends Event {
         this.name = name;
     }
 
+    @Override
+    void clear() {
+        this.entity = null;
+        this.name = null;
+    }
+
     /** Returns the entity. */
     public Entity entity() {
         return entity;

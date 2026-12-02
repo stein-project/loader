@@ -49,6 +49,11 @@ public final class ScreenKey {
             this.key = key;
         }
 
+        @Override
+        void clear() {
+            this.screen = null;
+        }
+
         /** Returns the screen. */
         public GuiScreen screen() {
             return screen;
@@ -91,6 +96,11 @@ public final class ScreenKey {
             this.screen = screen;
             this.character = character;
             this.key = key;
+        }
+
+        @Override
+        void clear() {
+            this.screen = null;
         }
 
         /** Returns the screen. */

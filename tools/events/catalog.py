@@ -96,18 +96,23 @@ CATALOG = [
            "with it: no EntityRemoved or ChunkUnloaded is sent for them."),
     ev("ChunkLoaded", "POST", "ALL",
        fields=[("Chunk", "chunk", False, "the chunk, filled in")],
-       doc="A chunk's data arrived from the server and was filled in (both chunk packets), on the game "
-           "thread. Fires again when the server resends a whole chunk."),
+       doc="A whole chunk's data arrived from the server and was filled in (both chunk packets), on the "
+           "game thread. Fires again when the server resends a whole chunk; an update of only some of "
+           "its sections does not fire it (the block changes show in the chunk as usual)."),
     ev("ChunkUnloaded", "PRE", "ALL",
        fields=[("Chunk", "chunk", False, "the chunk, still in the world")],
-       doc="A chunk is about to leave the client world (ChunkProviderClient.unloadChunk)."),
+       doc="A chunk is about to leave the client world (ChunkProviderClient.unloadChunk).\n\nNot sent "
+           "for the chunks of a world that is left: drop what you keep per chunk on {@code "
+           "WorldChanged}."),
     ev("EntityAdded", "POST", "ALL",
        fields=[("Entity", "entity", False, "the entity")],
        doc="An entity joined the client world (spawned by the server, the player on a world change). "
            "Entities already in the world when a mod starts listening are not announced again."),
     ev("EntityRemoved", "POST", "ALL",
        fields=[("Entity", "entity", False, "the entity")],
-       doc="An entity left the client world (despawned, killed, out of range, its chunk unloaded)."),
+       doc="An entity left the client world (despawned, killed, out of range, its chunk unloaded)."
+           "\n\nNot sent for the entities of a world that is left: drop what you keep per entity "
+           "on {@code WorldChanged}."),
     # ---------------- input ----------------
     holder("KeyInput",
            "A keyboard event of the game's input loop (Minecraft.runTick), with its key. Screens get "
@@ -249,8 +254,9 @@ CATALOG = [
        doc="An item's tooltip lines were built (every ItemStack.getTooltip: a screen's tooltip, the "
            "creative search). Runs every frame while a tooltip shows: answer quickly."),
     holder("TooltipDraw",
-           "An item's tooltip is drawn on a screen (GuiScreen.renderToolTip). Listen to {@link Pre} or "
-           "{@link Post}.",
+           "A tooltip is drawn on a screen: an item's (GuiScreen.renderToolTip, with its stack) or a "
+           "text one (a chat component's hover text, a tab's or button's name in a container screen). "
+           "Listen to {@link Pre} or {@link Post}.",
            [ev("Pre", "PRE", "FIRST_WINS", caps=["CANCEL", "DRAW"], flags=[D], prof="SCREEN",
                fields=[("ItemStack", "stack", False, "the item, or null for a text tooltip"),
                        ("List<String>", "lines", False, "the lines about to be drawn"),
@@ -420,7 +426,9 @@ CATALOG = [
                ("float", "partialTicks", False, "the fraction of the tick")],
        doc="The camera's angles for this frame (EntityRenderer.orientCamera). Changes turn the view "
            "only: the player's own rotation, aim and movement stay. In third person the view turns "
-           "around the camera, not around the player."),
+           "around the camera, not around the player. What faces the camera follows the turned view "
+           "(particles, name labels and other sprites); the roll turns the view only, so those stay "
+           "upright."),
     ev("HurtCamera", "AT", "CHAIN", caps=["MODIFY", "CANCEL"], prof="HOOKS",
        fields=[("float", "angle", True, "the roll of the shake, in degrees")],
        doc="The camera's roll when the player is hurt, each frame it shakes (world and hand). Change "
@@ -533,7 +541,10 @@ CATALOG = [
             ev("Out", "PRE", "FIRST_WINS", caps=["CANCEL"], flags=[O],
                fields=[("String", "channel", False, "the channel"),
                        ("byte[]", "data", False, "a copy of the payload's bytes")],
-               doc="A plugin message the client is about to send (C17). Cancelled, it is not sent.")]),
+               doc="A plugin message the client is about to send (C17) through "
+                   "NetHandlerPlayClient.addToSendQueue, on the game thread. Cancelled, it is not sent. "
+                   "Messages the game hands straight to the connection (the client brand right after "
+                   "joining) and the rare ones sent from the network thread go out without it.")]),
     ev("PacketIn", "PRE", "FIRST_WINS", caps=["CANCEL"], thread="NETWORK",
        fields=[("Packet<?>", "packet", False, "the packet")],
        doc="A play packet from the server, as it arrives, before the game handles it. Cancelled, the "
@@ -541,8 +552,12 @@ CATALOG = [
            "screens or the renderer here, and answer quickly (every packet passes)."),
     ev("PacketOut", "PRE", "CHAIN", caps=["REPLACE", "CANCEL"], flags=[O],
        fields=[("Packet<?>", "packet", True, "the packet")],
-       doc="A play packet the client is about to send (NetHandlerPlayClient.addToSendQueue). Hand "
-           "another packet, or cancel to send nothing. Sending is logic: the server sees the result."),
+       doc="A play packet the client is about to send (NetHandlerPlayClient.addToSendQueue), on the game "
+           "thread. Hand another packet, or cancel to send nothing. Sending is logic: the server sees "
+           "the result.\n\nNot every packet passes here: the ones the network thread sends itself "
+           "(the answer to the server's keep-alive) and the ones the game hands straight to the "
+           "connection (the client brand right after joining, the resource pack status) go out "
+           "without it."),
     # ---------------- interaction ----------------
     ev("AttackEntity", "PRE", "FIRST_WINS", caps=["CANCEL"], flags=[O],
        fields=[("Entity", "target", False, "the entity hit")],

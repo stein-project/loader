@@ -13,8 +13,9 @@ import dev.xavier.stein.loader.api.Profiler;
 import net.minecraft.world.chunk.Chunk;
 
 /**
- * A chunk's data arrived from the server and was filled in (both chunk packets), on the game
- * thread. Fires again when the server resends a whole chunk.
+ * A whole chunk's data arrived from the server and was filled in (both chunk packets), on the game
+ * thread. Fires again when the server resends a whole chunk; an update of only some of its sections
+ * does not fire it (the block changes show in the chunk as usual).
  *
  * <p><b>Contract.</b> Fires after the game acted, on the game thread; every listener hears it.
  */
@@ -31,6 +32,11 @@ public final class ChunkLoaded extends Event {
 
     void set(Chunk chunk) {
         this.chunk = chunk;
+    }
+
+    @Override
+    void clear() {
+        this.chunk = null;
     }
 
     /** Returns the chunk, filled in. */

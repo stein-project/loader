@@ -65,6 +65,11 @@ public final class HudElementDraw {
             this.partialTicks = partialTicks;
         }
 
+        @Override
+        void clear() {
+            this.element = null;
+        }
+
         /** Returns which element. */
         public HudElementDraw.Element element() {
             return element;
@@ -134,6 +139,11 @@ public final class HudElementDraw {
             this.width = width;
             this.height = height;
             this.partialTicks = partialTicks;
+        }
+
+        @Override
+        void clear() {
+            this.element = null;
         }
 
         /** Returns which element. */

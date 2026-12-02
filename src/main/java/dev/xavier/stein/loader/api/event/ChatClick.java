@@ -40,6 +40,12 @@ public final class ChatClick extends CancellableEvent {
         this.component = component;
     }
 
+    @Override
+    void clear() {
+        this.screen = null;
+        this.component = null;
+    }
+
     /** Returns the screen. */
     public GuiScreen screen() {
         return screen;

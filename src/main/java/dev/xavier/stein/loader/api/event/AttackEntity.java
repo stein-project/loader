@@ -40,6 +40,11 @@ public final class AttackEntity extends CancellableEvent {
         this.target = target;
     }
 
+    @Override
+    void clear() {
+        this.target = null;
+    }
+
     /** Returns the entity hit. */
     public Entity target() {
         return target;

@@ -48,6 +48,11 @@ public final class ScreenInit {
             this.screen = screen;
         }
 
+        @Override
+        void clear() {
+            this.screen = null;
+        }
+
         /** Returns the screen. */
         public GuiScreen screen() {
             return screen;
@@ -80,6 +85,12 @@ public final class ScreenInit {
         void set(GuiScreen screen, List<GuiButton> buttons) {
             this.screen = screen;
             this.buttons = buttons;
+        }
+
+        @Override
+        void clear() {
+            this.screen = null;
+            this.buttons = null;
         }
 
         /** Returns the screen. */

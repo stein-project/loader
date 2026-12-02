@@ -45,6 +45,11 @@ public final class ChatLineAdded extends CancellableEvent {
         this.id = id;
     }
 
+    @Override
+    void clear() {
+        this.message = null;
+    }
+
     /** Returns the message. */
     public IChatComponent message() {
         return message;

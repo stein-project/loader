@@ -44,6 +44,11 @@ public final class SprintChange extends CancellableEvent {
         this.sprinting = sprinting;
     }
 
+    @Override
+    void clear() {
+        this.player = null;
+    }
+
     /** Returns the player. */
     public EntityPlayerSP player() {
         return player;

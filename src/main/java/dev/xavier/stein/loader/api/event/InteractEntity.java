@@ -40,6 +40,11 @@ public final class InteractEntity extends CancellableEvent {
         this.target = target;
     }
 
+    @Override
+    void clear() {
+        this.target = null;
+    }
+
     /** Returns the entity. */
     public Entity target() {
         return target;
