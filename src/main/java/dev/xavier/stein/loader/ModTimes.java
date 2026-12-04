@@ -21,8 +21,8 @@ import java.util.Set;
  * <p>It only counts what runs once per frame or per tick — overlay, top overlay, world, screens,
  * tick — and the drawing of each mod's HUD elements (attributed to whoever registered them). In
  * these, measuring costs two System.nanoTime per mod per event: nothing close to a frame. The hooks
- * that run per entity or per item (onHideEntity, onItemModel, onBlockModel...) are left out on
- * purpose: there the measurement would weigh, and measuring the engine has its own rule (A/B).
+ * that run per entity or per item (entity looks, ItemModelSelect, BlockModelSelect...) are left out
+ * on purpose: there the measurement would weigh, and measuring the engine has its own rule (A/B).
  *
  * <p>All on the game thread. The average is over the last second's window: time spent / frames.
  */
@@ -70,13 +70,19 @@ public final class ModTimes {
         elementPerFrame = new double[byInstance.length];
     }
 
-    /** Time spent by the mod at index i (the Loader's mod array). */
-    static void add(int i, long nanos) {
+    /**
+     * Time spent by the mod at index i (the Loader's mod array), in this kind of event (for the
+     * profiler, {@link ModProfile}, while it runs).
+     */
+    static void add(int i, int phase, long nanos) {
         spent[i] += nanos;
+        if (ModProfile.active) {
+            ModProfile.add(i, phase, nanos);
+        }
     }
 
     /**
-     * A HUD element registered now belongs to whoever is running (Hud.register in afterStartGame,
+     * A HUD element registered now belongs to whoever is running (Hud.register in GameStarted,
      * usually).
      */
     public static void element(Object element) {
@@ -90,6 +96,19 @@ public final class ModTimes {
         if (current >= 0) {
             KEYS.put(binding, current);
         }
+    }
+
+    /** Time counted for the instance at index i in the current window (for the tests). */
+    static long spent(int i) {
+        return spent[i];
+    }
+
+    /**
+     * The instances from {@code index} on failed to start: their elements and keys are nobody's.
+     */
+    static void forget(int index) {
+        ELEMENTS.values().removeIf(i -> i >= index);
+        KEYS.values().removeIf(i -> i >= index);
     }
 
     /** The mod of the instance at index i (the Loader's mod array). */
@@ -118,7 +137,18 @@ public final class ModTimes {
         if (i != null) {
             elementSpent[i] += nanos;
             elementDrawn = true;
+            if (ModProfile.active) {
+                ModProfile.add(i, ModProfile.HUD_ELEMENTS, nanos);
+            }
+        } else if (ModProfile.active) {
+            ModProfile.loader(nanos); // one of the game's HUD parts, which the Loader draws
         }
+    }
+
+    /** The instance that registered this HUD element, or -1 (the game's parts). */
+    public static int elementOwner(Object element) {
+        Integer i = ELEMENTS.get(element);
+        return i == null ? -1 : i;
     }
 
     /** One more frame; every second, closes the window. */

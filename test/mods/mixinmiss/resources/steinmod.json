@@ -1,0 +1,10 @@
+{
+  "id": "mixinmiss",
+  "name": "Mixin Miss Test",
+  "version": "1.0.0",
+  "author": "X4vieer",
+  "description": "Test of a mixin that finds nothing (bench only).",
+  "entry": "dev.xavier.stein.mixinmiss.MixinMiss",
+  "loader": "0.1.35",
+  "mixins": ["mixinmiss.mixins.json"]
+}

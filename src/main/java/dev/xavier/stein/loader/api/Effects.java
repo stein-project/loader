@@ -85,11 +85,6 @@ public final class Effects {
         return Host.INSTANCE.effectName(e.id, e.amplifier);
     }
 
-    /** The remaining time as the game writes it ("1:30"; "**:**" if endless). */
-    public static String durationText(Effect e) {
-        return Host.INSTANCE.effectDuration(e.duration, e.permanent);
-    }
-
     /** Does it have an inventory icon? (Some, like instant health, do not.) */
     public static boolean hasIcon(int id) {
         return Host.INSTANCE.effectHasIcon(id);

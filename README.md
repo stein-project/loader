@@ -9,12 +9,12 @@ panel.
 - **No coremods, no Mixin.** Mods cannot rewrite game bytecode, so two mods never fight over the same code, and the
   engine underneath can keep changing without breaking them. Mods change the game where the Loader gives them an
   event.
-- **Java 25.** Mods are written with modern Java and readable game names (`Minecraft.getMinecraft()`), like Forge
-  mods, and are translated to the game's names at build time.
-- **Drawing goes through the API.** `Render` (screen), `WorldRender` (world) and `Mesh` draw the same on Stein GFX
-  and on the game's fixed-function pipeline. The Loader adapts each mod to Stein Bridge when it loads it (`ModPatch`),
-  but a mod that calls old fixed-function OpenGL directly (`glBegin`, `glNewList`...) is left out on Stein GFX and
-  listed as incompatible, instead of closing the game.
+- **Java 25.** Mods are written with modern Java and readable game names (`Minecraft.getMinecraft()`),
+  and are translated to the game's names at build time.
+- **Drawing goes through the API.** `Render` (screen), `WorldRender` (world) and `Mesh` draw on Stein GFX, the only
+  renderer (Vulkan or OpenGL 4.1+). The Loader adapts each mod to Stein Bridge when it loads it (`ModPatch`), but a
+  mod that calls old fixed-function OpenGL directly (`glBegin`, `glNewList`...) is left out and listed as
+  incompatible, instead of closing the game.
 
 Want to write a mod? Start with the **[Stein SDK](https://github.com/Stein-Project/sdk)**.
 

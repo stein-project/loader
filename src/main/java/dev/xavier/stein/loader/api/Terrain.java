@@ -24,19 +24,6 @@ import dev.xavier.stein.loader.api.spi.Host;
 @Experimental(since = "0.1.16")
 public final class Terrain {
 
-    /** Receives each position of a search ({@link #forEachSpawner}). */
-    @FunctionalInterface
-    public interface Visitor {
-        /**
-         * One position found.
-         *
-         * @param x block x
-         * @param y block y
-         * @param z block z
-         */
-        void at(int x, int y, int z);
-    }
-
     private Terrain() {}
 
     /**
@@ -121,10 +108,5 @@ public final class Terrain {
     /** Does the world have a sky? (The Nether does not.) */
     public static boolean hasSky() {
         return Host.INSTANCE.terrainHasSky();
-    }
-
-    /** Every loaded monster cage (spawner). */
-    public static void forEachSpawner(Visitor visitor) {
-        Host.INSTANCE.terrainSpawners(visitor);
     }
 }

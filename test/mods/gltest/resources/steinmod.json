@@ -1,0 +1,9 @@
+{
+  "id": "gltest",
+  "name": "GL Test",
+  "version": "1.0.0",
+  "author": "X4vieer",
+  "description": "A mod that calls OpenGL directly: must be refused (bench only).",
+  "entry": "dev.xavier.stein.gltest.GlTest",
+  "loader": "0.1.24"
+}

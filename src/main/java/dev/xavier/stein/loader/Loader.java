@@ -12,27 +12,31 @@ import dev.xavier.stein.bridge.SteinBridge;
 import dev.xavier.stein.bridge.core.Log;
 import dev.xavier.stein.bridge.core.SteinLog;
 import dev.xavier.stein.bridge.hooks.HookSink;
-import dev.xavier.stein.gfx.SteinEntityDeferred;
 import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Page;
 import dev.xavier.stein.loader.api.SteinMod;
+import dev.xavier.stein.loader.api.event.BlockModelSelect;
+import dev.xavier.stein.loader.api.event.PluginMessage;
+import dev.xavier.stein.loader.api.spi.PanelState;
+import dev.xavier.stein.loader.draw.LoaderDraw;
 import dev.xavier.stein.loader.font.GameText;
 import dev.xavier.stein.loader.gui.Discord;
-import dev.xavier.stein.loader.gui.News;
-import dev.xavier.stein.loader.gui.Tab;
 import dev.xavier.stein.loader.hud.HudGrid;
-import dev.xavier.stein.loader.render.LoaderRender;
+import dev.xavier.stein.loader.perf.Performance;
+
+import io.netty.buffer.ByteBuf;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.network.NetworkManager;
-
-import org.lwjgl.opengl.GL11;
+import net.minecraft.network.Packet;
+import net.minecraft.network.play.client.C17PacketCustomPayload;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
@@ -41,16 +45,16 @@ import java.util.Set;
  * the bridge (dev.xavier.stein.bridge.hooks).
  *
  * <p>Enabled mods start in a class loader of their own, a child of the game's; those that bring
- * assets/ join the default resource packs before the first load (as Forge does with each mod's
- * jar). Enabling and disabling is stored in config/steinloader.json and takes effect on the next
- * start: a loaded class does not leave the JVM.
+ * assets/ join the default resource packs before the first load. Enabling and disabling is stored
+ * in config/steinloader.json and takes effect on the next start: a loaded class does not leave the
+ * JVM.
  *
  * <p>Each mod runs isolated: an error in an event is logged (the first few times, with the stack)
  * and the game and the other mods carry on.
  *
  * <p>Written with MCP's readable names (the SDK's); the build translates them to the game's.
  */
-public final class Loader implements HookSink {
+public final class Loader extends LoaderHooks {
 
     public static final String VERSION = "0.1.35";
 
@@ -64,7 +68,7 @@ public final class Loader implements HookSink {
      * more number to remember to bump, and when it was not bumped the new mod got into the old
      * Loader and only broke later, while running.
      */
-    public static final String MIN_BRIDGE = "0.1.20";
+    public static final String MIN_BRIDGE = LoaderVersion.MIN_BRIDGE;
 
     /**
      * The version of the Bridge that is running. {@code SteinBridge.VERSION} is a constant, which
@@ -73,11 +77,7 @@ public final class Loader implements HookSink {
      * #MIN_BRIDGE} anyway): "0".
      */
     public static String bridgeVersion() {
-        try {
-            return SteinBridge.version();
-        } catch (NoSuchMethodError e) {
-            return "0";
-        }
+        return Versions.bridge();
     }
 
     private static Loader instance;
@@ -95,48 +95,13 @@ public final class Loader implements HookSink {
     private SteinMod[] loadedMods = mods;
 
     /**
-     * Stands in {@link #mods} for an instance suspended by the server: every event does nothing,
-     * and the positions, which the per-mod times count by, stay the same.
+     * Stands in {@link #mods} for an instance that is off for now (the server, the player, a failed
+     * mixin), so a change of state is seen once; the positions, which the per-mod times count by,
+     * stay the same.
      */
     private static final SteinMod IDLE = new SteinMod() {};
 
     private int failures;
-
-    // The mods that override each hot event (Overrides), in mod order: the per-entity, per-item
-    // and several-times-a-frame hooks ask only these, and return at once when there are none.
-    private SteinMod[] hideMods = mods;
-    private SteinMod[] ghostMods = mods;
-    private SteinMod[] entityColorMods = mods;
-    private SteinMod[] itemModelMods = mods;
-    private SteinMod[] blockModelMods = mods;
-    private SteinMod[] armorTextureMods = mods;
-    private SteinMod[] nametagMods = mods;
-    private SteinMod[] fovMods = mods;
-    private SteinMod[] fovModifierMods = mods;
-    private SteinMod[] playerListMods = mods;
-    private SteinMod[] playerListNameMods = mods;
-    private SteinMod[] playSoundMods = mods;
-
-    /** Does any mod draw in onOverlayTop? With none, there is no depth to clear. */
-    private boolean overlayTop;
-
-    /** Works out, once, which mods take part in each hot event. */
-    private void indexOverrides() {
-        Class<?> o = Object.class;
-        hideMods = Overrides.of(mods, "onHideEntity", o);
-        ghostMods = Overrides.of(mods, "onGhostEntity", o);
-        entityColorMods = Overrides.of(mods, "onEntityColor", o, int.class);
-        itemModelMods = Overrides.of(mods, "onItemModel", o, o);
-        blockModelMods = Overrides.of(mods, "onBlockModel", o, o, o, o);
-        armorTextureMods = Overrides.of(mods, "onArmorTexture", o, int.class, String.class, o);
-        nametagMods = Overrides.of(mods, "onNametag", o, o);
-        fovMods = Overrides.of(mods, "onFov", float.class, float.class, boolean.class);
-        fovModifierMods = Overrides.of(mods, "onFovModifier", float.class);
-        playerListMods = Overrides.of(mods, "onPlayerList", o, int.class, o, o);
-        playerListNameMods = Overrides.of(mods, "onPlayerListName", o, String.class);
-        playSoundMods = Overrides.of(mods, "onPlaySound", o);
-        overlayTop = Overrides.of(mods, "onOverlayTop", float.class).length > 0;
-    }
 
     public Loader() {
         instance = this;
@@ -147,125 +112,27 @@ public final class Loader implements HookSink {
         return instance;
     }
 
-    // ---- dispatch ----
-
-    // The shapes of the per-mod events. The hot ones (every frame, every entity) are called with
-    // method references that capture nothing (SteinMod::onOverlay), so a dispatch allocates
-    // nothing.
-
-    /** An event with nothing but the mod. */
-    @FunctionalInterface
-    private interface Call {
-        void on(SteinMod m);
-    }
-
-    /** A frame event with the partial ticks. */
-    @FunctionalInterface
-    private interface FrameCall {
-        void on(SteinMod m, float partialTicks);
-    }
-
-    /** A screen drawing event. */
-    @FunctionalInterface
-    private interface ScreenCall {
-        void on(SteinMod m, Object screen, int mouseX, int mouseY, float partialTicks);
-    }
-
-    /** An event a mod can claim: the first one that answers true stops it. */
-    @FunctionalInterface
-    private interface Claim {
-        boolean on(SteinMod m, Object arg);
-    }
-
-    /** Every mod, in order; an error is logged and the next mod still gets the event. */
-    private void each(String event, Call c) {
-        for (int i = 0; i < mods.length; i++) {
-            ModTimes.current = i;
-            try {
-                c.on(mods[i]);
-            } catch (Throwable e) {
-                fail(mods[i], event, e);
-            }
-        }
-        ModTimes.current = -1;
-    }
+    // ---- the event dispatcher ----
 
     /**
-     * Like {@link #each}, while each mod's registrations (a HUD element) are attributed to it, for
-     * the per-mod times.
+     * The Bridge hands over its own listeners (the Lens): they listen through the dispatcher at
+     * {@code Events.LENS_PRIORITY}. Declined with a Bridge too old for this Loader: the Bridge then
+     * calls every listener itself, and beforeStartGame says what is wrong.
      */
-    private void registering(String event, Call c) {
-        for (int i = 0; i < mods.length; i++) {
-            ModTimes.current = i;
-            try {
-                c.on(mods[i]);
-            } catch (Throwable e) {
-                fail(mods[i], event, e);
-            }
+    @Override
+    public boolean adopt(HookSink[] others) {
+        if (!Versions.atLeast(bridgeVersion(), MIN_BRIDGE)) {
+            return false;
         }
-        ModTimes.current = -1;
+        BUS.host(new LoaderEventHost(this));
+        LoaderEventHost.flags();
+        AdoptedSinks.adopt(others);
+        return true;
     }
 
-    /** Like {@link #each}, adding each mod's time to its own count (ModTimes). */
-    private void timed(String event, Call c) {
-        for (int i = 0; i < mods.length; i++) {
-            ModTimes.current = i;
-            long t = System.nanoTime();
-            try {
-                c.on(mods[i]);
-            } catch (Throwable e) {
-                fail(mods[i], event, e);
-            }
-            ModTimes.add(i, System.nanoTime() - t);
-        }
-        ModTimes.current = -1;
-    }
-
-    /**
-     * A timed drawing event: each mod draws in a render session of its own (LoaderRender), and the
-     * last one is closed after the loop.
-     */
-    private void frame(String event, FrameCall c, float partialTicks) {
-        LoaderRender r = LoaderRender.INSTANCE;
-        for (int i = 0; i < mods.length; i++) {
-            long t = System.nanoTime();
-            r.nextSession();
-            try {
-                c.on(mods[i], partialTicks);
-            } catch (Throwable e) {
-                fail(mods[i], event, e);
-            }
-            ModTimes.add(i, System.nanoTime() - t);
-        }
-        r.nextSession();
-    }
-
-    /** A timed screen event. */
-    private void screen(
-            String event, ScreenCall c, Object screen, int mouseX, int mouseY, float partialTicks) {
-        for (int i = 0; i < mods.length; i++) {
-            long t = System.nanoTime();
-            try {
-                c.on(mods[i], screen, mouseX, mouseY, partialTicks);
-            } catch (Throwable e) {
-                fail(mods[i], event, e);
-            }
-            ModTimes.add(i, System.nanoTime() - t);
-        }
-    }
-
-    /** True as soon as one mod claims the event; the mods after it do not see it. */
-    private boolean claim(String event, Claim c, Object arg) {
-        for (SteinMod m : mods) {
-            try {
-                if (c.on(m, arg)) {
-                    return true;
-                }
-            } catch (Throwable e) {
-                fail(m, event, e);
-            }
-        }
-        return false;
+    /** The failures of a mod's services (onPage, onSuspend/onResume): logged like a listener's. */
+    void fail(SteinMod m, String event, Throwable e) {
+        failLoader(m.getClass().getName() + "." + event, e);
     }
 
     // ---- startup ----
@@ -287,6 +154,16 @@ public final class Loader implements HookSink {
                             + bridgeVersion()
                             + "): reinstall Stein Loader");
         }
+        try {
+            loadMods();
+        } finally {
+            // Also when loading failed: the Bridge's own listeners (the Lens) start here too.
+            BUS.gameStarting();
+        }
+    }
+
+    /** Reads the mods folder and starts the enabled mods (their constructors register them). */
+    private void loadMods() {
         File gameDir = Minecraft.getMinecraft().mcDataDir;
         config = new LoaderConfig(new File(gameDir, "config/steinloader.json"));
         config.read();
@@ -309,15 +186,35 @@ public final class Loader implements HookSink {
 
         File dir = new File(gameDir, "mods");
         dir.mkdirs();
-        List<ModInfo> enabled = ModLoading.scanAndFilter(dir, all, config.disabled, VERSION);
-        shown = ModOrder.forMenu(all);
-
-        enabled = Dependencies.resolve(enabled, all);
-        ModLoading.Loaded loaded = ModLoading.instantiate(enabled, all);
+        ModLoading.Loaded loaded;
+        Boot.Result boot = Boot.take();
+        if (boot != null) {
+            // The launch already read the folder and put the mods in the game's class loader,
+            // with their mixins.
+            all.addAll(boot.all());
+            shown = ModOrder.forMenu(all);
+            List<ModInfo> enabled = new ArrayList<>(boot.enabled());
+            for (Iterator<ModInfo> it = enabled.iterator(); it.hasNext(); ) {
+                ModInfo m = it.next();
+                if (m.boot != null && m.boot.failed()) {
+                    m.fail(m.boot.failureKey, m.boot.failureArgs);
+                    Log.info("loader", m.id + " failed to load: " + m.boot.failureKey);
+                    it.remove();
+                }
+            }
+            loaded = ModLoading.instantiate(enabled, all, Loader.class.getClassLoader());
+            MixinState.listen(this);
+        } else {
+            List<ModInfo> enabled = ModDiscovery.scanAndFilter(dir, all, config.disabled, VERSION);
+            shown = ModOrder.forMenu(all);
+            enabled = Dependencies.resolve(enabled, all);
+            loaded = ModLoading.instantiate(enabled, all);
+        }
+        ModList.set(shown);
         mods = loaded.instances().toArray(new SteinMod[0]);
         loadedMods = mods.clone();
-        indexOverrides();
         ModTimes.init(loaded.owners().toArray(new ModInfo[0]));
+        ModProfile.init(loadedMods, loaded.owners().toArray(new ModInfo[0]));
         ModLoading.addResourcePacks(loaded.packs());
         Log.info(
                 "loader",
@@ -330,8 +227,6 @@ public final class Loader implements HookSink {
                         + " active mod(s) ("
                         + dir
                         + ")");
-
-        registering("beforeStartGame", SteinMod::beforeStartGame);
     }
 
     // ---- for the menu ----
@@ -357,8 +252,24 @@ public final class Loader implements HookSink {
     public void setEnabled(ModInfo m, boolean on) {
         if (!m.builtIn() && (on ? config.disabled.remove(m.id) : config.disabled.add(m.id))) {
             config.save();
-            Log.info("loader", m.id + (on ? " enabled" : " disabled") + " from the next start");
+            if (m.state == ModInfo.State.LOADED) {
+                // Running: it stops (or comes back) now, its mixin handlers too.
+                if (on) {
+                    localOff.remove(m.id);
+                } else {
+                    localOff.add(m.id);
+                }
+                applyOff();
+                Log.info("loader", m.id + (on ? " enabled" : " disabled") + " now");
+            } else {
+                Log.info("loader", m.id + (on ? " enabled" : " disabled") + " from the next start");
+            }
         }
+    }
+
+    /** Turned off by the player in this session, while still loaded. */
+    public boolean offNow(ModInfo m) {
+        return m.state == ModInfo.State.LOADED && localOff.contains(m.id);
     }
 
     /**
@@ -385,11 +296,17 @@ public final class Loader implements HookSink {
         }
     }
 
+    /** Writes the Loader's configuration file (also the Performance page's settings). */
+    public void saveConfig() {
+        config.save();
+    }
+
     /** Did the Panel key already get the new default (Insert)? Once per installation. */
     public boolean panelKeySet() {
         return config.panelKeySet;
     }
 
+    /** Records that the Panel key got its new default (saved at once). */
     public void panelKeySet(boolean done) {
         config.panelKeySet = done;
         config.save();
@@ -409,7 +326,9 @@ public final class Loader implements HookSink {
     /** Some enable/disable change is waiting for the next start. */
     public boolean restartPending() {
         for (ModInfo m : all) {
-            if (!m.builtIn() && isEnabled(m) != (m.state != ModInfo.State.DISABLED)) {
+            boolean running = m.state != ModInfo.State.DISABLED;
+            boolean liveOff = m.state == ModInfo.State.LOADED && !isEnabled(m);
+            if (!m.builtIn() && !liveOff && isEnabled(m) != running) {
                 return true;
             }
         }
@@ -420,6 +339,7 @@ public final class Loader implements HookSink {
      * Mods from the folder that the Loader accepted (enabled or not); the refused ones appear in
      * the list, but do not count.
      */
+    @Override
     public int loadedCount() {
         int n = 0;
         for (ModInfo m : all) {
@@ -429,6 +349,7 @@ public final class Loader implements HookSink {
     }
 
     /** Mods running in this execution. */
+    @Override
     public int activeCount() {
         int n = 0;
         for (ModInfo m : all) {
@@ -451,7 +372,8 @@ public final class Loader implements HookSink {
             if (ServerControl.isSuspended(m)) {
                 continue;
             }
-            for (SteinMod instance : m.instances) {
+            for (Object entry : m.instances) {
+                SteinMod instance = (SteinMod) entry;
                 Page page = new Page(m.name);
                 try {
                     instance.onPage(page);
@@ -459,12 +381,14 @@ public final class Loader implements HookSink {
                     fail(instance, "onPage", e);
                     continue;
                 }
-                if (!page.isEmpty()) {
+                if (!PanelState.isEmpty(page)) {
                     updateNotice(page, m);
                     out.add(page);
                 }
             }
         }
+        // Stein's own page, after the mods' (it is not a mod: always there).
+        out.add(Performance.page());
         return out;
     }
 
@@ -475,10 +399,10 @@ public final class Loader implements HookSink {
 
     /** A line at the end of the mod's page when a newer version is out. */
     private static void updateNotice(Page page, ModInfo m) {
-        ModUpdates.Update u = m.update();
+        ModUpdates.Update u = ModView.update(m);
         if (u != null) {
             page.section(I18n.format("steinloader.mod.updateTitle"));
-            page.option(Option.action(m.updateText(), "", () -> Discord.open(u.url)));
+            page.option(Option.action(ModView.updateText(m), "", () -> Discord.open(u.url)));
         }
     }
 
@@ -488,11 +412,65 @@ public final class Loader implements HookSink {
      * onSuspend and onResume, for what the Loader does not see.
      */
     void suspend(Set<String> ids) {
+        serverOff = ids;
+        applyOff();
+    }
+
+    /** Off by the server ({@link #suspend}). */
+    private Set<String> serverOff = Collections.emptySet();
+
+    /**
+     * Off in this session without a restart: turned off by the player, or a mixin handler of the
+     * mod threw.
+     */
+    private final Set<String> localOff = new java.util.HashSet<>();
+
+    /** Mods whose mixin handler failed, reported from any thread; handled on the next tick. */
+    private final java.util.Queue<String> mixinFailures =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    /** A mixin handler of the mod threw (any thread): the mod stops on the next tick. */
+    void mixinFailed(String id, Throwable error) {
+        mixinFailures.add(id + "\n" + error);
+    }
+
+    private void takeMixinFailures() {
+        for (String f; (f = mixinFailures.poll()) != null; ) {
+            int nl = f.indexOf('\n');
+            ModInfo m = byId(f.substring(0, nl));
+            if (m != null) {
+                m.fail("steinloader.fail.mixinHandler", f.substring(nl + 1));
+                localOff.add(m.id);
+            }
+        }
+        applyOff();
+    }
+
+    /**
+     * Applies what is off now (the server's list plus the local one): events, HUD elements, keys
+     * and mixin handlers.
+     */
+    private void applyOff() {
+        Set<String> ids = new java.util.HashSet<>(serverOff);
+        ids.addAll(localOff);
+        for (ModInfo m : all) {
+            if (m.hasMixins()) {
+                dev.xavier.stein.loader.mixin.Guard.suspend(m.id, ids.contains(m.id));
+            }
+        }
         SteinMod[] was = mods.clone();
         for (int i = 0; i < mods.length; i++) {
             mods[i] = ids.contains(ModTimes.owner(i).id) ? IDLE : loadedMods[i];
         }
-        indexOverrides();
+        Set<String> wasOff = Owners.off();
+        Owners.off(ids);
+        BUS.suspend(ids); // their listeners stop with them
+        int rebuilt = LoaderDraw.chunkRebuilds();
+        LoaderDraw.suspend(); // and their drawing descriptions
+        if (LoaderDraw.chunkRebuilds() == rebuilt) { // the block rules did not rebuild them yet
+            rebuildChunksIfModels(wasOff, ids);
+        }
+        BlockMarks.off(wasOff, ids); // the blocks they marked through the older hook
         HudGrid.hide(e -> ModTimes.isOwnedBy(e, ids));
         GameOps.parkKeys(ids);
         // Last: a mod that is told sees the game already the way it will stay.
@@ -512,10 +490,27 @@ public final class Loader implements HookSink {
         }
     }
 
+    /**
+     * A mod with BlockModelSelect listeners went off or came back: the loaded chunks keep the
+     * models they were built with, so they are built again without (or with) it.
+     */
+    private static void rebuildChunksIfModels(Set<String> wasOff, Set<String> off) {
+        for (String l : BUS.listeners(BlockModelSelect.class)) {
+            String owner = l.substring(0, l.lastIndexOf(':'));
+            if (wasOff.contains(owner) != off.contains(owner)) {
+                Minecraft mc = Minecraft.getMinecraft();
+                if (mc != null && mc.renderGlobal != null && mc.theWorld != null) {
+                    mc.renderGlobal.loadRenderers();
+                }
+                return;
+            }
+        }
+    }
+
     /** The mod's configuration screen (GuiScreen), or null. */
     public Object configScreen(ModInfo m, Object parent) {
         try {
-            return m.configScreen(parent);
+            return ModView.configScreen(m, parent);
         } catch (Throwable e) {
             failLoader("configScreen of " + m.id, e);
             return null;
@@ -524,10 +519,7 @@ public final class Loader implements HookSink {
 
     // ---- events ----
 
-    void fail(SteinMod m, String event, Throwable e) {
-        failLoader(m.getClass().getName() + "." + event, e);
-    }
-
+    @Override
     void failLoader(String where, Throwable e) {
         if (failures++ < 20) {
             Log.error("loader", "error in " + where, e);
@@ -548,35 +540,27 @@ public final class Loader implements HookSink {
         }
         Accounts.start();
         GpuInfo.write(Minecraft.getMinecraft().mcDataDir);
-        // onShutdown: a single shutdown hook (thread) for all the mods; each used to add its own.
-        Runtime.getRuntime()
-                .addShutdownHook(
-                        new Thread(
-                                () -> {
-                                    for (SteinMod m : loadedMods) {
-                                        try {
-                                            m.onShutdown();
-                                        } catch (Throwable e) {
-                                            Log.info(
-                                                    "loader",
-                                                    m.getClass().getName() + ".onShutdown: " + e);
-                                        }
-                                    }
-                                },
-                                "stein-mods-shutdown"));
+        // GameStopping: a single shutdown hook (thread) for every listener; each mod used to add
+        // its own.
+        Runtime.getRuntime().addShutdownHook(new Thread(BUS::gameStopping, "stein-mods-shutdown"));
         // Stein's font in the mods' HUD (the option has already been read from the configuration).
         try {
             GameText.install();
         } catch (Throwable e) {
             failLoader("font", e);
         }
-        // The HUD grid before the mods, which register their elements in afterStartGame.
+        // The HUD grid before the mods, which register their elements in GameStarted.
         try {
             HudGrid.start();
         } catch (Throwable e) {
             failLoader("HUD grid", e);
         }
-        registering("afterStartGame", SteinMod::afterStartGame);
+        try {
+            Performance.start();
+        } catch (Throwable e) {
+            failLoader("Performance", e);
+        }
+        BUS.gameStarted();
         // A mod that fell halfway may have left a key created without registration: the Controls
         // screen would break.
         try {
@@ -600,9 +584,22 @@ public final class Loader implements HookSink {
     }
 
     @Override
+    public void tickStart() {
+        BUS.clientTickStart();
+    }
+
+    @Override
     public void tickEnd() {
-        timed("onTickEnd", SteinMod::onTickEnd);
-        GameTasks.run(this, mods);
+        if (!mixinFailures.isEmpty()) {
+            takeMixinFailures();
+        }
+        if (leaving) {
+            serverLeft(null);
+        }
+        BUS.clientTickEnd();
+        boolean profiled = ModProfile.active;
+        long t = profiled ? System.nanoTime() : 0L;
+        GameTasks.run(this);
         ServerControl.tick(this);
         try {
             HudGrid.tick();
@@ -610,93 +607,43 @@ public final class Loader implements HookSink {
             failLoader("HUD grid", e);
         }
         try {
+            Performance.tick();
+        } catch (Throwable e) {
+            failLoader("Performance", e);
+        }
+        try {
             Latency.tick();
         } catch (Throwable e) {
             failLoader("server ping", e);
         }
         KeyGuard.tick();
-    }
-
-    @Override
-    public void keyInput() {
-        each("onKeyInput", SteinMod::onKeyInput);
-    }
-
-    @Override
-    public void mouseInput() {
-        each("onMouseInput", SteinMod::onMouseInput);
-    }
-
-    @Override
-    public void overlay(float partialTicks) {
-        ModTimes.frame();
-        frame("onOverlay", SteinMod::onOverlay, partialTicks);
-        // The HUD grid: the mods' elements and the game's HUD parts that the Loader takes over.
-        HudGrid.render(partialTicks);
-        // And, last, what goes over even the grid's elements (the Tab list), truly on top. The
-        // grid's items (hotbar, armor, inventory) are drawn with depth, and whatever came after
-        // them failed the depth test right where they are: the icons showed through the Tab list.
-        // The depth is cleared here, as the game does before drawing a screen.
-        if (overlayTop) {
-            GlStateManager.clear(GL11.GL_DEPTH_BUFFER_BIT);
-        }
-        frame("onOverlayTop", SteinMod::onOverlayTop, partialTicks);
-    }
-
-    @Override
-    public void beforeDrawScreen(Object screen, int mouseX, int mouseY, float partialTicks) {
-        screen(
-                "beforeDrawScreen",
-                SteinMod::beforeDrawScreen,
-                screen,
-                mouseX,
-                mouseY,
-                partialTicks);
-    }
-
-    @Override
-    public void afterDrawScreen(Object screen, int mouseX, int mouseY, float partialTicks) {
-        screen("afterDrawScreen", SteinMod::afterDrawScreen, screen, mouseX, mouseY, partialTicks);
-        // The tab, the invite and the mark over everything.
-        try {
-            Tab.afterDrawScreen(this, screen, mouseX, mouseY);
-            Discord.afterDrawScreen(screen, mouseX, mouseY);
-            News.afterDrawScreen(screen, mouseX, mouseY);
-        } catch (Throwable e) {
-            failLoader("menu tab", e);
+        if (profiled && ModProfile.active) {
+            ModProfile.loader(System.nanoTime() - t);
         }
     }
 
     @Override
-    public boolean guiMouseInput(Object screen) {
-        try {
-            if (Tab.mouseInput(this, screen)
-                    || News.mouseInput(screen)
-                    || Discord.mouseInput(screen)) {
-                return true;
-            }
-        } catch (Throwable e) {
-            failLoader("menu tab", e);
-        }
-        return claim("onGuiMouseInput", SteinMod::onGuiMouseInput, screen);
+    public void frameStart() {
+        BUS.frameStart();
     }
 
     @Override
-    public Object chat(Object message) {
-        Object msg = message;
-        for (SteinMod m : mods) {
-            try {
-                Object r = m.onChat(msg);
-                if (r == null) {
-                    return null;
-                }
-                msg = r;
-            } catch (Throwable e) {
-                fail(m, "onChat", e);
-            }
+    public void frameEnd() {
+        if (ModProfile.active) {
+            ModProfile.frame();
         }
-        return msg;
+        BUS.frameEnd();
     }
+
+    // ---- connection ----
+
+    /** Joined a server or a world and not yet announced as left. */
+    private boolean connected;
+
+    /**
+     * The world went away while connected: ServerLeft is due (with the reason, if a screen has it).
+     */
+    private boolean leaving;
 
     @Override
     public void joinGame() {
@@ -705,7 +652,9 @@ public final class Loader implements HookSink {
             GameOps.connecting = ServerOps.lastServer; // also when joining through the command line
         }
         ServerControl.joined(this, ServerOps.lastServer);
-        each("onJoinGame", SteinMod::onJoinGame);
+        connected = true;
+        leaving = false;
+        BUS.serverJoined(ServerOps.lastServer);
         // Whoever is on the other side has the right to know what this client has loaded.
         try {
             ServerReport.announce(this);
@@ -714,334 +663,56 @@ public final class Loader implements HookSink {
         }
     }
 
-    @Override
-    public void guiInit(Object screen, List<Object> buttons) {
-        GameOps.guiInit(this, screen);
-        each("onGuiInit", m -> m.onGuiInit(screen, buttons));
+    /** The connecting screen opened (GameOps.guiInit). */
+    void connecting(String address) {
+        BUS.serverConnecting(address);
     }
 
-    /** The disconnect screen opened (GameOps.guiInit, before its onGuiInit). */
+    /** The disconnect screen opened (GameOps.guiInit, before its ScreenInit.Post). */
     void disconnected(String address, String reason) {
-        each("onDisconnected", m -> m.onDisconnected(address, reason));
+        connected = false;
+        leaving = false;
+        BUS.serverLeft(address, reason == null ? "" : reason);
     }
 
-    @Override
-    public boolean guiAction(Object screen, Object button) {
-        for (SteinMod m : mods) {
-            try {
-                if (m.onGuiAction(screen, button)) {
-                    return true;
-                }
-            } catch (Throwable e) {
-                fail(m, "onGuiAction", e);
-            }
+    /** Left without a disconnect screen: announced on the tick after the world went away. */
+    private void serverLeft(String reason) {
+        leaving = false;
+        if (connected) {
+            connected = false;
+            BUS.serverLeft(GameOps.connecting, reason);
         }
-        return false;
     }
 
     @Override
-    public float fov(float fov, float partialTicks, boolean useFovSetting) {
-        float f = fov;
-        for (SteinMod m : fovMods) {
-            try {
-                f = m.onFov(f, partialTicks, useFovSetting);
-            } catch (Throwable e) {
-                fail(m, "onFov", e);
-            }
+    public void worldChanged(Object previous, Object world) {
+        if (world == null && connected) {
+            leaving = true; // a disconnect screen opening right after gives the reason
         }
-        return f;
-    }
-
-    @Override
-    public float fovModifier(float modifier) {
-        float f = modifier;
-        for (SteinMod m : fovModifierMods) {
-            try {
-                f = m.onFovModifier(f);
-            } catch (Throwable e) {
-                fail(m, "onFovModifier", e);
-            }
-        }
-        return f;
-    }
-
-    @Override
-    public void textureStitch(Object textureMap) {
-        each("onTextureStitch", m -> m.onTextureStitch(textureMap));
-    }
-
-    @Override
-    public void modelsReloaded() {
-        TerrainOps.reset(); // the block colors come from the new textures
-        each("onModelsReloaded", SteinMod::onModelsReloaded);
-    }
-
-    @Override
-    public Object itemModel(Object stack, Object model) {
-        Object r = model;
-        for (SteinMod m : itemModelMods) {
-            try {
-                Object x = m.onItemModel(stack, r);
-                if (x != null) {
-                    r = x;
-                }
-            } catch (Throwable e) {
-                fail(m, "onItemModel", e);
-            }
-        }
-        return r;
-    }
-
-    /** On the chunk build threads, only for marked blocks (Game.watchBlockModel). */
-    @Override
-    public Object blockModel(Object world, Object state, Object pos, Object model) {
-        Object r = model;
-        for (SteinMod m : blockModelMods) {
-            try {
-                Object x = m.onBlockModel(world, state, pos, r);
-                if (x != null) {
-                    r = x;
-                }
-            } catch (Throwable e) {
-                fail(m, "onBlockModel", e);
-            }
-        }
-        return r;
-    }
-
-    @Override
-    public Object armorTexture(Object stack, int layer, String overlay, Object location) {
-        Object r = location;
-        for (SteinMod m : armorTextureMods) {
-            try {
-                Object x = m.onArmorTexture(stack, layer, overlay, r);
-                if (x != null) {
-                    r = x;
-                }
-            } catch (Throwable e) {
-                fail(m, "onArmorTexture", e);
-            }
-        }
-        return r;
-    }
-
-    @Override
-    public boolean attackEntity(Object target) {
-        return claim("onAttackEntity", SteinMod::onAttackEntity, target);
-    }
-
-    @Override
-    public boolean interactEntity(Object target) {
-        return claim("onInteractEntity", SteinMod::onInteractEntity, target);
-    }
-
-    @Override
-    public boolean windowClick(int windowId, int slot, int button, int mode) {
-        for (SteinMod m : mods) {
-            try {
-                if (m.onWindowClick(windowId, slot, button, mode)) {
-                    return true;
-                }
-            } catch (Throwable e) {
-                fail(m, "onWindowClick", e);
-            }
-        }
-        return false;
-    }
-
-    @Override
-    public void slotChanged(int windowId, int slot, Object stack) {
-        each("onSlotChanged", m -> m.onSlotChanged(windowId, slot, stack));
-    }
-
-    @Override
-    public void windowItems(int windowId) {
-        each("onWindowItems", m -> m.onWindowItems(windowId));
-    }
-
-    @Override
-    public boolean entityHurt(Object entity) {
-        boolean cancel = false;
-        for (SteinMod m : mods) {
-            try {
-                // Everyone learns of the damage, even after one cancels the effect: it is a notice,
-                // not just a request.
-                cancel |= m.onEntityHurt(entity);
-            } catch (Throwable e) {
-                fail(m, "onEntityHurt", e);
-            }
-        }
-        return cancel;
-    }
-
-    @Override
-    public void entityDeath(Object entity) {
-        each("onEntityDeath", m -> m.onEntityDeath(entity));
-    }
-
-    @Override
-    public void healthChanged(
-            Object entity,
-            float oldHealth,
-            float newHealth,
-            float oldAbsorption,
-            float newAbsorption) {
-        each(
-                "onHealthChanged",
-                m -> m.onHealthChanged(entity, oldHealth, newHealth, oldAbsorption, newAbsorption));
-    }
-
-    @Override
-    public boolean hideEntity(Object entity) {
-        for (SteinMod m : hideMods) {
-            try {
-                if (m.onHideEntity(entity)) {
-                    return true;
-                }
-            } catch (Throwable e) {
-                fail(m, "onHideEntity", e);
-            }
-        }
-        return false;
-    }
-
-    @Override
-    public boolean ghostEntity(Object entity) {
-        for (SteinMod m : ghostMods) {
-            try {
-                if (m.onGhostEntity(entity)) {
-                    return true;
-                }
-            } catch (Throwable e) {
-                fail(m, "onGhostEntity", e);
-            }
-        }
-        return false;
-    }
-
-    @Override
-    public int entityColor(Object entity, int color) {
-        for (SteinMod m : entityColorMods) {
-            try {
-                color = m.onEntityColor(entity, color);
-            } catch (Throwable e) {
-                fail(m, "onEntityColor", e);
-            }
-        }
-        return color;
-    }
-
-    @Override
-    public boolean playerList(Object overlay, int width, Object scoreboard, Object objective) {
-        for (SteinMod m : playerListMods) {
-            try {
-                if (m.onPlayerList(overlay, width, scoreboard, objective)) {
-                    return true;
-                }
-            } catch (Throwable e) {
-                fail(m, "onPlayerList", e);
-            }
-        }
-        return false;
-    }
-
-    @Override
-    public String playerListName(Object playerInfo, String name) {
-        String r = name;
-        for (SteinMod m : playerListNameMods) {
-            try {
-                String x = m.onPlayerListName(playerInfo, r);
-                if (x != null) {
-                    r = x;
-                }
-            } catch (Throwable e) {
-                fail(m, "onPlayerListName", e);
-            }
-        }
-        return r;
-    }
-
-    @Override
-    public Object nametag(Object entity, Object name) {
-        Object r = name;
-        for (SteinMod m : nametagMods) {
-            try {
-                Object x = m.onNametag(entity, r);
-                if (x != null) {
-                    r = x;
-                }
-            } catch (Throwable e) {
-                fail(m, "onNametag", e);
-            }
-        }
-        return r;
-    }
-
-    @Override
-    public void renderWorld(float partialTicks) {
-        LoaderRender r = LoaderRender.INSTANCE;
-        r.world(true, partialTicks);
-        // Under Stein GFX, every mod's world drawing is recorded in one strict-order session (one
-        // pass, with the text cache) instead of one pass per draw; a no-op on the fixed pipeline.
-        SteinEntityDeferred.worldBegin();
-        try {
-            frame("onRenderWorld", SteinMod::onRenderWorld, partialTicks);
-        } finally {
-            SteinEntityDeferred.worldEnd();
-            r.world(false, partialTicks);
-        }
+        BUS.worldChanged((WorldClient) previous, (WorldClient) world);
     }
 
     @Override
     public void customPayload(String channel, byte[] data) {
         ServerControl.received(channel, data);
-        each("onCustomPayload", m -> m.onCustomPayload(channel, data));
+        BUS.pluginMessageIn(channel, data);
     }
 
     @Override
-    public String sendChat(String message) {
-        String msg = message;
-        for (SteinMod m : mods) {
-            try {
-                msg = m.onSendChat(msg);
-                if (msg == null) {
-                    return null;
-                }
-            } catch (Throwable e) {
-                fail(m, "onSendChat", e);
+    public boolean packetIn(Object packet) {
+        return BUS.packetIn((Packet<?>) packet);
+    }
+
+    @Override
+    public Object packetOut(Object packet) {
+        if (packet instanceof C17PacketCustomPayload p && BUS.any(PluginMessage.Out.class)) {
+            ByteBuf buf = p.getBufferData();
+            byte[] data = new byte[buf.readableBytes()];
+            buf.getBytes(buf.readerIndex(), data); // a copy: the packet still sends its own
+            if (BUS.pluginMessageOut(p.getChannelName(), data)) {
+                return null;
             }
         }
-        return msg;
-    }
-
-    @Override
-    public Object playSound(Object sound) {
-        Object s = sound;
-        for (SteinMod m : playSoundMods) {
-            try {
-                s = m.onPlaySound(s);
-                if (s == null) {
-                    return null;
-                }
-            } catch (Throwable e) {
-                fail(m, "onPlaySound", e);
-            }
-        }
-        return s;
-    }
-
-    @Override
-    public void debugInfoRight(List<String> lines) {
-        lines.add("Stein Loader v" + VERSION);
-        lines.add(I18n.format("steinloader.mods.count", loadedCount(), activeCount()));
-        String times = ModTimes.summary();
-        if (!times.isEmpty()) {
-            lines.add(I18n.format("steinloader.mods.time", times));
-        }
-    }
-
-    @Override
-    public void mainMenuBranding(List<String> lines) {
-        lines.add("Stein Loader v" + VERSION);
+        return BUS.packetOut((Packet<?>) packet);
     }
 }

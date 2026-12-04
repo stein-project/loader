@@ -10,15 +10,20 @@ package dev.xavier.stein.loader;
 
 import dev.xavier.stein.bridge.core.Log;
 import dev.xavier.stein.bridge.core.SteinLog;
+import dev.xavier.stein.bridge.engine.ChatInput;
+import dev.xavier.stein.bridge.engine.ChatLines;
+import dev.xavier.stein.bridge.engine.ChatView;
 import dev.xavier.stein.bridge.engine.KeyBindings;
 import dev.xavier.stein.bridge.hooks.GameHooks;
 import dev.xavier.stein.loader.api.HudElement;
 import dev.xavier.stein.loader.api.Net;
+import dev.xavier.stein.loader.api.Profiler;
 import dev.xavier.stein.loader.api.spi.Host;
 import dev.xavier.stein.loader.gui.PanelScreen;
 import dev.xavier.stein.loader.hud.HudGrid;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.resources.I18n;
@@ -29,6 +34,7 @@ import net.minecraft.network.play.client.C17PacketCustomPayload;
 import java.io.File;
 import java.io.IOException;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * The mod API wired to the Bridge and the Loader. It is the only place where {@code
@@ -52,6 +58,11 @@ public final class LoaderHost extends HostRender {
     @Override
     public void resetCameraSmoothing() {
         GameHooks.resetCameraSmoothing();
+    }
+
+    @Override
+    public int perspective() {
+        return Minecraft.getMinecraft().gameSettings.thirdPersonView;
     }
 
     @Override
@@ -135,6 +146,36 @@ public final class LoaderHost extends HostRender {
     public String modVersion(String id) {
         ModInfo m = loaded(id);
         return m == null ? null : m.version;
+    }
+
+    @Override
+    public String modCaller() {
+        return Owners.callerId();
+    }
+
+    @Override
+    public boolean modActive(String id) {
+        return Owners.isActive(id);
+    }
+
+    @Override
+    public void profilerMeasure(String modId, boolean on) {
+        ModProfile.request(modId, on);
+    }
+
+    @Override
+    public boolean profilerMeasuring() {
+        return ModProfile.active;
+    }
+
+    @Override
+    public void profilerWindow(int millis) {
+        ModProfile.window(millis);
+    }
+
+    @Override
+    public Profiler.Snapshot profilerSnapshot() {
+        return ModProfile.snapshot();
     }
 
     @Override
@@ -319,19 +360,101 @@ public final class LoaderHost extends HostRender {
         GameOps.send(message);
     }
 
+    // ---- chat messages (the Bridge's store) ----
+
     @Override
-    public Object chatText(String text) {
-        return GameOps.text(text);
+    public int chatMessageCount() {
+        return ChatLines.count();
     }
 
     @Override
-    public String chatPlain(Object component) {
-        return GameOps.plain(component);
+    public Object chatMessage(int index) {
+        return ChatLines.message(index);
     }
 
     @Override
-    public String chatFormatted(Object component) {
-        return GameOps.formatted(component);
+    public long chatMessageTime(Object message) {
+        return ChatLines.timeOf(message);
+    }
+
+    @Override
+    public boolean chatRemove(Object message) {
+        return ChatLines.remove(message);
+    }
+
+    @Override
+    public void chatAddOld(Object message, long time) {
+        ChatLines.addOld(message, time);
+    }
+
+    @Override
+    public void chatClear() {
+        ChatLines.clear();
+    }
+
+    @Override
+    public void chatHighlight(Object message, int argb) {
+        ChatLines.setColor(message, argb);
+    }
+
+    @Override
+    public void chatLimit(int messages) {
+        ChatLines.setLimit(messages);
+    }
+
+    @Override
+    public void chatPeek(boolean on) {
+        ChatView.setPeek(on);
+    }
+
+    @Override
+    public void chatFilter(Predicate<Object> test) {
+        ChatView.setFilter(test);
+    }
+
+    @Override
+    public Object chatHovered() {
+        return ChatView.hovered();
+    }
+
+    @Override
+    public int chatHoveredColumn() {
+        return ChatView.hoveredColumn();
+    }
+
+    @Override
+    public int chatRowWidth() {
+        return ChatView.boxWidth();
+    }
+
+    @Override
+    public Object chatHoveredText() {
+        return ChatOps.hoveredText();
+    }
+
+    @Override
+    public boolean chatRunClick(Object screen, Object component) {
+        return ChatInput.click(screen, component);
+    }
+
+    @Override
+    public boolean chatIsOpen() {
+        return GameOps.screen() instanceof GuiChat;
+    }
+
+    @Override
+    public String chatInputText() {
+        return ChatInput.text();
+    }
+
+    @Override
+    public void chatSetInputText(String text) {
+        ChatInput.setText(text);
+    }
+
+    @Override
+    public void chatSubmit(boolean keepOpen) {
+        ChatInput.submit(keepOpen);
     }
 
     @Override
@@ -442,21 +565,6 @@ public final class LoaderHost extends HostRender {
     @Override
     public boolean mouseDown(int button) {
         return GameOps.mouseDown(button);
-    }
-
-    @Override
-    public int mouseEventButton() {
-        return GameOps.mouseButton();
-    }
-
-    @Override
-    public boolean mouseEventPressed() {
-        return GameOps.mousePressed();
-    }
-
-    @Override
-    public int mouseEventWheel() {
-        return GameOps.mouseWheel();
     }
 
     @Override

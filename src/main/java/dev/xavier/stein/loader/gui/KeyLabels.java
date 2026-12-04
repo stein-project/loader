@@ -10,6 +10,8 @@ package dev.xavier.stein.loader.gui;
 
 import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Page;
+import dev.xavier.stein.loader.api.spi.PanelEntry;
+import dev.xavier.stein.loader.api.spi.PanelState;
 
 /**
  * The key labels of a Panel page ({@link Option.Key}): finding the one that is waiting for a key
@@ -24,13 +26,13 @@ final class KeyLabels {
         if (current == null) {
             return false;
         }
-        for (Page.Entry e : current.entries()) {
+        for (PanelEntry e : PanelState.entries(current)) {
             Option.Key k =
                     e.option instanceof Option.Key ok
                             ? ok
-                            : e.option != null ? e.option.key() : null;
-            if (k != null && k.isListening()) {
-                return k.mousePressed(button);
+                            : e.option != null ? PanelState.key(e.option) : null;
+            if (k != null && PanelState.isListening(k)) {
+                return PanelState.mousePressed(k, button);
             }
         }
         return false;
@@ -41,13 +43,13 @@ final class KeyLabels {
         if (current == null) {
             return;
         }
-        for (Page.Entry e : current.entries()) {
+        for (PanelEntry e : PanelState.entries(current)) {
             Option.Key k =
                     e.option instanceof Option.Key ok
                             ? ok
-                            : e.option != null ? e.option.key() : null;
-            if (k != null && k != except && k.isListening()) {
-                k.keyPressed(1); // Esc: gives up without changing the key
+                            : e.option != null ? PanelState.key(e.option) : null;
+            if (k != null && k != except && PanelState.isListening(k)) {
+                PanelState.keyPressed(k, 1); // Esc: gives up without changing the key
             }
         }
     }
@@ -60,11 +62,13 @@ final class KeyLabels {
         if (current == null) {
             return false;
         }
-        for (Page.Entry e : current.entries()) {
-            if (e.option instanceof Option.Key k && k.keyPressed(key)) {
+        for (PanelEntry e : PanelState.entries(current)) {
+            if (e.option instanceof Option.Key k && PanelState.keyPressed(k, key)) {
                 return true;
             }
-            if (e.option != null && e.option.key() != null && e.option.key().keyPressed(key)) {
+            if (e.option != null
+                    && PanelState.key(e.option) != null
+                    && PanelState.keyPressed(PanelState.key(e.option), key)) {
                 return true;
             }
         }

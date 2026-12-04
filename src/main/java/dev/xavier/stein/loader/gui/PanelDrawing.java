@@ -8,11 +8,13 @@
 
 package dev.xavier.stein.loader.gui;
 
+import dev.xavier.stein.bridge.engine.LoadingScreen;
 import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Page;
+import dev.xavier.stein.loader.api.spi.PanelEntry;
+import dev.xavier.stein.loader.api.spi.PanelState;
 import dev.xavier.stein.ui.Draw2D;
 import dev.xavier.stein.ui.Icons;
-import dev.xavier.stein.ui.Shapes;
 import dev.xavier.stein.ui.Theme;
 import dev.xavier.stein.ui.Ui;
 import dev.xavier.stein.ui.Widgets;
@@ -83,14 +85,19 @@ abstract class PanelDrawing extends PanelBase {
                     Ui.alpha(Theme.RULE, p));
         }
         content(mx, my, p, delta);
+        // Stein's mark in the top right corner, where the inventory and the loading screen have
+        // it; left out when the window is so small that it would touch the card.
+        if (cardY * Ui.scale() > LoadingScreen.cornerLogoBottom()) {
+            LoadingScreen.inventoryLogo(Ui.scale());
+        }
     }
 
     void header(int mx, int my, float p) {
         Page page = page();
-        Ui.image(Ui.ICON, cardX + PAD, cardY + 7, 16, 16, p);
+        Ui.icon(cardX + PAD, cardY + 7, 16, p);
         String title =
                 only != null && page != null
-                        ? page.title()
+                        ? PanelState.title(page)
                         : I18n.format("steinloader.panel.title");
         Ui.title(
                 Ui.trim(title, cardW - 90),
@@ -110,8 +117,8 @@ abstract class PanelDrawing extends PanelBase {
     }
 
     /**
-     * The rail: one page per row, with an icon, and at the foot what opens a screen of its own (the
-     * grid editor).
+     * The rail: one page per row, with an icon. What opens a screen of its own (a mod's editor) is
+     * a row inside the mod's page, never here.
      */
     void rail(int mx, int my, float p, long delta) {
         railRows.clear();
@@ -139,9 +146,9 @@ abstract class PanelDrawing extends PanelBase {
             int color = on ? Theme.INK : hover ? Theme.GOLD : Theme.MUTED;
             icon(pages.get(i), cardX + 20, top + (RAIL_ROW - 2) / 2, 13.0F, Ui.alpha(color, p));
             Ui.text(
-                    Ui.trim(pages.get(i).title(), RAIL_W - 44),
+                    Ui.trim(PanelState.title(pages.get(i)), RAIL_W - 44),
                     cardX + 32,
-                    top + 6,
+                    top + (RAIL_ROW - 2 - 8) / 2,
                     Ui.alpha(color, p));
         }
         // The marker slides to the chosen page instead of jumping: that is what shows one turned
@@ -152,36 +159,6 @@ abstract class PanelDrawing extends PanelBase {
                         : Ui.towards(
                                 railMark, target, Math.abs(railMark - target) * 12 + 60, delta);
         Draw2D.rect(cardX + 6, railMark, 1.5F, RAIL_ROW - 2, Ui.alpha(ACCENT, p));
-
-        Page page = page();
-        if (page == null) {
-            return;
-        }
-        int by = cardY + cardH - PAD - 20;
-        for (int i = page.entries().size() - 1; i >= 0; i--) {
-            Page.Entry e = page.entries().get(i);
-            if (e.screen == null) {
-                continue;
-            }
-            boolean hover = mx >= cardX + 6 && mx < cardX + RAIL_W - 6 && my >= by && my < by + 20;
-            // What opens a screen of its own (the grid editor): a pill-shaped button, with the
-            // pencil.
-            if (hover) {
-                Shapes.fill(cardX + 6, by, RAIL_W - 12, 20, 10.0F, Ui.alpha(Theme.GOLD_FAINT, p));
-            }
-            Shapes.stroke(
-                    cardX + 6,
-                    by,
-                    RAIL_W - 12,
-                    20,
-                    10.0F,
-                    1,
-                    Ui.alpha(hover ? Theme.GOLD : Theme.RULE_STRONG, p));
-            Icons.pencil(cardX + 19, by + 10, 9.0F, Ui.alpha(hover ? Theme.GOLD : Theme.INK, p));
-            Ui.label(e.label, cardX + 30, by + 6, Ui.alpha(hover ? Theme.GOLD : Theme.INK, p));
-            railRows.add(new int[] {by, 20, i}); // three fields: it is a screen button, not a page
-            by -= 24;
-        }
     }
 
     /**
@@ -189,15 +166,15 @@ abstract class PanelDrawing extends PanelBase {
      * circle.
      */
     void icon(Page page, float cx, float cy, float size, int color) {
-        if (Icons.has(page.icon())) {
-            Icons.draw(page.icon(), cx, cy, size, color);
+        if (Icons.has(PanelState.icon(page))) {
+            Icons.draw(PanelState.icon(page), cx, cy, size, color);
             return;
         }
         Ui.ring(cx, cy, size / 2, 1.0F / Ui.scale(), color);
         String initial =
-                page.title().isEmpty()
+                PanelState.title(page).isEmpty()
                         ? "?"
-                        : page.title().substring(0, 1).toUpperCase(Locale.ROOT);
+                        : PanelState.title(page).substring(0, 1).toUpperCase(Locale.ROOT);
         Ui.mono(initial, Math.round(cx) - Ui.monoWidth(initial) / 2, Math.round(cy) - 4, color);
     }
 
@@ -211,14 +188,10 @@ abstract class PanelDrawing extends PanelBase {
         Ui.clip(listX, listY, listW + 6, listH);
         int y = listY + 4 - scroll;
         int start = y;
-        List<Page.Entry> all = page.entries();
+        List<PanelEntry> all = PanelState.entries(page);
         int i = 0;
         while (i < all.size()) {
-            Page.Entry e = all.get(i);
-            if (e.screen != null) { // goes at the foot of the rail
-                i++;
-                continue;
-            }
+            PanelEntry e = all.get(i);
             if (e.section == null) {
                 // Before the first section: a card with no title, always open.
                 int from = i;
@@ -229,6 +202,7 @@ abstract class PanelDrawing extends PanelBase {
                 continue;
             }
             String section = e.section;
+            PanelEntry head = e;
             int from = ++i;
             while (i < all.size() && all.get(i).section == null) {
                 i++;
@@ -236,7 +210,7 @@ abstract class PanelDrawing extends PanelBase {
             float g = grow.getOrDefault(section, isOpen(section) ? 1.0F : 0.0F);
             g = Ui.towards(g, isOpen(section) ? 1.0F : 0.0F, 6.0F, delta);
             grow.put(section, g);
-            y = card(page, section, from, i, y, mx, my, p, delta, g);
+            y = card(page, head, from, i, y, mx, my, p, delta, g);
         }
         contentH = y - start + 4;
         Ui.unclip();
@@ -262,7 +236,7 @@ abstract class PanelDrawing extends PanelBase {
      */
     int card(
             Page page,
-            String section,
+            PanelEntry head,
             int from,
             int to,
             int y,
@@ -271,22 +245,29 @@ abstract class PanelDrawing extends PanelBase {
             float p,
             long delta,
             float growth) {
-        List<Page.Entry> all = page.entries();
+        String section = head == null ? null : head.section;
+        List<PanelEntry> all = PanelState.entries(page);
         int bodyH = 0;
         int shown = 0;
         int advanced = 0;
         boolean more = moreShown.contains(pageKey() + "|" + section);
         for (int i = from; i < to; i++) {
-            Page.Entry e = all.get(i);
-            if (e.option != null && !e.option.isVisible()) {
+            PanelEntry e = all.get(i);
+            if (e.option != null && !PanelState.isVisible(e.option)) {
                 continue;
             }
-            if (e.option != null && e.option.isAdvanced() && !more) {
+            if (e.option != null && PanelState.isAdvanced(e.option) && !more) {
                 advanced++;
                 continue;
             }
-            bodyH += rowHeight(e);
-            shown++;
+            int rh = rowHeight(e);
+            bodyH += rh;
+            shown += rh > 0 ? 1 : 0;
+        }
+        if (head != null && head.sectionOn == null && shown == 0 && advanced == 0) {
+            // Everything inside is hidden now (visibleWhen, empty lists): no card at all, not even
+            // the title, and no height. Asked every frame, so it follows the options live.
+            return y;
         }
         int moreH = advanced > 0 || (more && hasAdvanced(all, from, to)) ? ROW : 0;
         int headH = section == null ? 0 : TITLE_H;
@@ -303,7 +284,7 @@ abstract class PanelDrawing extends PanelBase {
         Ui.hair(listX, y, listW, Ui.alpha(Theme.RULE_STRONG, p));
         int inner = y;
         if (section != null) {
-            sectionTitle(all, section, from, to, y, mx, my, p, growth);
+            sectionTitle(all, head, from, to, y, mx, my, p, growth, delta);
             inner = y + TITLE_H;
         }
         if (growth <= 0.01F) {
@@ -311,15 +292,17 @@ abstract class PanelDrawing extends PanelBase {
         }
         int ry = inner + Math.round(3 * growth);
         for (int i = from; i < to; i++) {
-            Page.Entry e = all.get(i);
-            if (e.option != null && (!e.option.isVisible() || e.option.isAdvanced() && !more)) {
+            PanelEntry e = all.get(i);
+            if (e.option != null
+                    && (!PanelState.isVisible(e.option)
+                            || PanelState.isAdvanced(e.option) && !more)) {
                 continue;
             }
             int h = rowHeight(e);
             if (growth > 0.98F) { // only receives clicks once the section has finished opening
-                rows.add(new Row(kindOf(e), i, ry, h, section));
+                rows.add(new Row(kindOf(e), i, ry, hitHeight(e, h), section));
             }
-            row(e, i, listX + 10, ry, listW - 20, h, mx, my, p * growth, delta);
+            row(e, i, listX + INSET, ry, listW - INSET * 2, h, mx, my, p * growth, delta);
             ry += h;
         }
         if (moreH > 0 && growth > 0.5F) {
@@ -331,27 +314,40 @@ abstract class PanelDrawing extends PanelBase {
 
     /** The title line of a section's card: name, chevron and the summary when closed. */
     void sectionTitle(
-            List<Page.Entry> all,
-            String section,
+            List<PanelEntry> all,
+            PanelEntry head,
             int from,
             int to,
             int y,
             int mx,
             int my,
             float p,
-            float growth) {
-        boolean hover =
-                mx >= listX && mx < listX + listW && my >= y && my < y + TITLE_H && inList(my);
+            float growth,
+            long delta) {
+        String section = head.section;
+        boolean hover = overBand(y, TITLE_H, mx, my);
         if (hover) {
-            Draw2D.rect(listX, y, listW, TITLE_H, Ui.alpha(SURFACE, p));
+            OptionRows.band(listX + INSET, y, listW - INSET * 2, TITLE_H, p);
         }
-        Ui.label(section, listX + 10, y + 8, Ui.alpha(hover ? Theme.INK : Theme.GOLD, p));
+        Ui.label(section, listX + INSET, y + 8, Ui.alpha(hover ? Theme.INK : Theme.GOLD, p));
         Icons.chevron(
                 listX + listW - 14,
                 y + TITLE_H / 2 - 1,
                 8.0F,
                 growth * 180.0F,
                 Ui.alpha(hover ? Theme.INK : Theme.MUTED, p));
+        if (head.sectionOn != null) {
+            // The section's own switch, left of the chevron; closed, the card is only this line.
+            Widgets.knob(
+                    pageKey() + "|section|" + section,
+                    sectionSwitchX(),
+                    y + TITLE_H / 2 - 4,
+                    head.sectionOn.getAsBoolean(),
+                    p,
+                    delta);
+            rows.add(new Row(Kind.SECTION, -1, y, TITLE_H, section));
+            return;
+        }
         String summary = summary(all, from, to);
         if (!summary.isEmpty() && growth < 0.5F) {
             Ui.mono(
@@ -367,15 +363,17 @@ abstract class PanelDrawing extends PanelBase {
     void moreRow(
             String section, int n, boolean more, int ry, int mx, int my, float p, float growth) {
         String label = I18n.format(more ? "steinloader.panel.less" : "steinloader.panel.more", n);
-        boolean hover =
-                mx >= listX && mx < listX + listW && my >= ry && my < ry + ROW && inList(my);
+        boolean hover = overBand(ry, ROW, mx, my);
+        if (hover) {
+            OptionRows.band(listX + INSET, ry, listW - INSET * 2, ROW, p * growth);
+        }
         Icons.chevron(
                 listX + 16,
                 ry + ROW / 2 - 1,
                 8.0F,
                 more ? 180.0F : 0.0F,
                 Ui.alpha(hover ? Theme.GOLD : Theme.MUTED, p * growth));
-        Ui.label(label, listX + 26, ry + 6, Ui.alpha(hover ? Theme.GOLD : Theme.MUTED, p * growth));
+        Ui.label(label, listX + 26, ry + 7, Ui.alpha(hover ? Theme.GOLD : Theme.MUTED, p * growth));
         if (growth > 0.98F) {
             rows.add(new Row(Kind.MORE_ROW, -1, ry, ROW, section));
         }
@@ -385,7 +383,7 @@ abstract class PanelDrawing extends PanelBase {
      * A row: the name on the left and the control on the right (the same as the screen editor's).
      */
     void row(
-            Page.Entry e,
+            PanelEntry e,
             int index,
             int x,
             int y,
@@ -405,16 +403,42 @@ abstract class PanelDrawing extends PanelBase {
         }
         if (e.option instanceof Option.Text t) {
             text.draw(t, index, x, y, w, p);
+            description(t, x, y + TextEditor.FIELD_TOP + FIELD_H + DESC_TOP, w, p);
             return;
         }
         if (e.option != null) {
             OptionRows.option(
                     e.option,
                     pageKey(),
-                    new Widgets.Row(x, y, w, h),
+                    new Widgets.Row(x, y, w, ROW),
                     new Widgets.Pointer(mx, my, inList(my)),
                     p,
                     delta);
+            description(e.option, x, y + ROW + DESC_TOP, w, p);
+        }
+    }
+
+    /**
+     * Is the pointer over the hover band of a card row at {@code y}, {@code h} tall (the whole
+     * width of the card)?
+     */
+    private boolean overBand(int y, int h, int mx, int my) {
+        return inList(my) && mx >= listX && mx < listX + listW && my >= y && my < y + h;
+    }
+
+    /**
+     * An option's description ({@code Option.describe}): dim lines under its label, below the row's
+     * hover band.
+     */
+    private static void description(Option o, int x, int y, int w, float p) {
+        String d = PanelState.description(o);
+        if (d == null) {
+            return;
+        }
+        int indent = descriptionIndent(o);
+        for (String line : descriptionLines(d, w - indent)) {
+            Ui.mono(line, x + indent, y, Ui.alpha(Theme.FAINT, p));
+            y += DESC_LINE;
         }
     }
 

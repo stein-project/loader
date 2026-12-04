@@ -11,8 +11,7 @@ import dev.xavier.stein.loader.api.Effects;
 import dev.xavier.stein.loader.api.HudElement;
 import dev.xavier.stein.loader.api.Net;
 import dev.xavier.stein.loader.api.Players;
-import dev.xavier.stein.loader.api.Targeting;
-import dev.xavier.stein.loader.api.Terrain;
+import dev.xavier.stein.loader.api.Profiler;
 
 import java.io.File;
 import java.io.IOException;
@@ -100,6 +99,12 @@ public interface Host {
 
     String modVersion(String id);
 
+    /** See {@code Mods.caller}. */
+    String modCaller();
+
+    /** See {@code Mods.isActive}. */
+    boolean modActive(String id);
+
     // Inventory (0.1.15)
 
     int invWindowId();
@@ -122,12 +127,6 @@ public interface Host {
 
     int invSelected();
 
-    int invFirstEmpty();
-
-    int invArmorPiece(Object stack);
-
-    int invArmorValue(Object stack);
-
     boolean invClick(int slot, int button, int mode);
 
     void invSelect(int hotbar);
@@ -140,8 +139,6 @@ public interface Host {
 
     void invClose();
 
-    void invHideScreen();
-
     void invCloseContainer();
 
     void invCloseWindow(int windowId);
@@ -149,19 +146,9 @@ public interface Host {
     /** Asks the server for the real inventory (0.1.21). */
     boolean invResync();
 
-    void invVirtualNext(long millis);
-
     int invHovered();
 
-    void invClickLater(String owner, int slot, int button, int mode);
-
-    int invPending(String owner);
-
-    void invClearPending(String owner);
-
     // Targeting (0.1.15)
-
-    Targeting.Ray raycast(double reach);
 
     double attackReach();
 
@@ -217,7 +204,7 @@ public interface Host {
 
     void writeStrings(File file, Map<String, String> values) throws IOException;
 
-    // Players and Relations (0.1.16)
+    // Players (0.1.16)
 
     String selfName();
 
@@ -232,11 +219,6 @@ public interface Host {
     String playerTabName(String nick);
 
     int playerPing(String nick);
-
-    /** The nick of a player entity, or null. */
-    String playerNameOf(Object entity);
-
-    void relationsChanged();
 
     /** The drawing behind Render, WorldRender and Mesh (0.1.24). */
     RenderBackend render();
@@ -286,6 +268,8 @@ public interface Host {
             float u1,
             float v1,
             int argb);
+
+    void drawPicture(String texture, float x, float y, float w, float h, float alpha);
 
     void drawItem(Object stack, int x, int y, boolean overlay);
 
@@ -379,11 +363,45 @@ public interface Host {
 
     void chatSend(String message);
 
-    Object chatText(String text);
+    // Chat messages (0.1.36)
 
-    String chatPlain(Object component);
+    int chatMessageCount();
 
-    String chatFormatted(Object component);
+    Object chatMessage(int index);
+
+    long chatMessageTime(Object message);
+
+    boolean chatRemove(Object message);
+
+    void chatAddOld(Object message, long time);
+
+    void chatClear();
+
+    void chatHighlight(Object message, int argb);
+
+    void chatLimit(int messages);
+
+    void chatPeek(boolean on);
+
+    void chatFilter(java.util.function.Predicate<Object> test);
+
+    Object chatHovered();
+
+    int chatHoveredColumn();
+
+    int chatRowWidth();
+
+    Object chatHoveredText();
+
+    boolean chatRunClick(Object screen, Object component);
+
+    boolean chatIsOpen();
+
+    String chatInputText();
+
+    void chatSetInputText(String text);
+
+    void chatSubmit(boolean keepOpen);
 
     // Screens (0.1.16)
 
@@ -431,12 +449,6 @@ public interface Host {
 
     boolean mouseDown(int button);
 
-    int mouseEventButton();
-
-    boolean mouseEventPressed();
-
-    int mouseEventWheel();
-
     // Entities, Players, Inventory and Server (0.1.16)
 
     List<Object> worldPlayers();
@@ -467,11 +479,7 @@ public interface Host {
 
     boolean invAccepts(int slot, Object stack);
 
-    int invRoom(int slot);
-
     boolean invCrafting(int slot);
-
-    boolean invStacksWith(Object a, Object b);
 
     String serverConnecting();
 
@@ -509,8 +517,6 @@ public interface Host {
 
     String effectName(int id, int amplifier);
 
-    String effectDuration(int ticks, boolean permanent);
-
     boolean effectHasIcon(int id);
 
     Object terrainWorld();
@@ -532,8 +538,6 @@ public interface Host {
     int terrainSkyLight(int x, int y, int z);
 
     boolean terrainHasSky();
-
-    void terrainSpawners(Terrain.Visitor visitor);
 
     // Entities, Players, Game and Render of the HUD (0.1.16)
 
@@ -585,11 +589,7 @@ public interface Host {
 
     int textureCreate(int w, int h, boolean repeat);
 
-    void drawGameTabList(int width);
-
-    // Aiming with options and what a damage indicator used to do directly in the game (0.1.16)
-
-    Targeting.Ray raycastQuery(Targeting.Query query);
+    // What a damage indicator used to do directly in the game (0.1.16)
 
     boolean entityAlive(Object entity);
 
@@ -601,17 +601,39 @@ public interface Host {
 
     String terrainBlockId(int x, int y, int z);
 
-    // Gameplay switches (0.1.25)
+    // Interface scale and perspective (0.1.36)
 
-    void setSprintAllDirections(boolean on);
+    int guiScale();
 
-    void setNoHitDelay(boolean on);
+    int displaySize(boolean width);
 
-    void setSprintOnHit(boolean on);
+    int perspective();
 
-    void setNoHitSlowdown(boolean on);
+    // The entities of the frame, eyes and effects (0.1.36)
 
-    void stopSprinting();
+    int drawnEntityCount();
 
-    void setDoubleTapSprint(boolean on);
+    Object drawnEntity(int i);
+
+    float eyeHeight(Object entity);
+
+    boolean entityLook(Object entity, float partialTicks, double[] out);
+
+    boolean hasEffect(Object entity, int id);
+
+    boolean isProjectile(Object entity);
+
+    boolean hudHiddenWithF1();
+
+    boolean gameHitboxesShown();
+
+    // Profiler (0.1.36)
+
+    void profilerMeasure(String modId, boolean on);
+
+    boolean profilerMeasuring();
+
+    void profilerWindow(int millis);
+
+    Profiler.Snapshot profilerSnapshot();
 }

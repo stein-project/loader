@@ -11,6 +11,7 @@ package dev.xavier.stein.loader.hud;
 import dev.xavier.stein.bridge.core.Log;
 import dev.xavier.stein.loader.api.HudElement;
 import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.spi.PanelState;
 import dev.xavier.stein.loader.gui.OptionRows;
 import dev.xavier.stein.loader.gui.SliderDrag;
 import dev.xavier.stein.ui.Draw2D;
@@ -114,14 +115,11 @@ final class HudEditorCard {
                 HudElement e = HudRegistry.elements.get(i);
                 boolean on = HudRegistry.placement(e).enabled;
                 boolean hover =
-                        mx >= x + 8
-                                && mx < x + w - 8
-                                && my >= ry
-                                && my < ry + ROW
-                                && my >= listY
-                                && my < listY + listH;
+                        my >= listY
+                                && my < listY + listH
+                                && OptionRows.overBand(x + 10, ry, w - 20, ROW, mx, my);
                 if (hover) {
-                    Draw2D.rect(x + 6, ry, w - 12, ROW - 2, Ui.alpha(Widgets.SURFACE_HOVER, p));
+                    OptionRows.band(x + 10, ry, w - 20, ROW, p);
                 }
                 Ui.text(
                         Ui.trim(e.name(), w - 70),
@@ -207,7 +205,7 @@ final class HudEditorCard {
                     return null;
                 }
                 boolean back = button == 1 || OptionRows.backArrow(o, x + 10, w - 20, mx);
-                o.click(!back);
+                PanelState.click(o, !back);
                 changedOptions();
             }
             return null;
@@ -242,7 +240,7 @@ final class HudEditorCard {
                 continue;
             }
             if (optionRows.get(r[2]) instanceof Option.Slider s) {
-                s.click(wheel > 0);
+                PanelState.click(s, wheel > 0);
                 changedOptions();
                 return true;
             }
@@ -260,7 +258,7 @@ final class HudEditorCard {
     boolean keyPressed(int key) {
         if (element != null) {
             for (Option o : optionRows) {
-                if (o instanceof Option.Key k && k.keyPressed(key)) {
+                if (o instanceof Option.Key k && PanelState.keyPressed(k, key)) {
                     return true;
                 }
             }

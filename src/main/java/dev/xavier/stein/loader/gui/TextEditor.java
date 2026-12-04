@@ -29,6 +29,9 @@ final class TextEditor {
     /** Height of the input box. */
     static final int FIELD_H = 18;
 
+    /** Where the field's box starts under its label. */
+    static final int FIELD_TOP = 12;
+
     /** Cap on the letters in a field: what fit before, now also applied to what gets pasted. */
     private static final int MAX_TEXT = 48;
 
@@ -53,8 +56,8 @@ final class TextEditor {
     void draw(Option.Text t, int index, int x, int y, int w, float p) {
         boolean on = focused == index;
         Ui.label(t.label, x, y + 2, Ui.alpha(Theme.MUTED, p));
-        Draw2D.rect(x, y + 12, w, FIELD_H, Ui.alpha(Theme.BG_SUNKEN, p));
-        Ui.frame(x, y + 12, w, FIELD_H, Ui.alpha(on ? Theme.ACCENT : Theme.RULE_STRONG, p));
+        Draw2D.rect(x, y + FIELD_TOP, w, FIELD_H, Ui.alpha(Theme.BG_SUNKEN, p));
+        Ui.frame(x, y + FIELD_TOP, w, FIELD_H, Ui.alpha(on ? Theme.ACCENT : Theme.RULE_STRONG, p));
         // When focused, what is being typed rules the text, not the get: some fields have a get
         // that normalizes the value (Connect's "host:port" returned "p:1080" after the first "p"),
         // and then each key fought the previous one.
@@ -70,7 +73,7 @@ final class TextEditor {
             return;
         }
         fieldX = x + 6;
-        fieldY = y + 12;
+        fieldY = y + FIELD_TOP;
         fieldW = inner;
         fieldFrom = Math.min(fieldFrom, caret);
         while (Ui.width(shown.substring(fieldFrom, caret)) > inner) {
@@ -88,7 +91,7 @@ final class TextEditor {
                         sx,
                         y + 14,
                         sx + Ui.width(visible.substring(fromI, toI)),
-                        y + 12 + FIELD_H - 2,
+                        y + FIELD_TOP + FIELD_H - 2,
                         0x667C4DFF);
             }
         }
@@ -103,7 +106,7 @@ final class TextEditor {
                                                     0,
                                                     Math.min(
                                                             visible.length(), caret - fieldFrom))));
-            Ui.rect(cx, y + 15, cx + 1, y + 12 + FIELD_H - 3, Theme.INK);
+            Ui.rect(cx, y + 15, cx + 1, y + FIELD_TOP + FIELD_H - 3, Theme.INK);
         }
     }
 
@@ -120,7 +123,7 @@ final class TextEditor {
             anchor = caret;
         }
         fieldX = left;
-        fieldY = rowY + 12;
+        fieldY = rowY + FIELD_TOP;
         fieldW = width;
         if (my >= fieldY && my < fieldY + FIELD_H) {
             caret = indexAt(t, mx);

@@ -32,4 +32,35 @@ public final class Mods {
     public static String version(String id) {
         return Host.INSTANCE.modVersion(id);
     }
+
+    /**
+     * The id of the mod calling into your code: the first class on the call stack that belongs to a
+     * loaded mod (by the package of its entry class), or else, on the game thread, the mod whose
+     * callback or listener the Loader is running; null when no mod is calling (the game, the
+     * Loader) or none can be told (off the game thread, from a class outside every mod's package).
+     *
+     * <p>For shared code that keeps something per mod — a library several mods call, the API's own
+     * helpers — so it can drop what a mod asked for while that mod is turned off ({@link
+     * #isActive}). It walks the stack: call it when a mod asks for something, not every frame.
+     *
+     * @return the calling mod's id, or null
+     */
+    @Experimental(since = "0.2.0")
+    public static String caller() {
+        return Host.INSTANCE.modCaller();
+    }
+
+    /**
+     * Whether the mod is loaded and running now: not turned off by the player, by the server, or
+     * because one of its mixin handlers failed. While it is off its listeners, drawing and HUD
+     * elements stop; shared code checks this to ignore what that mod asked of it. No allocation:
+     * fine to call every tick.
+     *
+     * @param id the mod's id (null: false)
+     * @return true while the mod runs
+     */
+    @Experimental(since = "0.2.0")
+    public static boolean isActive(String id) {
+        return Host.INSTANCE.modActive(id);
+    }
 }

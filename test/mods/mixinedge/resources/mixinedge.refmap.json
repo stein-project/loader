@@ -1,0 +1,17 @@
+{
+  "mappings": {
+    "dev/xavier/stein/mixinedge/mixin/GuiIngameEdgeMixin": {
+      "renderGameOverlay": "Lavo;a(F)V",
+      "updateTick": "Lavo;c()V",
+      "Lnet/minecraft/client/renderer/GlStateManager;color(FFFF)V": "Lbfl;c(FFFF)V",
+      "Lnet/minecraft/client/renderer/GlStateManager;tryBlendFuncSeparate(IIII)V": "Lbfl;a(IIII)V",
+      "net/minecraft/client/gui/ScaledResolution": "avr",
+      "Lnet/minecraft/client/gui/GuiIngame;updateCounter:I": "Lavo;n:I"
+    },
+    "dev/xavier/stein/mixinedge/mixin/NetHandlerEdgeMixin": {
+      "handleTimeUpdate": "Lbcy;a(Lhu;)V",
+      "handleEntityHeadLook": "Lbcy;a(Lhf;)V",
+      "Lnet/minecraft/network/PacketThreadUtil;checkThreadAndEnqueue(Lnet/minecraft/network/Packet;Lnet/minecraft/network/INetHandler;Lnet/minecraft/util/IThreadListener;)V": "Lfh;a(Lff;Lep;Lod;)V"
+    }
+  }
+}

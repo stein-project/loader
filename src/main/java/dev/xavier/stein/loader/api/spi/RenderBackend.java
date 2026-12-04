@@ -12,7 +12,7 @@ package dev.xavier.stein.loader.api.spi;
  *
  * <p><b>Not for mods.</b> The API classes build the geometry (thick lines, boxes, circles,
  * billboards) and hand it here as plain vertices; the Loader sends them through the game's own
- * drawing path, which works the same on Stein GFX and on the fixed-function pipeline.
+ * drawing path, which Stein GFX captures.
  *
  * <p>Vertices are packed in a {@code float[]}, one after the other: the position (x, y, z), then
  * the texture coordinate (u, v) when the format has one, then the color when the format has one (an
@@ -75,11 +75,11 @@ public interface RenderBackend {
 
     void scale(float x, float y, float z);
 
-    /** Whether the world is being drawn right now (inside {@code SteinMod.onRenderWorld}). */
+    /** Whether the world is being drawn right now (inside a WorldDraw layer). */
     boolean inWorld();
 
     /**
-     * A number that changes before each mod draws (each mod's onRenderWorld, HUD element or
+     * A number that changes before each mod draws (each mod's WorldDraw drawer, HUD element or
      * screen): what a mod left behind (an unmatched push, a blend) does not reach the next one.
      */
     int session();
@@ -96,6 +96,13 @@ public interface RenderBackend {
      * maxX, maxY, maxZ. False if it is not an entity.
      */
     boolean entityBounds(Object entity, double[] out);
+
+    /**
+     * The size, in blocks, of one pixel of the screen seen one block away from the camera, in the
+     * frame's projection (field of view and window height): multiply by a distance for the size
+     * there.
+     */
+    double pixelSize();
 
     /** The game font's width of {@code s}, in pixels. */
     int textWidth(String s);

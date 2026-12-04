@@ -27,8 +27,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
- * What this client has loaded, told to the server on joining — the way Forge sends its list in
- * FML|HS and LiteLoader announces itself in LM|Init.
+ * What this client has loaded, told to the server on joining, the way other loaders announce their
+ * mod lists in the handshake.
  *
  * <p>The idea is not to be a client the server knows nothing about: whoever runs it can see the
  * bridge version, the Loader version and each mod with its version and state, and decide what to

@@ -96,21 +96,6 @@ abstract class HostInventory implements Host {
     }
 
     @Override
-    public int invFirstEmpty() {
-        return InventoryOps.firstEmpty();
-    }
-
-    @Override
-    public int invArmorPiece(Object stack) {
-        return InventoryOps.armorPiece(stack);
-    }
-
-    @Override
-    public int invArmorValue(Object stack) {
-        return InventoryOps.armorValue(stack);
-    }
-
-    @Override
     public boolean invClick(int slot, int button, int mode) {
         return InventoryOps.click(slot, button, mode);
     }
@@ -133,16 +118,6 @@ abstract class HostInventory implements Host {
     @Override
     public void invOpen() {
         InventoryOps.open();
-    }
-
-    @Override
-    public void invHideScreen() {
-        InventoryOps.hideScreen();
-    }
-
-    @Override
-    public void invVirtualNext(long millis) {
-        InventoryOps.virtualNext(millis);
     }
 
     @Override
@@ -171,39 +146,13 @@ abstract class HostInventory implements Host {
     }
 
     @Override
-    public void invClickLater(String owner, int slot, int button, int mode) {
-        GameTasks.clickLater(
-                owner == null ? "" : owner, InventoryOps.windowId(), slot, button, mode);
-    }
-
-    @Override
-    public int invPending(String owner) {
-        return GameTasks.pendingClicks(owner == null ? "" : owner);
-    }
-
-    @Override
-    public void invClearPending(String owner) {
-        GameTasks.clearClicks(owner == null ? "" : owner);
-    }
-
-    @Override
     public boolean invAccepts(int slot, Object stack) {
         return GameOps.accepts(slot, stack);
     }
 
     @Override
-    public int invRoom(int slot) {
-        return GameOps.room(slot);
-    }
-
-    @Override
     public boolean invCrafting(int slot) {
         return GameOps.crafting(slot);
-    }
-
-    @Override
-    public boolean invStacksWith(Object a, Object b) {
-        return GameOps.stacksWith(a, b);
     }
 
     @Override
@@ -284,11 +233,6 @@ abstract class HostInventory implements Host {
     @Override
     public String effectName(int id, int amplifier) {
         return HudOps.effectName(id, amplifier);
-    }
-
-    @Override
-    public String effectDuration(int ticks, boolean permanent) {
-        return HudOps.duration(ticks, permanent);
     }
 
     @Override

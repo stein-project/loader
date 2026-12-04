@@ -73,7 +73,7 @@ public final class Account {
      * authentication gives the nick).
      */
     public static void useOffline(String nick) {
-        if (!Players.isValidNick(nick)) {
+        if (nick == null || !nick.matches("[A-Za-z0-9_]{1,16}")) {
             throw new IllegalArgumentException("invalid nick: " + nick);
         }
         Host.INSTANCE.accountUseOffline(nick);

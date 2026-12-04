@@ -54,6 +54,15 @@ public final class Hud {
     }
 
     /**
+     * Whether the player hid the HUD with F1: what a mod draws over the world for the player
+     * (markers, hit boxes) hides with it.
+     */
+    @Experimental(since = "0.1.36")
+    public static boolean isHiddenWithF1() {
+        return Host.INSTANCE.hudHiddenWithF1();
+    }
+
+    /**
      * The grid editor (GuiScreen), returning to {@code parent} (GuiScreen, or null for the game).
      */
     public static Object editorScreen(Object parent) {

@@ -64,6 +64,11 @@ final class HudRegistry {
         add(e, true);
     }
 
+    /** One of Stein's own elements that starts off like a mod's (the Performance line). */
+    static void addStein(HudElement e) {
+        add(e, false);
+    }
+
     static void register(HudElement e) {
         add(e, false);
         ModTimes.element(e); // its time counts for the mod that registered it

@@ -1,0 +1,37 @@
+{
+  "file": "steinmod.json",
+  "summary": "The manifest at the root of every mod: who it is, where it starts and what it needs.",
+  "description": "Every `.steinmod` carries a `steinmod.json` at its root (in a Gradle project: `src/main/resources/steinmod.json`). The Loader reads it before any game class loads: it decides whether the mod can run, in which order, and which mixin configurations to apply.",
+  "example": {
+    "id": "examplemod",
+    "name": "Example Mod",
+    "version": "1.0.0",
+    "author": "You",
+    "description": "Shown in the mod list.",
+    "entry": "com.example.examplemod.ExampleMod",
+    "loader": "0.2.0",
+    "depends": {"othermod": "1.2.0"},
+    "optional": {"steinhud": "0.1.11"},
+    "access": ["net/minecraft/client/gui/GuiPlayerTabOverlay.drawPing"],
+    "mixins": ["examplemod.mixins.json"],
+    "priority": 1000
+  },
+  "fields": [
+    {"name": "id", "type": "string", "required": true, "since": "", "description": "Unique id: lowercase, no spaces. Other mods, the config file (`config/<id>.json`) and the mod's assets (`assets/<id>/`) use it."},
+    {"name": "name", "type": "string", "required": false, "since": "", "description": "Shown in the mod list. Without spaces, it is also the name of the built `.steinmod`."},
+    {"name": "version", "type": "string", "required": false, "since": "", "description": "Shown in the mod list; compared as numbers (`1.10.0` is newer than `1.9.0`)."},
+    {"name": "author", "type": "string", "required": false, "since": "", "description": "Who made the mod. `authors` takes a list of names instead."},
+    {"name": "authors", "type": "string[]", "required": false, "since": "", "description": "A list of authors, in place of `author`."},
+    {"name": "description", "type": "string", "required": false, "since": "", "description": "One line for the mod list."},
+    {"name": "entry", "type": "string | string[]", "required": true, "since": "", "description": "The class implementing `SteinMod` (or a list of them), with a public constructor without arguments. Register your event listeners there."},
+    {"name": "loader", "type": "string", "required": true, "since": "", "description": "The minimum Stein Loader version the mod needs: the newest `@Experimental(since = ...)` of the API it uses. An older Loader leaves the mod out and says why."},
+    {"name": "depends", "type": "object", "required": false, "since": "", "description": "Mods this one cannot run without, as `{\"id\": \"minimum version\"}`. Without them the mod does not load, and the mod list says why. They load before it."},
+    {"name": "optional", "type": "object", "required": false, "since": "", "description": "Mods used when present, as `{\"id\": \"minimum version\"}`. When present they must be at least that version; they load before this one."},
+    {"name": "access", "type": "string[]", "required": false, "since": "", "description": "Protected game methods called from outside their class hierarchy, as `net/minecraft/.../Class.methodName` with the readable name. Compile-time only: private fields and methods need nothing."},
+    {"name": "announce", "type": "boolean", "required": false, "since": "0.1.16", "description": "`false` keeps the mod out of the list the Loader sends to multiplayer servers (it still shows in the player's mod list). Default `true`."},
+    {"name": "features", "type": "string[]", "required": false, "since": "", "description": "What a server can turn off in the mod. The names go in the list sent to the server, and the mod asks `Server.allows(\"name\")` before using each one."},
+    {"name": "source", "type": "string", "required": false, "since": "", "description": "The `https` address of the mod's index (`steinmods.json`): the Panel then tells the player when a newer version is out."},
+    {"name": "mixins", "type": "string[]", "required": false, "since": "0.2.0", "description": "The mod's mixin configurations: standard Mixin config files at the root of the jar, each with a `package` inside the mod's own. The SDK writes the refmap and sets `refmap` in each."},
+    {"name": "priority", "type": "integer", "required": false, "since": "0.2.0", "description": "Order among mods, default `1000`. A higher priority applies its mixins later (it sees, and can override, what lower ones did); for events, a lower priority runs first. Ties: dependencies first, then the id."}
+  ]
+}

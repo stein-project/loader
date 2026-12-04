@@ -8,7 +8,9 @@
 
 package dev.xavier.stein.loader.render;
 
+import dev.xavier.stein.bridge.hooks.GameHooks;
 import dev.xavier.stein.gfx.SteinGameState;
+import dev.xavier.stein.loader.ModProfile;
 import dev.xavier.stein.loader.api.spi.RenderBackend;
 import dev.xavier.stein.ui.Draw2D;
 
@@ -32,8 +34,8 @@ import java.util.Map;
 
 /**
  * The drawing behind the API's Render, WorldRender and Mesh: vertices through the game's
- * Tessellator and state through GlStateManager — the path Stein GFX captures and the fixed-function
- * pipeline runs as it is, so the same mod draws the same on both.
+ * Tessellator and state through GlStateManager — the path Stein GFX captures, so the same mod draws
+ * the same on both backends.
  *
  * <p>The state a drawing needs (blend, depth, cull; lighting off, alpha test at "greater than 0")
  * is set by {@link #beginState} and the game's is put back by {@link #endState}, read from
@@ -49,6 +51,8 @@ public final class LoaderRender implements RenderBackend {
         {GL11.GL_SRC_ALPHA, GL11.GL_ONE},
         {GL11.GL_DST_COLOR, GL11.GL_ONE_MINUS_SRC_ALPHA},
         {GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_COLOR},
+        // INVERT: the game's crosshair blend.
+        {GL11.GL_ONE_MINUS_DST_COLOR, GL11.GL_ONE_MINUS_SRC_COLOR},
     };
 
     private final Map<String, ResourceLocation> resources = new HashMap<>();
@@ -91,7 +95,7 @@ public final class LoaderRender implements RenderBackend {
         }
     }
 
-    /** The world drawing (SteinMod.onRenderWorld) starts or ends. */
+    /** The world drawing (a WorldDraw layer) starts or ends. */
     public void world(boolean drawing, float partialTicks) {
         inWorld = drawing;
         this.partialTicks = partialTicks;
@@ -109,6 +113,9 @@ public final class LoaderRender implements RenderBackend {
             int texture,
             String resource,
             int tint) {
+        if (ModProfile.active) {
+            ModProfile.draw(count);
+        }
         boolean textured = format != POSITION_COLOR;
         boolean colored = format != POSITION_TEX;
         if (textured) {
@@ -122,7 +129,7 @@ public final class LoaderRender implements RenderBackend {
             }
         } else {
             // A drawing without texture coordinates must not have a texture on (Stein GFX
-            // refuses it, and the fixed pipeline would sample garbage).
+            // refuses it).
             GlStateManager.disableTexture2D();
         }
         float ta = (tint >>> 24) / 255F;
@@ -306,6 +313,12 @@ public final class LoaderRender implements RenderBackend {
         out[6] = rm.playerViewY;
         out[7] = rm.playerViewX;
         out[8] = partialTicks;
+    }
+
+    @Override
+    public double pixelSize() {
+        double half = Math.toRadians(GameHooks.worldFov()) / 2;
+        return 2 * Math.tan(half) / Math.max(1, Minecraft.getMinecraft().displayHeight);
     }
 
     @Override

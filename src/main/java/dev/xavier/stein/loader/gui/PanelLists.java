@@ -9,12 +9,12 @@
 package dev.xavier.stein.loader.gui;
 
 import dev.xavier.stein.loader.api.Page;
+import dev.xavier.stein.loader.api.spi.PanelEntry;
 import dev.xavier.stein.ui.Draw2D;
 import dev.xavier.stein.ui.Icons;
 import dev.xavier.stein.ui.Shapes;
 import dev.xavier.stein.ui.Theme;
 import dev.xavier.stein.ui.Ui;
-import dev.xavier.stein.ui.Widgets;
 
 import java.util.List;
 
@@ -28,6 +28,9 @@ final class PanelLists {
     /** Height of a mod list row (an account, a proxy). */
     static final int ITEM_H = 20;
 
+    /** Where a list row's text starts: centered in the row, as on the option rows. */
+    private static final int TEXT_Y = (ITEM_H - 8) / 2;
+
     static final int CHIP_H = 16;
 
     private PanelLists() {}
@@ -38,38 +41,41 @@ final class PanelLists {
      * trash can removes — two gestures, not a single click that might delete what you wanted to
      * use.
      */
-    static void items(Page.Entry e, int x, int y, int w, int mx, int my, float p, boolean inList) {
+    static void items(PanelEntry e, int x, int y, int w, int mx, int my, float p, boolean inList) {
         List<Page.Item> list = e.rows.get();
         if (list.isEmpty()) {
             Ui.text(
                     Ui.trim(e.empty == null ? "" : e.empty, w),
-                    x + 8,
-                    y + 6,
+                    x,
+                    y + TEXT_Y,
                     Ui.alpha(Theme.FAINT, p));
             return;
         }
         int iy = y;
         for (Page.Item it : list) {
-            boolean hover = inList && mx >= x && mx < x + w && my >= iy && my < iy + ITEM_H - 2;
+            boolean hover = inList && OptionRows.overBand(x, iy, w, ITEM_H, mx, my);
             boolean onTrash = it.remove != null && hover && mx >= x + w - 20;
-            Widgets.surface(x, iy, w, ITEM_H - 2, hover && !onTrash, p);
-            if (it.current) {
-                // The one in use gets the left marker, like the chosen page on the rail.
-                Draw2D.rect(x, iy, 1.5F, ITEM_H - 2, Ui.alpha(Theme.ACCENT, p));
+            if (hover && !onTrash) {
+                OptionRows.band(x, iy, w, ITEM_H, p);
             }
-            int room = w - 16 - (it.remove != null ? 14 : 0);
+            if (it.current) {
+                // The one in use gets the left marker at the card's edge, like the chosen page on
+                // the rail.
+                Draw2D.rect(x - OptionRows.BAND_INSET, iy, 1.5F, ITEM_H, Ui.alpha(Theme.ACCENT, p));
+            }
+            int right = x + w - (it.remove != null ? 20 : 0);
             int dw = it.detail.isEmpty() ? 0 : Ui.width(it.detail) + 8;
             Ui.text(
-                    Ui.trim(it.title, room - dw),
-                    x + 8,
-                    iy + 5,
+                    Ui.trim(it.title, right - x - dw),
+                    x,
+                    iy + TEXT_Y,
                     Ui.alpha(it.current ? Theme.GOLD : hover ? Theme.INK : Theme.INK_SOFT, p));
             if (dw > 0) {
-                Ui.text(it.detail, x + 8 + room - dw + 8, iy + 5, Ui.alpha(Theme.FAINT, p));
+                Ui.text(it.detail, right - dw + 8, iy + TEXT_Y, Ui.alpha(Theme.FAINT, p));
             }
             if (it.remove != null) {
                 Icons.trash(
-                        x + w - 11,
+                        x + w - 6,
                         iy + ITEM_H / 2.0F - 1,
                         10.0F,
                         Ui.alpha(onTrash ? Theme.DANGER : Theme.FAINT, p));
@@ -81,7 +87,7 @@ final class PanelLists {
     /**
      * A click on a list of the mod's things: the trash can removes, the rest of the row selects.
      */
-    static void clickRow(Page.Entry e, int x, int y, int w, int mx, int my) {
+    static void clickRow(PanelEntry e, int x, int y, int w, int mx, int my) {
         List<Page.Item> list = e.rows.get();
         int i = (my - y) / ITEM_H;
         if (i < 0 || i >= list.size()) {
@@ -96,7 +102,7 @@ final class PanelLists {
         Ui.click();
     }
 
-    static void chips(Page.Entry e, int x, int y, int w, int mx, int my, float p, boolean inList) {
+    static void chips(PanelEntry e, int x, int y, int w, int mx, int my, float p, boolean inList) {
         List<String> items = e.items.get();
         if (items.isEmpty()) {
             return;
@@ -136,7 +142,7 @@ final class PanelLists {
         return n;
     }
 
-    static void clickItem(Page.Entry e, int x, int y, int w, int mx, int my) {
+    static void clickItem(PanelEntry e, int x, int y, int w, int mx, int my) {
         int cx = x;
         int cy = y + 2;
         for (String s : e.items.get()) {

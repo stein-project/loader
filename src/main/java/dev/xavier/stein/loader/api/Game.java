@@ -34,6 +34,15 @@ public final class Game {
         Host.INSTANCE.playSound(id, pitch);
     }
 
+    /**
+     * The camera's perspective (F5): 0 first person, 1 third person from behind, 2 third person
+     * from the front.
+     */
+    @Experimental(since = "0.1.36")
+    public static int perspective() {
+        return Host.INSTANCE.perspective();
+    }
+
     /** Fraction of the current tick, for whoever draws interpolated. */
     public static float partialTicks() {
         return Host.INSTANCE.partialTicks();
@@ -75,9 +84,10 @@ public final class Game {
     }
 
     /**
-     * Marks a block (Block) for {@link SteinMod#onBlockModel}: only the marked ones go through the
-     * mods when chunks are built, the others cost the read of one field. One mark per block, shared
-     * by all mods; changing the mark applies to chunks built from then on.
+     * Marks a block (Block) for {@link dev.xavier.stein.loader.api.event.BlockModelSelect}: only
+     * the marked ones go through the mods when chunks are built, the others cost the read of one
+     * field. One mark per block, shared by all mods; changing the mark applies to chunks built from
+     * then on.
      */
     public static void watchBlockModel(Object block, boolean watched) {
         Host.INSTANCE.watchBlockModel(block, watched);
@@ -87,10 +97,19 @@ public final class Game {
      * The texture (TextureAtlasSprite) of the block and item atlas that contains the atlas
      * coordinate (u, v), or null — 1.8.9's BakedQuad does not keep the texture, only the
      * coordinates. Index rebuilt on every resource reload, before {@link
-     * SteinMod#onModelsReloaded}; can be called from any thread.
+     * dev.xavier.stein.loader.api.event.ResourcesReloaded}; can be called from any thread.
      */
     public static Object spriteAt(float u, float v) {
         return Host.INSTANCE.spriteAt(u, v);
+    }
+
+    /**
+     * Whether the game's hit boxes are on (F3+B). A mod that draws its own can follow this switch
+     * and leave the game's out with {@link dev.xavier.stein.loader.api.event.GameHitboxDraw}.
+     */
+    @Experimental(since = "0.1.36")
+    public static boolean hitboxesShown() {
+        return Host.INSTANCE.gameHitboxesShown();
     }
 
     /** Frames per second, the F3 number (measured every second). */

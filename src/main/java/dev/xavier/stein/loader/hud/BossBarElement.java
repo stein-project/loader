@@ -11,6 +11,7 @@ package dev.xavier.stein.loader.hud;
 import dev.xavier.stein.bridge.hooks.VanillaHud;
 import dev.xavier.stein.loader.api.HudPlacement;
 import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.event.HudElementDraw;
 import dev.xavier.stein.ui.Ui;
 
 import net.minecraft.client.Minecraft;
@@ -29,6 +30,11 @@ import java.util.List;
  * only; name on top and percentage.
  */
 final class BossBarElement extends BuiltinElement {
+
+    @Override
+    HudElementDraw.Element hudPart() {
+        return HudElementDraw.Element.BOSS;
+    }
 
     /** Width of the game's bar. */
     private static final int BAR = 182;
@@ -110,8 +116,7 @@ final class BossBarElement extends BuiltinElement {
             Gui.drawRect(0, y, BAR, y + 3, 0xA0000000);
             int filled = Math.round(health * BAR);
             if (filled > 0) {
-                Gui.drawRect(
-                        0, y, filled, y + 3, 0xFF000000 | Option.rgb(VanillaOptions.bossColor));
+                Gui.drawRect(0, y, filled, y + 3, 0xFF000000 | bossRgb(VanillaOptions.bossColor));
             }
         }
         GlStateManager.disableBlend();
@@ -151,5 +156,21 @@ final class BossBarElement extends BuiltinElement {
                         I18n.format("steinloader.hud.barColor"),
                         () -> VanillaOptions.bossColor,
                         v -> VanillaOptions.bossColor = v));
+    }
+
+    /** The color (RGB) of a game color code, as the font draws it; unknown is white. */
+    private static int bossRgb(String code) {
+        int i =
+                code == null || code.isEmpty()
+                        ? -1
+                        : "0123456789abcdef".indexOf(Character.toLowerCase(code.charAt(0)));
+        if (i < 0) {
+            return 0xFFFFFF;
+        }
+        int bright = (i >> 3 & 1) * 85;
+        int r = (i >> 2 & 1) * 170 + bright;
+        int g = (i >> 1 & 1) * 170 + bright;
+        int b = (i & 1) * 170 + bright;
+        return i == 6 ? 0xFFAA00 : r << 16 | g << 8 | b;
     }
 }

@@ -1,0 +1,9 @@
+{
+  "id": "eventtest",
+  "name": "Event Test",
+  "version": "1.0.0",
+  "author": "X4vieer",
+  "description": "Test of the typed events (bench only).",
+  "entry": "dev.xavier.stein.eventtest.EventTest",
+  "loader": "0.1.36"
+}

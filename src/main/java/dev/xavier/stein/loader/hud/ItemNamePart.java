@@ -10,6 +10,7 @@ package dev.xavier.stein.loader.hud;
 
 import dev.xavier.stein.bridge.hooks.VanillaHud;
 import dev.xavier.stein.loader.api.HudPlacement;
+import dev.xavier.stein.loader.api.event.HudElementDraw;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -20,6 +21,11 @@ import net.minecraft.item.ItemStack;
 
 /** The name of the held item, drawn as the game does (with an example in the editor). */
 final class ItemNamePart extends VanillaPart {
+
+    @Override
+    HudElementDraw.Element hudPart() {
+        return HudElementDraw.Element.ITEM_NAME;
+    }
 
     /** Editor example (item name, no item switched right now). */
     private String sample;

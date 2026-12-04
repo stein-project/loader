@@ -9,22 +9,24 @@ package dev.xavier.stein.loader.api;
 
 import dev.xavier.stein.loader.api.spi.Host;
 
-import java.util.List;
-
 /**
- * The game's screens and their buttons, for whoever puts a button on a game screen ({@link
- * SteinMod#onGuiInit}) or needs to know where the player is. Screens and buttons are game types and
- * pass as Object. Call from the game thread.
+ * The game's screens and their buttons, for whoever puts a button on a game screen (the {@link
+ * dev.xavier.stein.loader.api.event.ScreenInit.Post} event) or needs to know where the player is.
+ * Screens and buttons are game types and pass as Object. Call from the game thread.
  *
  * <pre>
- * public void onGuiInit(Object screen, List&lt;Object&gt; buttons) {
- *     if (Screens.kind(screen) == Screens.Kind.MULTIPLAYER) {
- *         buttons.add(Screens.button(MY_ID, Screens.width(screen) - 124, 4, 120, 20, "My button"));
+ * Events.on(ScreenInit.Post.class, e -&gt; {
+ *     if (Screens.kind(e.screen()) == Screens.Kind.MULTIPLAYER) {
+ *         int x = Screens.width(e.screen()) - 124;
+ *         e.buttons().add((GuiButton) Screens.button(MY_ID, x, 4, 120, 20, "My button"));
  *     }
- * }
- * public boolean onGuiAction(Object screen, Object button) {
- *     return Screens.buttonId(button) == MY_ID &amp;&amp; doSomething();
- * }
+ * });
+ * Events.on(ScreenAction.Pre.class, e -&gt; {
+ *     if (e.button().id == MY_ID) {
+ *         e.cancel();
+ *         doSomething();
+ *     }
+ * });
  * </pre>
  *
  * <p>Button ids: use numbers far from the game's (which stay below 1000), such as {@code 0x5E000 +
@@ -45,7 +47,10 @@ public final class Screens {
         MULTIPLAYER,
         /** "Connecting to server..." (the address: {@link Server#connectingAddress}). */
         CONNECTING,
-        /** The disconnect screen, with the reason (see {@link SteinMod#onDisconnected}). */
+        /**
+         * The disconnect screen, with the reason (see the {@link
+         * dev.xavier.stein.loader.api.event.ServerLeft} event).
+         */
         DISCONNECTED,
         /** The Esc menu. */
         PAUSE,
@@ -102,7 +107,7 @@ public final class Screens {
         Host.INSTANCE.screenOpen(screen);
     }
 
-    /** A game button, for the {@link SteinMod#onGuiInit} list. */
+    /** A game button, for the list of {@link dev.xavier.stein.loader.api.event.ScreenInit.Post}. */
     public static Object button(int id, int x, int y, int width, int height, String label) {
         return Host.INSTANCE.buttonNew(id, x, y, width, height, label);
     }
@@ -110,16 +115,6 @@ public final class Screens {
     /** The button's id, or -1 if it is not a button. */
     public static int buttonId(Object button) {
         return Host.INSTANCE.buttonId(button);
-    }
-
-    /** The button in this list with that id, or null. */
-    public static Object findButton(List<Object> buttons, int id) {
-        for (Object b : buttons) {
-            if (buttonId(b) == id) {
-                return b;
-            }
-        }
-        return null;
     }
 
     /**

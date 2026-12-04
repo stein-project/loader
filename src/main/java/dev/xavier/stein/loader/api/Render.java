@@ -176,6 +176,28 @@ public final class Render {
         return Host.INSTANCE.guiSize(false);
     }
 
+    /**
+     * Screen pixels per GUI unit: the game's interface scale (1 to 4 or more, "Auto" resolved). A
+     * mod that wants something to land on whole screen pixels (a crosshair centered on the middle
+     * pixel) divides by it.
+     */
+    @Experimental(since = "0.1.36")
+    public static int guiScale() {
+        return Host.INSTANCE.guiScale();
+    }
+
+    /** The game window's width, in screen pixels. */
+    @Experimental(since = "0.1.36")
+    public static int displayWidth() {
+        return Host.INSTANCE.displaySize(true);
+    }
+
+    /** The game window's height, in screen pixels. */
+    @Experimental(since = "0.1.36")
+    public static int displayHeight() {
+        return Host.INSTANCE.displaySize(false);
+    }
+
     // --- images ---
 
     /**
@@ -203,6 +225,33 @@ public final class Render {
     }
 
     /**
+     * A whole resource image ("domain:path") as a <b>picture</b>: reduced to exactly the screen
+     * pixels it covers (the interface scale times the current scale, a HUD element's included),
+     * with smoothing. The reduced copies are cached for the last few sizes of each picture and
+     * dropped on a resource reload (a pack can replace the image); a missing image draws nothing
+     * and is logged once. For a large logo drawn small, where {@link #image} would stretch the
+     * texture and come out jagged. Stein's own logo is there for mods: {@code
+     * "steinloader:textures/gui/stein.png"} (532 x 256, white on transparent). The Loader's logo,
+     * {@code "steinloader:textures/gui/logo.png"}, is 540 x 397 since 0.2.0 (it was 270 x 192):
+     * draw it with that aspect.
+     *
+     * <pre>
+     * Render.picture("steinloader:textures/gui/stein.png", 0, 0, 42, 20, 1.0F);
+     * </pre>
+     *
+     * @param texture the resource, "domain:path" (a PNG)
+     * @param x left
+     * @param y top
+     * @param w width
+     * @param h height
+     * @param alpha opacity, 0 to 1
+     */
+    @Experimental(since = "0.2.0")
+    public static void picture(String texture, float x, float y, float w, float h, float alpha) {
+        Host.INSTANCE.drawPicture(texture, x, y, w, h, alpha);
+    }
+
+    /**
      * The item (ItemStack) as in the inventory, 16x16 at x, y; with {@code overlay}, the count and
      * the durability.
      */
@@ -218,15 +267,6 @@ public final class Render {
     @Experimental(since = "0.1.16")
     public static void item(Object stack, int x, int y, boolean overlay, String count) {
         Host.INSTANCE.drawItemCount(stack, x, y, overlay, count);
-    }
-
-    /**
-     * The game's own Tab list, drawn now (GUI screen width): for whoever stores the {@link
-     * SteinMod#onPlayerList} request and draws later, on top of everything.
-     */
-    @Experimental(since = "0.1.16")
-    public static void gameTabList(int width) {
-        Host.INSTANCE.drawGameTabList(width);
     }
 
     /** The effect icon (game id) as in the inventory, 18x18 at x, y; nothing if it has no icon. */
@@ -495,27 +535,7 @@ public final class Render {
         Host.INSTANCE.drawUnclip();
     }
 
-    private static float clamp01(float x) {
-        return Math.max(0, Math.min(1, x));
-    }
-
     // --- color ---
-
-    /** The color with the alpha multiplied by a (0 to 1). */
-    public static int alpha(int argb, float a) {
-        int al = Math.round((argb >>> 24) * clamp01(a));
-        return (al << 24) | (argb & 0xFFFFFF);
-    }
-
-    /** The blend of two colors (t = 0: from; 1: to), alpha included. */
-    public static int mix(int from, int to, float t) {
-        float u = clamp01(t);
-        int a = Math.round((from >>> 24) + ((to >>> 24) - (from >>> 24)) * u);
-        int r = Math.round((from >> 16 & 255) + ((to >> 16 & 255) - (from >> 16 & 255)) * u);
-        int g = Math.round((from >> 8 & 255) + ((to >> 8 & 255) - (from >> 8 & 255)) * u);
-        int b = Math.round((from & 255) + ((to & 255) - (from & 255)) * u);
-        return a << 24 | r << 16 | g << 8 | b;
-    }
 
     // --- mod textures ---
 

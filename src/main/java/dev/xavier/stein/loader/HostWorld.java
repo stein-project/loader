@@ -8,19 +8,17 @@
 
 package dev.xavier.stein.loader;
 
-import static dev.xavier.stein.loader.GameOps.mc;
-
-import dev.xavier.stein.bridge.engine.Sprint;
 import dev.xavier.stein.bridge.hooks.GameHooks;
 import dev.xavier.stein.loader.api.Players;
-import dev.xavier.stein.loader.api.Targeting;
-import dev.xavier.stein.loader.api.Terrain;
 import dev.xavier.stein.loader.gui.PlayerHeads;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.IProjectile;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.projectile.EntityFireball;
+import net.minecraft.entity.projectile.EntityFishHook;
 
 import java.util.List;
 
@@ -33,49 +31,13 @@ abstract class HostWorld extends HostInventory {
 
     @Override
     public void watchBlockModel(Object block, boolean watched) {
-        GameHooks.watchBlockModel(block, watched);
+        // Each mod's marks are its own: one mod unmarking a block leaves another's mark in place.
+        GameHooks.watchBlockModel(BlockMarks.source(Owners.callerId()), block, watched);
     }
 
     @Override
     public Object spriteAt(float u, float v) {
         return GameHooks.spriteAt(u, v);
-    }
-
-    @Override
-    public void setSprintAllDirections(boolean on) {
-        Sprint.setAllDirections(on);
-    }
-
-    @Override
-    public void setNoHitDelay(boolean on) {
-        GameHooks.setMissPenalty(!on);
-    }
-
-    @Override
-    public void setSprintOnHit(boolean on) {
-        Sprint.setOnHit(on);
-    }
-
-    @Override
-    public void stopSprinting() {
-        if (mc().thePlayer != null) {
-            mc().thePlayer.setSprinting(false);
-        }
-    }
-
-    @Override
-    public void setNoHitSlowdown(boolean on) {
-        Sprint.setNoSlow(on);
-    }
-
-    @Override
-    public void setDoubleTapSprint(boolean on) {
-        Sprint.setDoubleTap(on);
-    }
-
-    @Override
-    public Targeting.Ray raycast(double reach) {
-        return TargetingOps.raycast(reach);
     }
 
     @Override
@@ -171,16 +133,6 @@ abstract class HostWorld extends HostInventory {
     @Override
     public int playerPing(String nick) {
         return PlayerOps.ping(nick);
-    }
-
-    @Override
-    public String playerNameOf(Object entity) {
-        return PlayerOps.nameOf(entity);
-    }
-
-    @Override
-    public void relationsChanged() {
-        GameTasks.relationsChanged();
     }
 
     @Override
@@ -294,11 +246,6 @@ abstract class HostWorld extends HostInventory {
     }
 
     @Override
-    public void terrainSpawners(Terrain.Visitor visitor) {
-        TerrainOps.spawners(visitor);
-    }
-
-    @Override
     public List<Object> worldEntities() {
         return HudOps.entities();
     }
@@ -354,11 +301,6 @@ abstract class HostWorld extends HostInventory {
     }
 
     @Override
-    public Targeting.Ray raycastQuery(Targeting.Query query) {
-        return TargetingOps.raycast(query);
-    }
-
-    @Override
     public boolean entityAlive(Object entity) {
         return entity instanceof EntityLivingBase l && l.isEntityAlive();
     }
@@ -371,6 +313,48 @@ abstract class HostWorld extends HostInventory {
     @Override
     public Object camera() {
         return Minecraft.getMinecraft().getRenderViewEntity();
+    }
+
+    @Override
+    public int drawnEntityCount() {
+        return GameHooks.drawnEntityCount();
+    }
+
+    @Override
+    public Object drawnEntity(int i) {
+        return GameHooks.drawnEntity(i);
+    }
+
+    @Override
+    public float eyeHeight(Object entity) {
+        return entity instanceof Entity e ? e.getEyeHeight() : 0;
+    }
+
+    @Override
+    public boolean entityLook(Object entity, float partialTicks, double[] out) {
+        return HudOps.look(entity, partialTicks, out);
+    }
+
+    @Override
+    public boolean hasEffect(Object entity, int id) {
+        return entity instanceof EntityLivingBase l && l.isPotionActive(id);
+    }
+
+    @Override
+    public boolean isProjectile(Object entity) {
+        return entity instanceof IProjectile
+                || entity instanceof EntityFireball
+                || entity instanceof EntityFishHook;
+    }
+
+    @Override
+    public boolean hudHiddenWithF1() {
+        return Minecraft.getMinecraft().gameSettings.hideGUI;
+    }
+
+    @Override
+    public boolean gameHitboxesShown() {
+        return Minecraft.getMinecraft().getRenderManager().isDebugBoundingBox();
     }
 
     @Override

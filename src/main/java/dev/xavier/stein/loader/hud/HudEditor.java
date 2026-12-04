@@ -11,6 +11,7 @@ package dev.xavier.stein.loader.hud;
 import dev.xavier.stein.loader.LoaderOptions;
 import dev.xavier.stein.loader.api.HudElement;
 import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.spi.PanelState;
 import dev.xavier.stein.loader.gui.OptionRows;
 import dev.xavier.stein.ui.Draw2D;
 import dev.xavier.stein.ui.Icons;
@@ -362,7 +363,7 @@ final class HudEditor extends GuiScreen {
                 HudRegistry.grid = GRIDS[(i + 1) % GRIDS.length];
             }
             case 2 -> HudRegistry.snap = !HudRegistry.snap;
-            case 3 -> restoreAll.click(true);
+            case 3 -> PanelState.click(restoreAll, true);
             // Closes with or without overlap: the locked button left Esc as the only way out, and
             // Esc was precisely what threw the edit away.
             case 4 -> close();

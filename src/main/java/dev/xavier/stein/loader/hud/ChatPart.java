@@ -10,6 +10,7 @@ package dev.xavier.stein.loader.hud;
 
 import dev.xavier.stein.bridge.hooks.VanillaHud;
 import dev.xavier.stein.loader.api.HudPlacement;
+import dev.xavier.stein.loader.api.event.HudElementDraw;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -23,6 +24,11 @@ import net.minecraft.util.MathHelper;
 
 /** The chat, drawn by the game and moved to the grid box (with its lines clickable there). */
 final class ChatPart extends VanillaPart {
+
+    @Override
+    HudElementDraw.Element hudPart() {
+        return HudElementDraw.Element.CHAT;
+    }
 
     private float chatH;
     private long chatAt;

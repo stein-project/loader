@@ -23,9 +23,8 @@ import net.minecraft.client.resources.I18n;
 import org.lwjgl.input.Mouse;
 
 /**
- * The Stein Loader tab on the right edge of the main menu, the pause menu and the options (like
- * LiteLoader's), at the middle of the screen height. The version lines of the main menu sit in the
- * bottom-left corner, like Forge's (Loader.mainMenuBranding).
+ * The Stein Loader tab on the right edge of the main menu, the pause menu and the options, at the
+ * middle of the screen height. The version lines of the main menu sit in the bottom-left corner.
  */
 public final class Tab {
 
@@ -101,7 +100,7 @@ public final class Tab {
                 Math.round(0x90 + 0x60 * e) << 24 | (Theme.BG & 0xFFFFFF));
         Shapes.stroke(
                 x, top, WIDTH + RADIUS, SIZE, RADIUS, 1, Ui.mix(Theme.RULE_STRONG, Theme.GOLD, e));
-        Ui.image(Ui.ICON, x + 5.0F, top + 3.0F, 18, 18, 0.5F + 0.5F * e);
+        Ui.icon(x + 5.0F, top + 3.0F, 18, 0.5F + 0.5F * e);
         Ui.unclip();
         if (e > 0.85F) {
             Ui.tooltipLeftOf(tooltip, x, top + 4);

@@ -41,7 +41,6 @@ import net.minecraft.scoreboard.ScoreObjective;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.StringUtils;
 import net.minecraft.world.WorldSettings;
 
 import org.lwjgl.opengl.Display;
@@ -189,12 +188,6 @@ final class HudOps {
         return n;
     }
 
-    static String duration(int ticks, boolean permanent) {
-        return permanent
-                ? "**:**"
-                : StringUtils.ticksToElapsedTime(ticks); // Potion.getDurationString
-    }
-
     static boolean hasIcon(int id) {
         Potion potion = potion(id);
         return potion != null && potion.hasStatusIcon();
@@ -250,6 +243,30 @@ final class HudOps {
         }
         String s = EntityList.getEntityString(e);
         return s == null ? "" : s;
+    }
+
+    /**
+     * Where the entity looks this frame, as a unit vector (out[0..2]): the head for living
+     * entities, as the game's getLook, but without allocating.
+     */
+    static boolean look(Object entity, float pt, double[] out) {
+        if (!(entity instanceof Entity e)) {
+            return false;
+        }
+        float yaw;
+        if (e instanceof EntityLivingBase l) {
+            yaw = l.prevRotationYawHead + (l.rotationYawHead - l.prevRotationYawHead) * pt;
+        } else {
+            yaw = e.prevRotationYaw + (e.rotationYaw - e.prevRotationYaw) * pt;
+        }
+        float pitch = e.prevRotationPitch + (e.rotationPitch - e.prevRotationPitch) * pt;
+        double y = Math.toRadians(-yaw) - Math.PI;
+        double p = Math.toRadians(-pitch);
+        double horizontal = -Math.cos(p);
+        out[0] = Math.sin(y) * horizontal;
+        out[1] = Math.sin(p);
+        out[2] = Math.cos(y) * horizontal;
+        return true;
     }
 
     static double pos(Object entity, int axis, float pt) {
@@ -319,18 +336,6 @@ final class HudOps {
         return objective == null
                 ? null
                 : String.valueOf(board.getValueFromObjective(nick, objective).getScorePoints());
-    }
-
-    /** The game's Tab list, with the list's scoreboard (slot 0) as the game's HUD passes it. */
-    static void drawGameTabList(int width) {
-        Minecraft mc = mc();
-        if (mc.ingameGUI == null || mc.theWorld == null) {
-            return;
-        }
-        Scoreboard board = mc.theWorld.getScoreboard();
-        mc.ingameGUI
-                .getTabList()
-                .renderPlayerlist(width, board, board.getObjectiveInDisplaySlot(0));
     }
 
     // --- Game ---
