@@ -41,6 +41,9 @@ public final class EventsTest {
     /** The owner the next Events.on belongs to (as the Loader knows it while a mod runs). */
     private static int current = -1;
 
+    /** The owner whose listener runs now, kept by the test host (enter, save, done). */
+    private static int running = -1;
+
     public static void main(String[] args) {
         EventBus bus = EventBus.get();
         bus.host(
@@ -69,6 +72,25 @@ public final class EventsTest {
                     public void wanted(Class<?> type, boolean any) {
                         FLAGS.add(type.getSimpleName() + "=" + any);
                     }
+
+                    // The owner running now, as the Loader's host keeps it (ModTimes.current).
+                    @Override
+                    public long enter(int owner, int flags) {
+                        if ((flags & OWNED) != 0) {
+                            running = owner;
+                        }
+                        return 0L;
+                    }
+
+                    @Override
+                    public long save() {
+                        return running;
+                    }
+
+                    @Override
+                    public void done(int flags, long saved) {
+                        running = (int) saved;
+                    }
                 });
 
         order(bus);
@@ -80,6 +102,8 @@ public final class EventsTest {
         throwing(bus);
         reentrancy(bus);
         reuse(bus);
+        nestedOwner(bus);
+        clearedAfter(bus);
         notAPoint();
 
         if (failures > 0) {
@@ -279,6 +303,46 @@ public final class EventsTest {
         bus.frameEnd();
         bus.frameEnd();
         check("the same object", "true", String.valueOf(seen[0] == seen[1] && seen[0] != null));
+        a.remove();
+    }
+
+    /**
+     * A firing inside a listener runs its listeners as their owners, and gives the outer listener's
+     * owner back when it ends; after the outer firing, nobody runs.
+     */
+    private static void nestedOwner(EventBus bus) {
+        SEEN.clear();
+        current = 2; // gamma
+        Subscription inner = Events.on(ClientTick.Start.class, e -> SEEN.add("inner=" + running));
+        current = 0; // beta
+        Subscription outer =
+                Events.on(
+                        ChatSend.class,
+                        e -> {
+                            SEEN.add("before=" + running);
+                            bus.clientTickStart();
+                            SEEN.add("after=" + running);
+                        });
+        current = -1;
+        bus.chatSend("x");
+        check("nested owners", "before=0 inner=2 after=0", String.join(" ", SEEN));
+        check("owner after the firing", "-1", String.valueOf(running));
+        inner.remove();
+        outer.remove();
+    }
+
+    /** The value is read before the event is cleared, and the event keeps no reference after. */
+    private static void clearedAfter(EventBus bus) {
+        ChatSend[] seen = new ChatSend[1];
+        Subscription a =
+                Events.on(
+                        ChatSend.class,
+                        e -> {
+                            seen[0] = e;
+                            e.message(e.message() + "!");
+                        });
+        check("value read before the clear", "hi!", bus.chatSend("hi"));
+        check("cleared at the end", "null", String.valueOf(seen[0].message()));
         a.remove();
     }
 

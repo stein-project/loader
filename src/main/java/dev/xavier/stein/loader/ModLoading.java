@@ -123,6 +123,7 @@ final class ModLoading {
         try {
             EventBus.get().removeOwner(m.id);
             LoaderDraw.removeOwner(m.id);
+            BlockMarks.removed(m.id);
         } catch (RuntimeException | LinkageError e) {
             Log.error("loader", "cleaning up after " + m.id, e);
         }

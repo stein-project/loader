@@ -35,8 +35,9 @@ public final class Mods {
 
     /**
      * The id of the mod calling into your code: the first class on the call stack that belongs to a
-     * loaded mod (by the package of its entry class), or else the mod whose callback or listener
-     * the Loader is running; null when no mod is calling (the game, the Loader).
+     * loaded mod (by the package of its entry class), or else, on the game thread, the mod whose
+     * callback or listener the Loader is running; null when no mod is calling (the game, the
+     * Loader) or none can be told (off the game thread, from a class outside every mod's package).
      *
      * <p>For shared code that keeps something per mod — a library several mods call, the API's own
      * helpers — so it can drop what a mod asked for while that mod is turned off ({@link

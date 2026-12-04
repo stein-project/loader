@@ -28,8 +28,9 @@ final class Callers {
      *
      * <p>Null is the code of no mod (the Loader, the Bridge, the helpers themselves), which is
      * never turned off. {@link Mods#caller} finds a mod from any class of its package on the stack,
-     * or else from the mod whose callback or listener the Loader is running; only a mod calling
-     * from outside its package on a thread of its own stays unidentified (null).
+     * or else, on the game thread only, from the mod whose callback or listener the Loader is
+     * running. A mod calling from outside its package on any other thread (the network thread's
+     * {@code PacketIn} listeners, a thread of its own) stays unidentified (null).
      */
     static boolean active(String mod) {
         return mod == null || Mods.isActive(mod);

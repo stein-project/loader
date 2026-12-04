@@ -37,7 +37,7 @@ final class SnapshotFile {
             throw new IOException("cannot create " + dir);
         }
         Date when = new Date(s.closedAt);
-        String stamp = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.ROOT).format(when);
+        String stamp = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss-SSS", Locale.ROOT).format(when);
         File f = new File(dir, "steinprofiler-" + stamp + ".txt");
         Files.write(f.toPath(), lines(s, when), StandardCharsets.UTF_8);
         return f;

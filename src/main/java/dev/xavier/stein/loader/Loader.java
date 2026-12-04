@@ -296,16 +296,17 @@ public final class Loader extends LoaderHooks {
         }
     }
 
-    /** Did the Panel key already get the new default (Insert)? Once per installation. */
     /** Writes the Loader's configuration file (also the Performance page's settings). */
     public void saveConfig() {
         config.save();
     }
 
+    /** Did the Panel key already get the new default (Insert)? Once per installation. */
     public boolean panelKeySet() {
         return config.panelKeySet;
     }
 
+    /** Records that the Panel key got its new default (saved at once). */
     public void panelKeySet(boolean done) {
         config.panelKeySet = done;
         config.save();
@@ -464,8 +465,12 @@ public final class Loader extends LoaderHooks {
         Set<String> wasOff = Owners.off();
         Owners.off(ids);
         BUS.suspend(ids); // their listeners stop with them
-        rebuildChunksIfModels(wasOff, ids);
+        int rebuilt = LoaderDraw.chunkRebuilds();
         LoaderDraw.suspend(); // and their drawing descriptions
+        if (LoaderDraw.chunkRebuilds() == rebuilt) { // the block rules did not rebuild them yet
+            rebuildChunksIfModels(wasOff, ids);
+        }
+        BlockMarks.off(wasOff, ids); // the blocks they marked through the older hook
         HudGrid.hide(e -> ModTimes.isOwnedBy(e, ids));
         GameOps.parkKeys(ids);
         // Last: a mod that is told sees the game already the way it will stay.

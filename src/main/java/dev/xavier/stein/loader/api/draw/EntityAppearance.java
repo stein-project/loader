@@ -212,7 +212,7 @@ public final class EntityAppearance {
 
     /**
      * Tints the whole entity (body and armor), as the game tints it red on damage; the damage red
-     * still wins while it lasts, unless {@link #tintOverDamage()} is set.
+     * still wins while it lasts, unless {@link #tintOverDamage(boolean)} is set.
      *
      * @param argb the color, its alpha is how strong (0x80FF0000: half red); 0 removes the tint
      * @return this
@@ -223,23 +223,28 @@ public final class EntityAppearance {
     }
 
     /**
-     * Whether the tint stays on while the entity is red from damage ({@link #tintOverDamage()}).
+     * Whether the tint stays on while the entity is red from damage (see {@link
+     * #tintOverDamage(boolean)}).
      */
-    public boolean isTintOverDamage() {
+    @Experimental(since = "0.2.0")
+    public boolean tintOverDamage() {
         return tintOverDamage;
     }
 
     /**
      * Keeps the {@link #tint(int) tint} on while the entity is red from damage (and while it dies):
-     * the damage red is drawn first and the tint over it, on the body and the armor, so a tinted
-     * entity in a fight stays recognizable instead of turning plain red at every hit. Without a
-     * tint it changes nothing. Reset every frame, like the other fields.
+     * the damage red is drawn first and the tint over it, on the body, the armor and the other
+     * layers, so a tinted entity in a fight stays recognizable instead of turning plain red at
+     * every hit. It applies everywhere the entity is drawn (Stein GFX draws every entity, in the
+     * world and in screens). Without a tint it changes nothing. Reset every frame, like the other
+     * fields; a later provider may turn it back off.
      *
+     * @param on whether the tint goes over the damage red
      * @return this
      */
     @Experimental(since = "0.2.0")
-    public EntityAppearance tintOverDamage() {
-        tintOverDamage = true;
+    public EntityAppearance tintOverDamage(boolean on) {
+        tintOverDamage = on;
         return this;
     }
 

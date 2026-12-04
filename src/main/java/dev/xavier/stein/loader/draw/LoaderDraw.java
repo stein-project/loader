@@ -133,6 +133,11 @@ public final class LoaderDraw implements DrawHost {
         BlockRules.refresh();
     }
 
+    /** How many times the block rules rebuilt the loaded chunks (it only grows). */
+    public static int chunkRebuilds() {
+        return BlockRules.rebuilds;
+    }
+
     /** Removes everything a mod registered (it failed while starting). */
     public static void removeOwner(String id) {
         for (Providers p : all()) {
@@ -245,7 +250,7 @@ public final class LoaderDraw implements DrawHost {
             out.visibility = a.visibility().ordinal();
             out.ghostAlpha = a.ghostAlpha();
             out.tint = a.tint();
-            out.tintOverDamage = a.isTintOverDamage();
+            out.tintOverDamage = a.tintOverDamage();
             out.outline = a.outline();
             out.hiddenParts = a.hiddenParts();
             out.scale = a.scale();

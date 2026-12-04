@@ -41,6 +41,12 @@ public final class Owners {
     /** The package of each instance's entry class, with a trailing dot ("" for none). */
     private static String[] packages = new String[0];
 
+    /**
+     * The thread the mods are constructed on, the game's: {@link ModTimes#current} is only written
+     * there, so only there does it say whose code is running.
+     */
+    private static volatile Thread gameThread;
+
     /** The mods (ids) turned off now: by the player, by the server, or a failed mixin handler. */
     private static volatile Set<String> off = Collections.emptySet();
 
@@ -53,6 +59,7 @@ public final class Owners {
      * what its constructor registers is its.
      */
     static void constructing(int index, ModInfo m, String entry) {
+        gameThread = Thread.currentThread();
         if (mods.length <= index) {
             mods = Arrays.copyOf(mods, index + 1);
             packages = Arrays.copyOf(packages, index + 1);
@@ -136,7 +143,9 @@ public final class Owners {
                                 s.map(f -> byClass(f.getDeclaringClass()))
                                         .filter(i -> i >= 0)
                                         .findFirst());
-        int i = found.orElse(ModTimes.current);
+        // Off the game thread (the network thread's PacketIn) the game thread's current mod says
+        // nothing about this caller: unidentified.
+        int i = found.orElse(Thread.currentThread() == gameThread ? ModTimes.current : -1);
         return i >= 0 && i < mods.length ? mods[i].id : null;
     }
 

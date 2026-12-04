@@ -80,7 +80,7 @@ def jtype_imports(t):
 
 
 def is_obj(t):
-    return t not in PRIMS
+    return t not in PRIMS or t.endswith("[]")
 
 
 def class_body(e, cls, indent, nested):

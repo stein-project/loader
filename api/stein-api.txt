@@ -963,7 +963,6 @@ M dev/xavier/stein/loader/api/draw/EntityAppearance.ghostAlpha()F public @Experi
 M dev/xavier/stein/loader/api/draw/EntityAppearance.hidden()Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.hiddenParts()I public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.hide(I)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
-M dev/xavier/stein/loader/api/draw/EntityAppearance.isTintOverDamage()Z public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.outline()I public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.outline(I)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.register(ILdev/xavier/stein/loader/api/draw/EntityAppearance$Provider;)Ldev/xavier/stein/loader/api/draw/Registration; public static @Experimental
@@ -974,7 +973,8 @@ M dev/xavier/stein/loader/api/draw/EntityAppearance.scale(F)Ldev/xavier/stein/lo
 M dev/xavier/stein/loader/api/draw/EntityAppearance.show(I)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.tint()I public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.tint(I)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
-M dev/xavier/stein/loader/api/draw/EntityAppearance.tintOverDamage()Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.tintOverDamage()Z public @Experimental
+M dev/xavier/stein/loader/api/draw/EntityAppearance.tintOverDamage(Z)Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.visibility()Ldev/xavier/stein/loader/api/draw/EntityAppearance$Visibility; public @Experimental
 M dev/xavier/stein/loader/api/draw/EntityAppearance.visible()Ldev/xavier/stein/loader/api/draw/EntityAppearance; public @Experimental
 M dev/xavier/stein/loader/api/draw/FogParams$Provider.fog(Ldev/xavier/stein/loader/api/draw/FogParams;)V public abstract @Experimental

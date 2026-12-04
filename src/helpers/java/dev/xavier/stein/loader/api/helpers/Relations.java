@@ -19,6 +19,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -93,6 +94,9 @@ public final class Relations {
      * absent: none): while that mod is off, its relations do not count.
      */
     private static final Map<String, String> SOURCE_MODS = new HashMap<>();
+
+    /** The sources whose mod was already looked for (attributed or found unidentified). */
+    private static final Set<String> OWNED = new HashSet<>();
 
     /** The mods behind the sources and providers (distinct), and which of them ran last time. */
     private static String[] mods = new String[0];
@@ -198,8 +202,11 @@ public final class Relations {
     /** Registers (or, with null, removes) the relation with the player, by source. */
     public static void setPlayer(String source, String nick, Relation r) {
         if (nick != null) {
-            boolean owner = r != null && ownSource(source);
-            if (put(PLAYERS, nick.toLowerCase(Locale.ROOT), source, r) || owner) {
+            boolean changed = put(PLAYERS, nick.toLowerCase(Locale.ROOT), source, r);
+            if (r != null && (changed || !OWNED.contains(source)) && ownSource(source)) {
+                changed = true;
+            }
+            if (changed) {
                 changed();
             }
         }
@@ -211,8 +218,11 @@ public final class Relations {
      */
     public static void setGroup(String source, String tag, Relation r) {
         if (tag != null) {
-            boolean owner = r != null && ownSource(source);
-            if (put(GROUPS, tag.trim().toUpperCase(Locale.ROOT), source, r) || owner) {
+            boolean changed = put(GROUPS, tag.trim().toUpperCase(Locale.ROOT), source, r);
+            if (r != null && (changed || !OWNED.contains(source)) && ownSource(source)) {
+                changed = true;
+            }
+            if (changed) {
                 changed();
             }
         }
@@ -308,10 +318,13 @@ public final class Relations {
 
     /**
      * Records the calling mod as the source's (a relation stated now counts while that mod runs).
+     * It walks the stack, so it runs only when a registration changed or the source was never
+     * attributed ({@link #OWNED}): a mod re-stating the same relations every tick pays a map put.
      *
      * @return whether the source's mod changed
      */
     private static boolean ownSource(String source) {
+        OWNED.add(source);
         String mod = Callers.caller();
         String was = mod == null ? SOURCE_MODS.remove(source) : SOURCE_MODS.put(source, mod);
         if (Objects.equals(was, mod)) {

@@ -15,6 +15,8 @@ import dev.xavier.stein.loader.api.event.FrameStart;
 import dev.xavier.stein.loader.api.event.MissPenalty;
 import dev.xavier.stein.loader.api.event.Subscription;
 import dev.xavier.stein.loader.api.event.spi.EventBus;
+import dev.xavier.stein.loader.api.helpers.Relation;
+import dev.xavier.stein.loader.api.helpers.Relations;
 import dev.xavier.stein.loader.draw.LoaderDraw;
 
 import ownertest.a.ModA;
@@ -32,8 +34,8 @@ import java.util.Set;
  * a mod's constructor belong to it (and those of a mod whose constructor throws go away), the
  * package fallback outside the mod's callbacks, a turned-off mod's listeners, world drawers and fog
  * providers skipped, its drawers' time counted for it, and a shared helper's listener that belongs
- * to no mod while each mod's switch follows that mod. Exits 0 when all is well, 1 on failure. Runs
- * on every loader build.
+ * to no mod while each mod's switch follows that mod (its relations, too, count only while it
+ * runs). Exits 0 when all is well, 1 on failure. Runs on every loader build.
  */
 public final class OwnersTest {
 
@@ -86,6 +88,11 @@ public final class OwnersTest {
         ModA.noHitDelay(true);
         check("helper listener", "[:1000]", bus.listeners(MissPenalty.class).toString());
         check("switch on", "true", "" + bus.missPenalty());
+        ModA.ally("Steve");
+        int version = Relations.version();
+        ModA.ally("Steve"); // the same again: no change, nothing announced
+        check("relation stated", "[steve]", Relations.players(Relation.ALLY).toString());
+        check("same relation again", "" + version, "" + Relations.version());
 
         // Mod a turned off (player, server or a failed mixin: Loader.applyOff).
         off(bus, Set.of("a"));
@@ -96,6 +103,7 @@ public final class OwnersTest {
         check("draws while a is off", "1 2", ModA.draws + " " + ModB.draws);
         check("fog while a is off", "1", "" + ModA.looks);
         check("a's switch ignored", "false", "" + bus.missPenalty());
+        check("a's relation ignored", "[]", Relations.players(Relation.ALLY).toString());
         check("isActive", "false true", Owners.isActive("a") + " " + Owners.isActive("b"));
         ModB.noHitDelay(true);
         check("b's switch applies", "true", "" + bus.missPenalty());
@@ -108,6 +116,7 @@ public final class OwnersTest {
         check("ticks after a is back", "2 3", ModA.ticks + " " + ModB.ticks);
         check("draws after a is back", "2 3", ModA.draws + " " + ModB.draws);
         check("a's switch back", "true", "" + bus.missPenalty());
+        check("a's relation back", "[steve]", Relations.players(Relation.ALLY).toString());
 
         if (failures > 0) {
             System.exit(1);

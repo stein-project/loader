@@ -596,7 +596,7 @@ dependencies { testCompileOnly(files(loaderClasses)) }
 
 // Mods' access to the game's closed members (internal.Access), and the "depends" and "optional" of steinmod.json:
 // who gets in, who is refused, and the order.
-for ((name, main) in listOf("accessTest" to "AccessTest", "dependenciesTest" to "dev.xavier.stein.loader.DependenciesTest", "serverRequestTest" to "dev.xavier.stein.loader.ServerRequestTest", "mixinScanTest" to "dev.xavier.stein.loader.mixin.MixinScanTest", "handlerGuardTest" to "dev.xavier.stein.loader.mixin.HandlerGuardTest", "gameClassLoaderTest" to "dev.xavier.stein.loader.launch.GameClassLoaderTest", "eventsTest" to "dev.xavier.stein.loader.api.event.EventsTest", "ownersTest" to "dev.xavier.stein.loader.OwnersTest")) {
+for ((name, main) in listOf("accessTest" to "AccessTest", "dependenciesTest" to "dev.xavier.stein.loader.DependenciesTest", "serverRequestTest" to "dev.xavier.stein.loader.ServerRequestTest", "mixinScanTest" to "dev.xavier.stein.loader.mixin.MixinScanTest", "handlerGuardTest" to "dev.xavier.stein.loader.mixin.HandlerGuardTest", "gameClassLoaderTest" to "dev.xavier.stein.loader.launch.GameClassLoaderTest", "eventsTest" to "dev.xavier.stein.loader.api.event.EventsTest", "ownersTest" to "dev.xavier.stein.loader.OwnersTest", "perfConfigTest" to "dev.xavier.stein.loader.perf.PerfConfigTest")) {
     tasks.register<JavaExec>(name) {
         group = "verification"
         description = "Runs $main."
@@ -617,6 +617,9 @@ dependencies { testCompileOnly(files(bridgeJarFile)) }
 tasks.named<JavaExec>("ownersTest") {
     classpath += patchedGame + files(bridgeJarFile, "test/resources-owners") + gameClasspath()
 }
+// The Performance settings (PerfConfigTest): read with the game's Gson.
+dependencies { testCompileOnly(gameClasspath()) }
+tasks.named<JavaExec>("perfConfigTest") { classpath += files(bridgeJarFile) + gameClasspath() }
 
 // The hook test mod (test/mods): outside the Loader jar, so it never reaches the player. It ships without the Bridge
 // rules — the Loader applies them when loading — so the check runs on what it will actually run: the jar passed
@@ -706,7 +709,7 @@ tasks.assemble {
 }
 tasks.check {
     dependsOn(modPatchCheck, modPatchCheckApi, coverage, coverageApi, apiReferences, apiCheck, "accessTest", "dependenciesTest", "mixinScanTest", "handlerGuardTest",
-        "gameClassLoaderTest", "eventsTest", "ownersTest",
+        "gameClassLoaderTest", "eventsTest", "ownersTest", "perfConfigTest",
         hooktestCoverage,
         preflight)
 }

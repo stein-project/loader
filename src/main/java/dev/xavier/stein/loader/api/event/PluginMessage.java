@@ -50,6 +50,7 @@ public final class PluginMessage {
         @Override
         void clear() {
             this.channel = null;
+            this.data = null;
         }
 
         /** Returns the channel. */
@@ -96,6 +97,7 @@ public final class PluginMessage {
         @Override
         void clear() {
             this.channel = null;
+            this.data = null;
         }
 
         /** Returns the channel. */

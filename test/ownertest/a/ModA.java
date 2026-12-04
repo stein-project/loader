@@ -14,6 +14,8 @@ import dev.xavier.stein.loader.api.draw.WorldDraw;
 import dev.xavier.stein.loader.api.event.ClientTick;
 import dev.xavier.stein.loader.api.event.Events;
 import dev.xavier.stein.loader.api.helpers.Gameplay;
+import dev.xavier.stein.loader.api.helpers.Relation;
+import dev.xavier.stein.loader.api.helpers.Relations;
 
 /**
  * OwnersTest's first mod: registers a listener, a world drawer and an entity look in its
@@ -39,6 +41,11 @@ public final class ModA implements SteinMod {
     /** Turns a shared helper's switch on, as the mod would from an option. */
     public static void noHitDelay(boolean on) {
         Gameplay.setNoHitDelay(on);
+    }
+
+    /** States a relation through the shared helper, as a clan mod would every tick. */
+    public static void ally(String nick) {
+        Relations.setPlayer("a-list", nick, Relation.ALLY);
     }
 
     /** Some measurable time. */

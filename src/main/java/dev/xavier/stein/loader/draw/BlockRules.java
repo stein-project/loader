@@ -235,11 +235,15 @@ final class BlockRules {
         return null;
     }
 
+    /** How many times {@link #rebuild} rebuilt the chunks (the Loader avoids a second rebuild). */
+    static int rebuilds;
+
     /** The loaded chunks are built again with the new rules. */
     private static void rebuild() {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc != null && mc.renderGlobal != null && mc.theWorld != null) {
             mc.renderGlobal.loadRenderers();
+            rebuilds++;
         }
     }
 

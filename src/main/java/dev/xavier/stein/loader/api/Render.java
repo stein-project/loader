@@ -225,11 +225,15 @@ public final class Render {
     }
 
     /**
-     * A whole resource image ("domain:path") as a <b>picture</b>: reduced, once per size, to
-     * exactly the screen pixels it covers (the interface scale times the current scale, a HUD
-     * element's included), with smoothing. For a large logo drawn small, where {@link #image} would
-     * stretch the texture and come out jagged. Stein's own logo is there for mods: {@code
-     * "steinloader:textures/gui/stein.png"} (532 x 256, white on transparent).
+     * A whole resource image ("domain:path") as a <b>picture</b>: reduced to exactly the screen
+     * pixels it covers (the interface scale times the current scale, a HUD element's included),
+     * with smoothing. The reduced copies are cached for the last few sizes of each picture and
+     * dropped on a resource reload (a pack can replace the image); a missing image draws nothing
+     * and is logged once. For a large logo drawn small, where {@link #image} would stretch the
+     * texture and come out jagged. Stein's own logo is there for mods: {@code
+     * "steinloader:textures/gui/stein.png"} (532 x 256, white on transparent). The Loader's logo,
+     * {@code "steinloader:textures/gui/logo.png"}, is 540 x 397 since 0.2.0 (it was 270 x 192):
+     * draw it with that aspect.
      *
      * <pre>
      * Render.picture("steinloader:textures/gui/stein.png", 0, 0, 42, 20, 1.0F);
