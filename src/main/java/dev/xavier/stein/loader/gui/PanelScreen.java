@@ -221,11 +221,13 @@ public final class PanelScreen extends PanelDrawing {
                 Ui.click();
             }
             case ROWS -> {
-                PanelLists.clickRow(all.get(r.index), listX + 10, r.y, listW - 20, mx, my);
+                PanelLists.clickRow(
+                        all.get(r.index), listX + INSET, r.y, listW - INSET * 2, mx, my);
                 text.blur();
             }
             case ITEMS -> {
-                PanelLists.clickItem(all.get(r.index), listX + 10, r.y, listW - 20, mx, my);
+                PanelLists.clickItem(
+                        all.get(r.index), listX + INSET, r.y, listW - INSET * 2, mx, my);
                 text.blur();
             }
             case TEXT ->
@@ -256,14 +258,14 @@ public final class PanelScreen extends PanelDrawing {
             return;
         }
         text.blur();
-        int[] box = OptionRows.checkChip(o, listX + 10, r.y, listW - 20, r.h);
+        int[] box = OptionRows.checkChip(o, listX + INSET, r.y, listW - INSET * 2, r.h);
         if (box != null && mx >= box[0] - 2 && mx < box[0] + box[2] + 2) {
             // The row's checkbox ticks and unticks without touching the option.
             PanelState.toggle(PanelState.check(o));
             Ui.click();
             return;
         }
-        int[] chip = OptionRows.keyChip(o, listX + 10, r.y, listW - 20, r.h);
+        int[] chip = OptionRows.keyChip(o, listX + INSET, r.y, listW - INSET * 2, r.h);
         if (chip != null
                 && (PanelState.isKeyRow(o) || mx >= chip[0] - 2 && mx < chip[0] + chip[2] + 2)) {
             // On the key label (anywhere on a key row): waits for the next key (left) or clears
@@ -274,8 +276,9 @@ public final class PanelScreen extends PanelDrawing {
             return;
         }
         // On the track: the value goes where the mouse is, and follows the drag.
-        if (!slider.press(o, button, mx, listX + 10, listW - 20)) {
-            boolean back = button == 1 || OptionRows.backArrow(o, listX + 10, listW - 20, mx);
+        if (!slider.press(o, button, mx, listX + INSET, listW - INSET * 2)) {
+            boolean back =
+                    button == 1 || OptionRows.backArrow(o, listX + INSET, listW - INSET * 2, mx);
             PanelState.click(o, !back);
         }
         Ui.click();

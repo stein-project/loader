@@ -41,6 +41,9 @@ abstract class PanelBase extends GuiScreen {
     static final int HEAD_H = 30;
     static final int PAD = 10;
 
+    /** How far a card's rows sit in from its edges ({@link OptionRows#BAND_INSET}). */
+    static final int INSET = OptionRows.BAND_INSET;
+
     /** Height of an option row and of a card title. */
     static final int ROW = 22;
 
@@ -258,21 +261,82 @@ abstract class PanelBase extends GuiScreen {
             if (items.isEmpty()) {
                 return 0;
             }
-            return PanelLists.chipLines(items, listW - 20) * (PanelLists.CHIP_H + 2) + 4;
+            return PanelLists.chipLines(items, listW - INSET * 2) * (PanelLists.CHIP_H + 2) + 4;
         }
+        int field = TextEditor.FIELD_TOP + FIELD_H;
         if (e.option instanceof Option.Text) {
-            return FIELD_H + 16 + descriptionHeight(e.option, listW - 20);
+            int d = descriptionHeight(e.option, listW - INSET * 2);
+            return field + (d > 0 ? d : FIELD_BOTTOM);
         }
-        return ROW + descriptionHeight(e.option, listW - 20);
+        return ROW + descriptionHeight(e.option, listW - INSET * 2);
+    }
+
+    /**
+     * The part of a row that answers the pointer: an option's own line, not its description (the
+     * description is text to read, below the hover band). Lists and fields take all of it.
+     */
+    static int hitHeight(PanelEntry e, int h) {
+        Kind k = kindOf(e);
+        return k == Kind.OPTION || k == Kind.SCREEN || k == Kind.RESTORE ? Math.min(h, ROW) : h;
     }
 
     /** Line height of an option's description ({@code Option.describe}). */
     static final int DESC_LINE = 9;
 
-    /** The extra height of an option's description under its label: 0 without one. */
+    /** Space between the row's hover band and its description's first line. */
+    static final int DESC_TOP = 1;
+
+    /** Space under a description's last line, before the next row. */
+    static final int DESC_BOTTOM = 4;
+
+    /** Space under a text field with no description. */
+    static final int FIELD_BOTTOM = 4;
+
+    /**
+     * The extra height of an option's description under its label, margins included: 0 without one.
+     */
     static int descriptionHeight(Option o, int w) {
         String d = o == null ? null : PanelState.description(o);
-        return d == null ? 0 : Ui.wrap(d, w).size() * DESC_LINE + 2;
+        return d == null
+                ? 0
+                : DESC_TOP
+                        + descriptionLines(d, w - descriptionIndent(o)).size() * DESC_LINE
+                        + DESC_BOTTOM;
+    }
+
+    /**
+     * A description broken into lines of up to {@code w}, by word, measured in the mono face it is
+     * drawn with (the running text face is narrower: measured with it, lines ran past the card).
+     */
+    static List<String> descriptionLines(String d, int w) {
+        List<String> out = new ArrayList<>();
+        for (String par : d.split("\n")) {
+            String line = "";
+            for (String word : par.split(" ")) {
+                String next = line.isEmpty() ? word : line + " " + word;
+                if (!line.isEmpty() && Ui.monoWidth(next) > w) {
+                    out.add(line);
+                    line = word;
+                } else {
+                    line = next;
+                }
+            }
+            out.add(line);
+        }
+        return out;
+    }
+
+    /**
+     * How far an option's description moves right: as far as its label does when the mod indents it
+     * with leading spaces (a sub-option), so the text stays under its own name.
+     */
+    static int descriptionIndent(Option o) {
+        String label = o.label;
+        int n = 0;
+        while (label != null && n < label.length() && label.charAt(n) == ' ') {
+            n++;
+        }
+        return n == 0 ? 0 : Ui.width(label.substring(0, n));
     }
 
     /**

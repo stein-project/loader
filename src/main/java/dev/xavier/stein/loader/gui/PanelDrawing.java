@@ -148,7 +148,7 @@ abstract class PanelDrawing extends PanelBase {
             Ui.text(
                     Ui.trim(PanelState.title(pages.get(i)), RAIL_W - 44),
                     cardX + 32,
-                    top + 6,
+                    top + (RAIL_ROW - 2 - 8) / 2,
                     Ui.alpha(color, p));
         }
         // The marker slides to the chosen page instead of jumping: that is what shows one turned
@@ -300,9 +300,9 @@ abstract class PanelDrawing extends PanelBase {
             }
             int h = rowHeight(e);
             if (growth > 0.98F) { // only receives clicks once the section has finished opening
-                rows.add(new Row(kindOf(e), i, ry, h, section));
+                rows.add(new Row(kindOf(e), i, ry, hitHeight(e, h), section));
             }
-            row(e, i, listX + 10, ry, listW - 20, h, mx, my, p * growth, delta);
+            row(e, i, listX + INSET, ry, listW - INSET * 2, h, mx, my, p * growth, delta);
             ry += h;
         }
         if (moreH > 0 && growth > 0.5F) {
@@ -325,12 +325,11 @@ abstract class PanelDrawing extends PanelBase {
             float growth,
             long delta) {
         String section = head.section;
-        boolean hover =
-                mx >= listX && mx < listX + listW && my >= y && my < y + TITLE_H && inList(my);
+        boolean hover = overBand(y, TITLE_H, mx, my);
         if (hover) {
-            Draw2D.rect(listX, y, listW, TITLE_H, Ui.alpha(SURFACE, p));
+            OptionRows.band(listX + INSET, y, listW - INSET * 2, TITLE_H, p);
         }
-        Ui.label(section, listX + 10, y + 8, Ui.alpha(hover ? Theme.INK : Theme.GOLD, p));
+        Ui.label(section, listX + INSET, y + 8, Ui.alpha(hover ? Theme.INK : Theme.GOLD, p));
         Icons.chevron(
                 listX + listW - 14,
                 y + TITLE_H / 2 - 1,
@@ -364,15 +363,17 @@ abstract class PanelDrawing extends PanelBase {
     void moreRow(
             String section, int n, boolean more, int ry, int mx, int my, float p, float growth) {
         String label = I18n.format(more ? "steinloader.panel.less" : "steinloader.panel.more", n);
-        boolean hover =
-                mx >= listX && mx < listX + listW && my >= ry && my < ry + ROW && inList(my);
+        boolean hover = overBand(ry, ROW, mx, my);
+        if (hover) {
+            OptionRows.band(listX + INSET, ry, listW - INSET * 2, ROW, p * growth);
+        }
         Icons.chevron(
                 listX + 16,
                 ry + ROW / 2 - 1,
                 8.0F,
                 more ? 180.0F : 0.0F,
                 Ui.alpha(hover ? Theme.GOLD : Theme.MUTED, p * growth));
-        Ui.label(label, listX + 26, ry + 6, Ui.alpha(hover ? Theme.GOLD : Theme.MUTED, p * growth));
+        Ui.label(label, listX + 26, ry + 7, Ui.alpha(hover ? Theme.GOLD : Theme.MUTED, p * growth));
         if (growth > 0.98F) {
             rows.add(new Row(Kind.MORE_ROW, -1, ry, ROW, section));
         }
@@ -402,7 +403,7 @@ abstract class PanelDrawing extends PanelBase {
         }
         if (e.option instanceof Option.Text t) {
             text.draw(t, index, x, y, w, p);
-            description(t, x, y + FIELD_H + 14, w, p);
+            description(t, x, y + TextEditor.FIELD_TOP + FIELD_H + DESC_TOP, w, p);
             return;
         }
         if (e.option != null) {
@@ -413,18 +414,30 @@ abstract class PanelDrawing extends PanelBase {
                     new Widgets.Pointer(mx, my, inList(my)),
                     p,
                     delta);
-            description(e.option, x, y + ROW - 4, w, p);
+            description(e.option, x, y + ROW + DESC_TOP, w, p);
         }
     }
 
-    /** An option's description ({@code Option.describe}): dim lines under its label. */
+    /**
+     * Is the pointer over the hover band of a card row at {@code y}, {@code h} tall (the whole
+     * width of the card)?
+     */
+    private boolean overBand(int y, int h, int mx, int my) {
+        return inList(my) && mx >= listX && mx < listX + listW && my >= y && my < y + h;
+    }
+
+    /**
+     * An option's description ({@code Option.describe}): dim lines under its label, below the row's
+     * hover band.
+     */
     private static void description(Option o, int x, int y, int w, float p) {
         String d = PanelState.description(o);
         if (d == null) {
             return;
         }
-        for (String line : Ui.wrap(d, w)) {
-            Ui.mono(line, x, y, Ui.alpha(Theme.FAINT, p));
+        int indent = descriptionIndent(o);
+        for (String line : descriptionLines(d, w - indent)) {
+            Ui.mono(line, x + indent, y, Ui.alpha(Theme.FAINT, p));
             y += DESC_LINE;
         }
     }

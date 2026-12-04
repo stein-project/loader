@@ -25,7 +25,28 @@ import net.minecraft.client.resources.I18n;
  */
 public final class OptionRows {
 
+    /**
+     * How far the rows' content sits in from the card's edges: the hover band reaches back out to
+     * the edges, so every row of a card lights up across the same width.
+     */
+    public static final int BAND_INSET = 10;
+
     private OptionRows() {}
+
+    /**
+     * The one hover look of every row (options, section titles, lists, "Restore defaults"): a band
+     * the whole height of the row, from one edge of the card to the other, square like the card.
+     * {@code x} and {@code w} are the row's content column, {@link #BAND_INSET} in from the edges.
+     */
+    public static void band(int x, int y, int w, int h, float alpha) {
+        Draw2D.rect(
+                x - BAND_INSET, y, w + BAND_INSET * 2, h, Ui.alpha(Widgets.SURFACE_HOVER, alpha));
+    }
+
+    /** Is the pointer over the band of the row at (x, y, w, h)? */
+    public static boolean overBand(int x, int y, int w, int h, int mx, int my) {
+        return mx >= x - BAND_INSET && mx < x + w + BAND_INSET && my >= y && my < y + h;
+    }
 
     /**
      * An option row: name on the left, control on the right. A sliding switch for the two-state
@@ -39,13 +60,13 @@ public final class OptionRows {
         int h = row.h();
         int mx = ptr.mx();
         int my = ptr.my();
-        boolean hover = ptr.inside() && mx >= x - 6 && mx < x + w + 6 && my >= y && my < y + h;
+        boolean hover = ptr.inside() && overBand(x, y, w, h, mx, my);
+        if (hover) {
+            band(x, y, w, h, alpha);
+        }
         if (PanelState.isRestore(o)) {
             restore(o, x, y, w, h, hover, alpha);
             return h;
-        }
-        if (hover) {
-            Draw2D.rect(x - 6, y, w + 12, h - 2, Ui.alpha(Widgets.SURFACE_HOVER, alpha));
         }
         int name = Ui.alpha(hover ? Theme.INK : Theme.INK_SOFT, alpha);
         if (PanelState.isScreen(o)) {
