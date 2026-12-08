@@ -31,13 +31,17 @@ final class HudOptions {
     private HudOptions() {}
 
     /**
-     * An element's options: the common ones (with chat open, scale, factory position) and the
-     * element's own. Used by the Panel and by the editor's options screen, so they are the same in
-     * both places.
+     * An element's options: the common ones (on, with chat open, scale, font, background), the
+     * element's own, and the restore of all of them. Used by the Panel and by the editor's options
+     * screen, so they are the same in both places.
      */
     static List<Option> options(HudElement e) {
         List<Option> out = new ArrayList<>();
         Placement p = HudRegistry.placement(e);
+        // The same switch as in the list of elements: turning it on finds it a free place.
+        out.add(
+                Option.toggle(
+                        tr("steinloader.hud.enabled"), () -> p.enabled, v -> HudGrid.toggle(e, v)));
         out.add(
                 Option.toggle(
                         tr("steinloader.hud.showInChat"),

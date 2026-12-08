@@ -58,6 +58,7 @@ steinloader.restore=Restablecer
 steinloader.confirm=¿Confirmar?
 steinloader.hud.overlap=Superposición
 steinloader.hud.noRoom=No hay lugar libre para %s
+steinloader.hud.enabled=Activado
 steinloader.hud.showInChat=Visible con el chat abierto
 steinloader.hud.scale=Escala
 steinloader.hud.hotbar=Barra de objetos

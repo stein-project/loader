@@ -58,6 +58,7 @@ steinloader.restore=Restore defaults
 steinloader.confirm=Confirm?
 steinloader.hud.overlap=Overlap
 steinloader.hud.noRoom=No free space for %s
+steinloader.hud.enabled=Enabled
 steinloader.hud.showInChat=Visible with chat open
 steinloader.hud.scale=Scale
 steinloader.hud.hotbar=Hotbar

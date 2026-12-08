@@ -133,6 +133,9 @@ final class HudEditorCard {
         } else {
             for (int i = 0; i < optionRows.size(); i++) {
                 Option o = optionRows.get(i);
+                if (!PanelState.isVisible(o)) {
+                    continue; // another mode's option (Option.visibleWhen)
+                }
                 OptionRows.option(
                         o,
                         "editor|" + element.id(),
