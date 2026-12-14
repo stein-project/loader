@@ -387,8 +387,8 @@ public final class Loader extends LoaderHooks {
                 }
             }
         }
-        // Stein's own page, after the mods' (it is not a mod: always there).
-        out.add(Performance.page());
+        // Stein's Performance page is not here: it opens from the Loader menu (Esc), so the Panel
+        // holds only the mods.
         return out;
     }
 

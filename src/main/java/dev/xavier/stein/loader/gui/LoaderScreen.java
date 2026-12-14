@@ -16,6 +16,7 @@ import dev.xavier.stein.loader.ModView;
 import dev.xavier.stein.loader.Remote;
 import dev.xavier.stein.loader.ServerControl;
 import dev.xavier.stein.loader.font.GameText;
+import dev.xavier.stein.loader.perf.Performance;
 import dev.xavier.stein.ui.Shapes;
 import dev.xavier.stein.ui.Theme;
 import dev.xavier.stein.ui.Ui;
@@ -51,6 +52,9 @@ public final class LoaderScreen extends GuiScreen {
     private static final int LOOK = 2;
     private static final int ABOUT = 3;
 
+    /** Not a page of this screen: opens Stein's Performance page in the Panel's look. */
+    private static final int PERF = 4;
+
     /** Height of the Discord button. */
     private static final int DISCORD_H = 20;
 
@@ -58,7 +62,8 @@ public final class LoaderScreen extends GuiScreen {
         "steinloader.page.mods",
         "steinloader.page.log",
         "steinloader.page.look",
-        "steinloader.page.about"
+        "steinloader.page.about",
+        "steinloader.perf.title"
     };
 
     private final Loader loader;
@@ -652,6 +657,11 @@ public final class LoaderScreen extends GuiScreen {
         if (button == 0) {
             for (int i = 0; i < PAGES.length; i++) {
                 if (overPage(i, mx, my)) {
+                    if (i == PERF) {
+                        Ui.click();
+                        PanelScreen.openPage(this, Performance.page());
+                        return;
+                    }
                     if (page != i) {
                         page = i;
                         Ui.click();
