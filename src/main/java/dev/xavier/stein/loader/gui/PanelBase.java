@@ -109,8 +109,14 @@ abstract class PanelBase extends GuiScreen {
     /** Position of each option's switch (0 to 1), by the row it is on. */
     final Map<String, Float> knobs = new HashMap<>();
 
-    /** The rail marker: where it is now, in pixels, to slide to the chosen page. */
+    /**
+     * The rail marker: where it is now, in pixels, to slide to the chosen page. Measured with the
+     * rail unscrolled, so scrolling the rail does not make it slide.
+     */
     float railMark = -1.0F;
+
+    /** How far the rail is scrolled, in pixels: with many mods its pages do not fit the card. */
+    int railScroll;
 
     /** The text field being edited. */
     final TextEditor text = new TextEditor();
@@ -384,6 +390,38 @@ abstract class PanelBase extends GuiScreen {
 
     int maxScroll() {
         return Math.max(0, contentH - listH);
+    }
+
+    /** The rail is shown: every page, more than one of them. */
+    boolean hasRail() {
+        return only == null && pages.size() > 1;
+    }
+
+    /** Top of the rail's visible part, just under the header's line. */
+    int railTop() {
+        return cardY + HEAD_H - 3;
+    }
+
+    /** Height of the rail's visible part, down to just above the card's bottom edge. */
+    int railH() {
+        return cardH - HEAD_H;
+    }
+
+    /** All the rail's rows, with the space above the first and below the last. */
+    int railContentH() {
+        return 9 + pages.size() * RAIL_ROW + 4;
+    }
+
+    int railMaxScroll() {
+        return Math.max(0, railContentH() - railH());
+    }
+
+    boolean inRail(int mx, int my) {
+        return hasRail()
+                && mx >= cardX
+                && mx < cardX + RAIL_W
+                && my >= railTop()
+                && my < railTop() + railH();
     }
 
     PanelBase(List<Page> pages, GuiScreen parent, String only) {
