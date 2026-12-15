@@ -132,6 +132,7 @@ steinloader.log.render=Dibujo de los objetos
 steinloader.log.open=Abrir carpeta
 steinloader.log.lines=%s líneas
 steinloader.log.dropped=%s descartadas
+steinloader.key.taken=Misma tecla: %s
 steinloader.key.press=Pulsa una tecla
 steinloader.key.none=Ninguna
 steinloader.key.mouse=Ratón %s

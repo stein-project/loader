@@ -140,12 +140,12 @@ public final class OptionRows {
         int w = row.w();
         int h = row.h();
         int[] chip = keyChip(o, x, y, w, h);
+        boolean overKey =
+                chip != null
+                        && hover
+                        && (PanelState.isKeyRow(o) || mx >= chip[0] && mx < chip[0] + chip[2]);
         if (chip != null) {
-            keyChipDraw(
-                    PanelState.key(o),
-                    chip,
-                    hover && (PanelState.isKeyRow(o) || mx >= chip[0] && mx < chip[0] + chip[2]),
-                    alpha);
+            keyChipDraw(PanelState.key(o), chip, overKey, alpha);
         }
         int taken = chip == null ? 0 : chip[2] + 8;
         int[] box = checkChip(o, x, y, w, h);
@@ -153,7 +153,7 @@ public final class OptionRows {
             boolean over = hover && mx >= box[0] - 2 && mx < box[0] + box[2] + 2;
             checkChipDraw(PanelState.check(o), box, over, alpha);
             taken += box[2] + 6;
-            if (over) {
+            if (over && !overKey) {
                 // The checkbox's hint, to its left, in place of the end of the name
                 String hint = PanelState.hint(PanelState.check(o));
                 int hw = Ui.monoWidth(hint);
@@ -166,7 +166,41 @@ public final class OptionRows {
                 Ui.mono(hint, box[0] - hw - 7, box[1] + 1, Ui.alpha(Theme.INK, alpha));
             }
         }
+        if (overKey && conflict(PanelState.key(o))) {
+            // Which other keys share it, to the left of the labels, in place of the end of the name
+            String names = KeyConflicts.names(PanelState.code(PanelState.key(o)));
+            if (names != null) {
+                // Half the row at most; the name gives way to it (taken), so they never overlap
+                String text = trimMono(I18n.format("steinloader.key.taken", names), w / 2);
+                hint(text, box != null ? box[0] - 4 : chip[0], chip[1], chip[3], alpha);
+                taken += Ui.monoWidth(text) + 12;
+            }
+        }
         return taken;
+    }
+
+    /** Cut to {@code w} in the label font, with "..." (only for the hint under the mouse). */
+    private static String trimMono(String s, int w) {
+        if (Ui.monoWidth(s) <= w) {
+            return s;
+        }
+        String cut = s;
+        while (!cut.isEmpty() && Ui.monoWidth(cut + "...") > w) {
+            cut = cut.substring(0, cut.length() - 1);
+        }
+        return cut + "...";
+    }
+
+    /** A short hint in a box ending at {@code right}, on the chips' line. */
+    private static void hint(String text, int right, int top, int height, float alpha) {
+        int hw = Ui.monoWidth(text);
+        Draw2D.rect(right - hw - 10, top - 1, hw + 6, height + 2, Ui.alpha(Theme.BG_POPUP, alpha));
+        Ui.mono(text, right - hw - 7, top + 1, Ui.alpha(Theme.DANGER, alpha));
+    }
+
+    /** The key is set and another binding uses it too (not while waiting for a new one). */
+    private static boolean conflict(Option.Key k) {
+        return !PanelState.isListening(k) && KeyConflicts.taken(PanelState.code(k));
     }
 
     /** A pick-a-value option: the name, and the value between the arrows. */
@@ -306,8 +340,12 @@ public final class OptionRows {
     private static void keyChipDraw(Option.Key k, int[] r, boolean hover, float alpha) {
         boolean none = !PanelState.isListening(k) && PanelState.value(k).startsWith("§7");
         boolean hot = PanelState.isListening(k) || hover;
+        // A key another binding also uses is in red, as on the game's Controls screen.
+        boolean conflict = !none && conflict(k);
         int border =
-                PanelState.isListening(k) ? Theme.ACCENT : hover ? Theme.GOLD : Theme.RULE_STRONG;
+                PanelState.isListening(k)
+                        ? Theme.ACCENT
+                        : conflict ? Theme.DANGER : hover ? Theme.GOLD : Theme.RULE_STRONG;
         Shapes.fill(
                 r[0],
                 r[1],
@@ -320,7 +358,9 @@ public final class OptionRows {
         int color =
                 PanelState.isListening(k)
                         ? Theme.INK
-                        : none ? Theme.FAINT : hover ? Theme.GOLD : Theme.MUTED;
+                        : none
+                                ? Theme.FAINT
+                                : conflict ? Theme.DANGER : hover ? Theme.GOLD : Theme.MUTED;
         Ui.monoCentered(t, r[0] + r[2] / 2.0F, r[1] + r[3] / 2.0F, Ui.alpha(color, alpha));
     }
 

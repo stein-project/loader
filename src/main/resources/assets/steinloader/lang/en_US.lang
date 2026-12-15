@@ -132,6 +132,7 @@ steinloader.log.render=Item rendering
 steinloader.log.open=Open folder
 steinloader.log.lines=%s lines
 steinloader.log.dropped=%s dropped
+steinloader.key.taken=Same key: %s
 steinloader.key.press=Press a key
 steinloader.key.none=None
 steinloader.key.mouse=Mouse %s
