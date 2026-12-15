@@ -13,8 +13,8 @@ import com.google.gson.JsonObject;
 
 /**
  * The Discord page's settings, kept in the Loader's own file (config/steinloader.json, object
- * {@code "discord"}). Off until the player turns it on: it tells the player's Discord friends where
- * they play.
+ * {@code "discord"}). On by default; the player can turn it off on the Discord page of the Loader
+ * menu, and that choice is kept.
  */
 public final class PresenceConfig {
 
@@ -22,7 +22,14 @@ public final class PresenceConfig {
     static final PresenceConfig INSTANCE = new PresenceConfig();
 
     /** The activity shows on the player's Discord profile. */
-    boolean enabled = false;
+    boolean enabled = true;
+
+    /**
+     * The player switched it themselves. The Loader writes its whole file, so players of the
+     * version where it came off by default have {@code "enabled": false} saved without ever
+     * choosing it: only a choice of their own keeps it off.
+     */
+    boolean chosen = false;
 
     /** The server's address ("Playing on mc.example.net"); off, just "Multiplayer". */
     boolean showServer = true;
@@ -47,7 +54,10 @@ public final class PresenceConfig {
             return;
         }
         PresenceConfig c = INSTANCE;
-        c.enabled = bool(o, "enabled", c.enabled);
+        c.chosen = bool(o, "chosen", c.chosen);
+        if (c.chosen) {
+            c.enabled = bool(o, "enabled", c.enabled);
+        }
         c.showServer = bool(o, "showServer", c.showServer);
         c.showTime = bool(o, "showTime", c.showTime);
         c.showMenu = bool(o, "showMenu", c.showMenu);
@@ -60,6 +70,7 @@ public final class PresenceConfig {
         PresenceConfig c = INSTANCE;
         JsonObject o = new JsonObject();
         o.addProperty("enabled", c.enabled);
+        o.addProperty("chosen", c.chosen);
         o.addProperty("showServer", c.showServer);
         o.addProperty("showTime", c.showTime);
         o.addProperty("showMenu", c.showMenu);
