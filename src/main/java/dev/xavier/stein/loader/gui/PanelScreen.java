@@ -100,6 +100,14 @@ public final class PanelScreen extends PanelDrawing {
                 .displayGuiScreen(new PanelScreen(only(Loader.get().pages(), page), parent, page));
     }
 
+    /** Opens the Panel on this one page, outside the mods' list (Stein's Performance page). */
+    public static void openPage(GuiScreen parent, Page page) {
+        List<Page> one = new ArrayList<>();
+        one.add(page);
+        Minecraft.getMinecraft()
+                .displayGuiScreen(new PanelScreen(one, parent, PanelState.title(page)));
+    }
+
     private static List<Page> only(List<Page> all, String page) {
         List<Page> out = new ArrayList<>();
         for (Page p : all) {
