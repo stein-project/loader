@@ -15,6 +15,7 @@ import dev.xavier.stein.loader.ModInfo;
 import dev.xavier.stein.loader.ModView;
 import dev.xavier.stein.loader.Remote;
 import dev.xavier.stein.loader.ServerControl;
+import dev.xavier.stein.loader.discord.RichPresence;
 import dev.xavier.stein.loader.font.GameText;
 import dev.xavier.stein.loader.perf.Performance;
 import dev.xavier.stein.ui.Shapes;
@@ -55,6 +56,9 @@ public final class LoaderScreen extends GuiScreen {
     /** Not a page of this screen: opens Stein's Performance page in the Panel's look. */
     private static final int PERF = 4;
 
+    /** Not a page of this screen either: opens Stein's Discord page in the Panel's look. */
+    private static final int DISCORD = 5;
+
     /** Height of the Discord button. */
     private static final int DISCORD_H = 20;
 
@@ -63,7 +67,8 @@ public final class LoaderScreen extends GuiScreen {
         "steinloader.page.log",
         "steinloader.page.look",
         "steinloader.page.about",
-        "steinloader.perf.title"
+        "steinloader.perf.title",
+        "steinloader.discord.title"
     };
 
     private final Loader loader;
@@ -657,9 +662,10 @@ public final class LoaderScreen extends GuiScreen {
         if (button == 0) {
             for (int i = 0; i < PAGES.length; i++) {
                 if (overPage(i, mx, my)) {
-                    if (i == PERF) {
+                    if (i == PERF || i == DISCORD) {
                         Ui.click();
-                        PanelScreen.openPage(this, Performance.page());
+                        PanelScreen.openPage(
+                                this, i == PERF ? Performance.page() : RichPresence.page());
                         return;
                     }
                     if (page != i) {

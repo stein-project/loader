@@ -18,6 +18,7 @@ import dev.xavier.stein.loader.api.SteinMod;
 import dev.xavier.stein.loader.api.event.BlockModelSelect;
 import dev.xavier.stein.loader.api.event.PluginMessage;
 import dev.xavier.stein.loader.api.spi.PanelState;
+import dev.xavier.stein.loader.discord.RichPresence;
 import dev.xavier.stein.loader.draw.LoaderDraw;
 import dev.xavier.stein.loader.font.GameText;
 import dev.xavier.stein.loader.gui.Discord;
@@ -610,6 +611,11 @@ public final class Loader extends LoaderHooks {
             Performance.tick();
         } catch (Throwable e) {
             failLoader("Performance", e);
+        }
+        try {
+            RichPresence.tick();
+        } catch (Throwable e) {
+            failLoader("Discord", e);
         }
         try {
             Latency.tick();

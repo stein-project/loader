@@ -17,6 +17,7 @@ import com.google.gson.JsonPrimitive;
 
 import dev.xavier.stein.bridge.core.Log;
 import dev.xavier.stein.bridge.core.SteinLog;
+import dev.xavier.stein.loader.discord.PresenceConfig;
 import dev.xavier.stein.loader.font.GameText;
 import dev.xavier.stein.loader.perf.PerfConfig;
 
@@ -121,6 +122,9 @@ final class LoaderConfig {
                     disabled.add(e.getAsString());
                 }
             }
+            JsonElement discord = o.get("discord");
+            PresenceConfig.read(
+                    discord != null && discord.isJsonObject() ? discord.getAsJsonObject() : null);
             JsonElement perf = o.get("profiler");
             migrated =
                     PerfConfig.read(
@@ -153,6 +157,7 @@ final class LoaderConfig {
         root.addProperty("teclaPainel", panelKeySet);
         root.addProperty("versaoAvisada", seenUpdate);
         root.add("profiler", PerfConfig.write());
+        root.add("discord", PresenceConfig.write());
         configFile.getParentFile().mkdirs();
         try (Writer w =
                 new OutputStreamWriter(new FileOutputStream(configFile), StandardCharsets.UTF_8)) {
