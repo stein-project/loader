@@ -155,7 +155,9 @@ public final class PanelScreen extends PanelDrawing {
             return;
         }
         if (only == null && mx < cardX + RAIL_W) {
-            railClick(mx, my);
+            if (inRail(mx, my)) {
+                railClick(mx, my);
+            }
             return;
         }
         if (overBar(mx, my)) {
@@ -340,6 +342,15 @@ public final class PanelScreen extends PanelDrawing {
     public void handleMouseInput() {
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
+        if (wheel != 0 && inRail(Ui.mouseX(this), Ui.mouseY(this))) {
+            railScroll =
+                    Math.max(
+                            0,
+                            Math.min(
+                                    railMaxScroll(),
+                                    railScroll + (wheel > 0 ? -RAIL_ROW : RAIL_ROW)));
+            return;
+        }
         if (wheel != 0 && !wheelSlider(wheel)) {
             scroll = Math.max(0, Math.min(maxScroll(), scroll + (wheel > 0 ? -24 : 24)));
         }

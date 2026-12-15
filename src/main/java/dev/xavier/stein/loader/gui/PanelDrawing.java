@@ -71,7 +71,7 @@ abstract class PanelDrawing extends PanelBase {
         Ui.hair(cardX, cardY + HEAD_H - 4, cardW, Ui.alpha(Theme.RULE, p));
 
         header(mx, my, p);
-        boolean rail = only == null && pages.size() > 1;
+        boolean rail = hasRail();
         listX = cardX + (rail ? RAIL_W : 0) + PAD;
         listW = cardW - (rail ? RAIL_W : 0) - PAD * 2 - 4;
         listY = cardY + HEAD_H;
@@ -122,19 +122,28 @@ abstract class PanelDrawing extends PanelBase {
      */
     void rail(int mx, int my, float p, long delta) {
         railRows.clear();
-        int y = cardY + HEAD_H + 6;
-        int target = y;
+        int base = cardY + HEAD_H + 6;
+        if (railMark < 0) {
+            // Opened on a page further down: the rail starts scrolled so that page shows.
+            railScroll = (selected + 1) * RAIL_ROW + 13 - railH();
+        }
+        railScroll = Math.max(0, Math.min(railMaxScroll(), railScroll));
+        int y = base - railScroll;
+        int target = base;
+        boolean inside = my >= railTop() && my < railTop() + railH();
+        Ui.clip(cardX, railTop(), RAIL_W, railH());
         for (int i = 0; i < pages.size(); i++) {
             int top = y + i * RAIL_ROW;
             railRows.add(new int[] {top, RAIL_ROW - 2});
             boolean on = i == selected;
             boolean hover =
-                    mx >= cardX + 6
+                    inside
+                            && mx >= cardX + 6
                             && mx < cardX + RAIL_W - 6
                             && my >= top
                             && my < top + RAIL_ROW - 2;
             if (on) {
-                target = top;
+                target = base + i * RAIL_ROW;
             }
             if (hover && !on) {
                 Draw2D.rect(cardX + 6, top, RAIL_W - 12, RAIL_ROW - 2, Ui.alpha(SURFACE, p));
@@ -158,7 +167,20 @@ abstract class PanelDrawing extends PanelBase {
                         ? target
                         : Ui.towards(
                                 railMark, target, Math.abs(railMark - target) * 12 + 60, delta);
-        Draw2D.rect(cardX + 6, railMark, 1.5F, RAIL_ROW - 2, Ui.alpha(ACCENT, p));
+        Draw2D.rect(cardX + 6, railMark - railScroll, 1.5F, RAIL_ROW - 2, Ui.alpha(ACCENT, p));
+        Ui.unclip();
+        railBar(p);
+    }
+
+    /** The rail's scrollbar, along its right edge, only when the pages do not fit. */
+    private void railBar(float p) {
+        int max = railMaxScroll();
+        if (max <= 0) {
+            return;
+        }
+        int h = Math.max(20, railH() * railH() / railContentH());
+        int y = railTop() + (railH() - h) * railScroll / max;
+        Draw2D.rect(cardX + RAIL_W - 4, y, 1.0F, h, Ui.alpha(Theme.RULE_STRONG, p));
     }
 
     /**
