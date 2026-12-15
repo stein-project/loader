@@ -46,9 +46,11 @@ import java.util.Set;
  * leave the screen, find the name in a list and imagine the effect. What belongs to the screen
  * lives on the screen; the Panel kept what does not (Ctrl with this key opens it).
  *
- * <p>When dragging, it snaps to the grid, the edges, the centre and the neighbours (Shift releases
- * the snapping). Nothing sits on top of anything: a move that would touch another element does not
- * happen, and with something touching, Done is locked and leaving goes back to what was there.
+ * <p>When dragging, it snaps to the grid, the edges, the centre and the neighbours. Nothing sits on
+ * top of anything unless the player holds Shift: then the element keeps snapping but stops bumping
+ * into the others, so it can be put over another one on purpose (and the elements that touch show
+ * in red while Shift is held). Without Shift, an element over another can still be pulled out to a
+ * free place.
  */
 final class HudEditor extends GuiScreen {
 
@@ -138,6 +140,9 @@ final class HudEditor extends GuiScreen {
 
         boolean open = card.isOpen();
         HudElement hover = open ? null : dragging != null ? dragging : pick(mx, my);
+        // Overlapping is allowed (with Shift), so it is shown only while Shift is held: a chosen
+        // overlap would otherwise stay red for good.
+        boolean showOverlaps = shift();
         for (HudElement e : HudRegistry.elements) {
             int[] b = HudRegistry.box(e);
             if (b[2] == 0) {
@@ -148,15 +153,16 @@ final class HudEditor extends GuiScreen {
             int bottom = b[1] + b[3];
             // Each element's frame, as a wire: the accent on the chosen one, the ink on the one
             // under the cursor.
+            boolean overlap = showOverlaps && overlaps.contains(e);
             int color =
-                    overlaps.contains(e)
+                    overlap
                             ? Theme.DANGER
                             : e == selected ? Theme.ACCENT : e == hover ? Theme.INK : 0x66E8E1F5;
             if (e == selected) {
                 Draw2D.rect(b[0], b[1], b[2], b[3], Theme.ACCENT_SOFT);
             }
             outline(b[0], b[1], r, bottom, color);
-            if (e == hover || e == selected || overlaps.contains(e)) {
+            if (e == hover || e == selected || overlap) {
                 String label = e.name() + (p.scale != 1.0F ? "  " + fmtScale(p.scale) : "");
                 int ly = b[1] >= 11 ? b[1] - 10 : bottom + 2;
                 // The name on a label: the design system's label over the field, to read over the
@@ -167,9 +173,7 @@ final class HudEditor extends GuiScreen {
                         label,
                         b[0] + 2,
                         ly,
-                        overlaps.contains(e)
-                                ? Theme.DANGER
-                                : e == selected ? Theme.GOLD : Theme.INK);
+                        overlap ? Theme.DANGER : e == selected ? Theme.GOLD : Theme.INK);
             }
         }
         // The bar and the card go in front of the elements' items (drawn with depth).
@@ -200,9 +204,7 @@ final class HudEditor extends GuiScreen {
                     + ": "
                     + I18n.format(HudRegistry.snap ? "gui.yes" : "gui.no"),
             null, // restore, drawn separately (it has an icon and a prompt)
-            overlaps.isEmpty()
-                    ? I18n.format("gui.done")
-                    : "§c" + I18n.format("steinloader.hud.overlap"),
+            I18n.format("gui.done"),
         };
         for (int i = 0; i < rows; i++) {
             boolean hover =
@@ -213,15 +215,7 @@ final class HudEditor extends GuiScreen {
                 }
                 OptionRows.restore(restoreAll, barX + 4, y, BAR_W - 8, BAR_ROW - 2, hover, 1.0F);
             } else {
-                Widgets.button(
-                        labels[i],
-                        barX + 4,
-                        y,
-                        BAR_W - 8,
-                        BAR_ROW - 2,
-                        hover,
-                        i == 4 && !overlaps.isEmpty(),
-                        1.0F);
+                Widgets.button(labels[i], barX + 4, y, BAR_W - 8, BAR_ROW - 2, hover, false, 1.0F);
             }
             barRows.add(new int[] {y, BAR_ROW - 2, i});
             y += BAR_ROW;
@@ -379,7 +373,7 @@ final class HudEditor extends GuiScreen {
         if (dragging == null || button != 0 || card.isOpen()) {
             return;
         }
-        move(dragging, mx - grabX, my - grabY, HudRegistry.snap && !shift());
+        move(dragging, mx - grabX, my - grabY, HudRegistry.snap, avoids());
     }
 
     @Override
@@ -389,11 +383,18 @@ final class HudEditor extends GuiScreen {
     }
 
     /**
-     * Moves the element's box to (left, top), with snapping, and saves through the anchor. Touching
-     * another element, it tries without snapping and on a single axis (slides along the neighbour);
-     * if nothing works, it stays where it is.
+     * Does a move have to keep off the others? Not with Shift held: the player overlaps on purpose.
      */
-    private void move(HudElement e, int left, int top, boolean snap) {
+    private static boolean avoids() {
+        return !shift();
+    }
+
+    /**
+     * Moves the element's box to (left, top), with snapping, and saves through the anchor. When it
+     * must keep off the others ({@code avoid}) and would touch one, it tries without snapping and
+     * on a single axis (slides along the neighbour); if nothing works, it stays where it is.
+     */
+    private void move(HudElement e, int left, int top, boolean snap, boolean avoid) {
         int width = this.width;
         int height = this.height;
         int[] b = HudRegistry.box(e);
@@ -414,7 +415,7 @@ final class HudEditor extends GuiScreen {
         for (int[] t : tries) {
             int l = HudLayout.clamp(t[0], m, width - b[2] - m);
             int tp = HudLayout.clamp(t[1], mv, height - b[3] - mv);
-            if (HudCollision.blocker(e, new int[] {l, tp, b[2], b[3]}, false) == null) {
+            if (!avoid || HudCollision.blocker(e, new int[] {l, tp, b[2], b[3]}, false) == null) {
                 HudLayout.store(
                         HudRegistry.placement(e), l, tp, b[2], b[3], width, height, HudGrid.MARGIN);
                 HudPersistence.touch();
@@ -493,7 +494,9 @@ final class HudEditor extends GuiScreen {
         if (b == null || b[2] == 0) {
             return;
         }
-        // Scale in steps of 0.1, keeping the box centre in place; if it touches another, no change.
+        // Scale in steps of 0.1, keeping the box centre in place; if it touches another (and must
+        // keep off them), no change.
+        boolean avoid = avoids();
         Placement p = HudRegistry.placement(e);
         float old = p.scale;
         int[] oldBox = b.clone();
@@ -507,7 +510,7 @@ final class HudEditor extends GuiScreen {
         int margin = HudGrid.MARGIN;
         int left = HudLayout.clamp(cx - b[2] / 2, margin, this.width - b[2] - margin);
         int top = HudLayout.clamp(cy - b[3] / 2, margin, this.height - b[3] - margin);
-        if (HudCollision.blocker(e, new int[] {left, top, b[2], b[3]}, false) != null) {
+        if (avoid && HudCollision.blocker(e, new int[] {left, top, b[2], b[3]}, false) != null) {
             p.scale = old;
             System.arraycopy(oldBox, 0, b, 0, 4);
             return;
@@ -540,7 +543,8 @@ final class HudEditor extends GuiScreen {
             int dy = key == KeyCodes.UP ? -step : key == KeyCodes.DOWN ? step : 0;
             if (dx != 0 || dy != 0) {
                 int[] b = HudRegistry.box(selected);
-                move(selected, b[0] + dx, b[1] + dy, false);
+                // Shift is the grid step here, so the arrows always keep off the others
+                move(selected, b[0] + dx, b[1] + dy, false, true);
                 return;
             }
         }
