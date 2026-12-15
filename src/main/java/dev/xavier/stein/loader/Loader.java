@@ -57,7 +57,7 @@ import java.util.Set;
  */
 public final class Loader extends LoaderHooks {
 
-    public static final String VERSION = "0.2.2";
+    public static final String VERSION = "0.2.3";
 
     /**
      * Minimum bridge version. The Loader uses what the bridge provides (the events, the Graphics,
