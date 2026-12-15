@@ -30,7 +30,7 @@ import java.util.function.Consumer;
 /**
  * Stein's Discord Rich Presence: the player's Discord profile shows that they play Stein, where
  * (menu, singleplayer, the server's address) and for how long, with a button to the project's
- * Discord. Off until the player turns it on, on the Discord page of the Loader menu.
+ * Discord. On by default; the player turns it off on the Discord page of the Loader menu.
  *
  * <p>The game's thread only works out what to show, once per change, and hands it over; a thread of
  * its own talks to the Discord app ({@link DiscordIpc}), so a missing or slow Discord never holds a
@@ -131,6 +131,7 @@ public final class RichPresence {
                                 () -> c.enabled,
                                 v -> {
                                     c.enabled = v;
+                                    c.chosen = true;
                                     save();
                                 })
                         .describe(Lang.tr("steinloader.discord.enabled.hint")));
@@ -152,6 +153,7 @@ public final class RichPresence {
                 () -> {
                     PresenceConfig d = new PresenceConfig();
                     c.enabled = d.enabled;
+                    c.chosen = d.chosen;
                     c.showServer = d.showServer;
                     c.showTime = d.showTime;
                     c.showMenu = d.showMenu;
