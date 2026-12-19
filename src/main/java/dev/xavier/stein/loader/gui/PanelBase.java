@@ -121,6 +121,12 @@ abstract class PanelBase extends GuiScreen {
     /** The text field being edited. */
     final TextEditor text = new TextEditor();
 
+    /** The search in the header (only with every page, not on a single mod's Panel). */
+    final PanelSearch search = new PanelSearch();
+
+    /** {@link #pageKey} of the search results: no page title can be it. */
+    static final String SEARCH_KEY = "\u0000search";
+
     /** Where each content row ended up in the drawn frame, for clicks. */
     final List<Row> rows = new ArrayList<>();
 
@@ -174,13 +180,57 @@ abstract class PanelBase extends GuiScreen {
         }
     }
 
+    /** The page shown: the search results while a query is typed, else the chosen one. */
     Page page() {
+        if (search.active()) {
+            return search.results();
+        }
         return selected >= 0 && selected < pages.size() ? pages.get(selected) : null;
     }
 
     String pageKey() {
+        if (search.active()) {
+            return SEARCH_KEY;
+        }
         Page p = page();
         return p == null ? "" : PanelState.title(p);
+    }
+
+    /** Is the search field shown (every page, more than one of them)? */
+    boolean hasSearch() {
+        return hasRail();
+    }
+
+    /**
+     * The search's query changed: the content starts from the top, with no field or slider of the
+     * previous content still taken.
+     */
+    void searchChanged() {
+        scroll = 0;
+        text.blur();
+        slider.focus(null);
+    }
+
+    /**
+     * From a group of the search results to where it lives: the query is emptied and the mod's page
+     * opens with that section open and at the top.
+     */
+    void searchJump(String group) {
+        PanelSearch.Origin o = search.origin(group);
+        search.clear();
+        search.focus(false);
+        searchChanged();
+        if (o == null || o.page() >= pages.size()) {
+            return;
+        }
+        selected = o.page();
+        lastPage = PanelState.title(pages.get(selected));
+        if (o.section() != null) {
+            Set<String> open = open();
+            open.clear();
+            open.add(o.section());
+            reveal = o.section();
+        }
     }
 
     /**
@@ -189,6 +239,9 @@ abstract class PanelBase extends GuiScreen {
      * touched it does not know they open.
      */
     Set<String> open() {
+        if (search.active()) {
+            return search.sections(); // every group of the results open
+        }
         String key = pageKey();
         Set<String> open = openByPage.get(key);
         if (open == null) {

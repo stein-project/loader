@@ -9,6 +9,7 @@
 package dev.xavier.stein.loader.gui;
 
 import dev.xavier.stein.loader.Loader;
+import dev.xavier.stein.loader.api.Keys;
 import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Page;
 import dev.xavier.stein.loader.api.spi.PanelEntry;
@@ -166,6 +167,17 @@ public final class PanelScreen extends PanelDrawing {
             this.mc.displayGuiScreen(parent);
             return;
         }
+        if (hasSearch() && search.over(mx, my)) {
+            if (search.overClear(mx, my)) {
+                search.clear();
+                searchChanged();
+            }
+            search.focus(true);
+            text.blur();
+            Ui.click();
+            return;
+        }
+        search.focus(false); // the query stays; the keys go back to the page
         if (only == null && mx < cardX + RAIL_W) {
             if (inRail(mx, my)) {
                 railClick(mx, my);
@@ -199,7 +211,12 @@ public final class PanelScreen extends PanelDrawing {
             if (my < r[0] || my >= r[0] + r[1]) {
                 continue;
             }
-            if (i != selected && i < pages.size()) {
+            if ((i != selected || search.active()) && i < pages.size()) {
+                if (search.active()) {
+                    // A page of the rail during a search: the search ends there.
+                    search.clear();
+                    searchChanged();
+                }
                 scrollByPage.put(pageKey(), scroll);
                 selected = i;
                 lastPage = PanelState.title(pages.get(i));
@@ -215,6 +232,12 @@ public final class PanelScreen extends PanelDrawing {
         List<PanelEntry> all = PanelState.entries(page);
         switch (r.kind) {
             case SECTION -> {
+                if (search.active()) {
+                    // A group of the results: to the mod's page, on that section.
+                    searchJump(r.section);
+                    Ui.click();
+                    return;
+                }
                 PanelEntry head = sectionEntry(all, r.section);
                 if (head != null
                         && head.sectionOn != null
@@ -403,6 +426,9 @@ public final class PanelScreen extends PanelDrawing {
         if (KeyLabels.keyPressed(page(), key)) {
             return;
         }
+        if (searchKey(c, key)) {
+            return;
+        }
         if (key == Keyboard.KEY_ESCAPE) {
             if (editing()
                     != null) { // Esc with a field open releases the field; only the second closes
@@ -425,6 +451,38 @@ public final class PanelScreen extends PanelDrawing {
             return;
         }
         text.keyEdit(t, c, key);
+    }
+
+    /**
+     * The search's keys: Ctrl+F takes the field; with it taken, the typing goes there and Esc
+     * empties it (a second Esc leaves it). Esc with a query and the field left also empties it
+     * first, so the Panel only closes from its own pages. True when the key was used.
+     */
+    private boolean searchKey(char c, int key) {
+        if (!hasSearch()) {
+            return false;
+        }
+        if (key == Keys.KEY_F && isCtrlKeyDown() && editing() == null) {
+            search.focus(true);
+            text.blur();
+            return true;
+        }
+        if (key == Keyboard.KEY_ESCAPE && (search.isFocused() || search.active())) {
+            if (search.active()) {
+                search.clear();
+                searchChanged();
+            } else {
+                search.focus(false);
+            }
+            return true;
+        }
+        if (!search.isFocused()) {
+            return false;
+        }
+        if (search.key(c, key, pages)) {
+            searchChanged();
+        }
+        return true;
     }
 
     /** Arrows and page keys scroll the list (with no field open). True if the key was one. */
