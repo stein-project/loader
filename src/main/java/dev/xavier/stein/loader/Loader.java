@@ -543,7 +543,15 @@ public final class Loader extends LoaderHooks {
         GpuInfo.write(Minecraft.getMinecraft().mcDataDir);
         // GameStopping: a single shutdown hook (thread) for every listener; each mod used to add
         // its own.
-        Runtime.getRuntime().addShutdownHook(new Thread(BUS::gameStopping, "stein-mods-shutdown"));
+        // The HUD layout's change still due is saved after them, with the game already stopped.
+        Runtime.getRuntime()
+                .addShutdownHook(
+                        new Thread(
+                                () -> {
+                                    BUS.gameStopping();
+                                    HudGrid.saveDue();
+                                },
+                                "stein-mods-shutdown"));
         // Stein's font in the mods' HUD (the option has already been read from the configuration).
         try {
             GameText.install();

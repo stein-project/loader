@@ -81,6 +81,18 @@ public final class HudGrid {
 
     private HudGrid() {}
 
+    /**
+     * The game is closing: a layout change made in the last second (the autosave waits one) is
+     * saved instead of lost.
+     */
+    public static void saveDue() {
+        try {
+            HudPersistence.saveDue();
+        } catch (RuntimeException e) {
+            Log.error("loader", "HUD layout not saved on exit", e);
+        }
+    }
+
     /** In the Loader's afterStartGame, before the mods: file, key and the game HUD's parts. */
     public static void start() {
         if (started) {

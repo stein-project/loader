@@ -10,6 +10,9 @@ package dev.xavier.stein.loader.api;
 import dev.xavier.stein.loader.api.spi.Host;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A mod's settings in a JSON file, {@code config/<file>.json} in the game folder — the load and
@@ -32,7 +35,7 @@ import java.io.File;
  *   <li><b>Saves without corrupting</b>: writes to a temporary file and swaps it in at once; a
  *       crash midway does not leave half a JSON.
  *   <li>{@link #saveSoon} merges several changes (each keystroke in a text field) into a single
- *       save, one second later.
+ *       save, one second later; a save still due when the game closes is written on the way out.
  * </ul>
  */
 @Experimental(since = "0.1.16")
@@ -42,7 +45,19 @@ public final class ModConfig<T> {
     private final Class<T> type;
     private final Log log;
     private T value;
-    private boolean pending;
+    private volatile boolean pending;
+
+    /**
+     * Configs with a {@link #saveSoon} still due. A game closed within that second (the window's X,
+     * Alt+F4, the Quit button) used to lose the last change of every mod that did not save on its
+     * own in GameStopping: they are written by a single shutdown hook.
+     */
+    private static final Set<ModConfig<?>> DUE = ConcurrentHashMap.newKeySet();
+
+    static {
+        Runtime.getRuntime()
+                .addShutdownHook(new Thread(ModConfig::saveDue, "stein-config-shutdown"));
+    }
 
     private ModConfig(String name, Class<T> type) {
         this.name = name;
@@ -80,8 +95,9 @@ public final class ModConfig<T> {
     }
 
     /** Saves now. */
-    public void save() {
+    public synchronized void save() {
         pending = false;
+        DUE.remove(this);
         try {
             Host.INSTANCE.writeJson(file(), value, type);
         } catch (Exception e) {
@@ -95,6 +111,7 @@ public final class ModConfig<T> {
             return;
         }
         pending = true;
+        DUE.add(this);
         Tasks.later(
                 20,
                 () -> {
@@ -102,6 +119,15 @@ public final class ModConfig<T> {
                         save();
                     }
                 });
+    }
+
+    /** On the way out: the saves still due. */
+    private static void saveDue() {
+        for (ModConfig<?> c : new ArrayList<>(DUE)) {
+            if (c.pending) {
+                c.save();
+            }
+        }
     }
 
     private T defaults() {
