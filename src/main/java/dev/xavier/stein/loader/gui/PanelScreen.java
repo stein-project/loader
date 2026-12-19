@@ -138,6 +138,7 @@ public final class PanelScreen extends PanelDrawing {
     @Override
     public void onGuiClosed() {
         scrollByPage.put(pageKey(), scroll);
+        slider.focus(null);
     }
 
     // ---- input ----
@@ -150,6 +151,9 @@ public final class PanelScreen extends PanelDrawing {
             Ui.click();
             return;
         }
+        // Any click lets go of the slider the wheel was moving; a click on a slider takes it again
+        // (clickOption).
+        slider.focus(null);
         // Outside the card closes: that is what one expects of a window in the middle of the
         // screen.
         if (mx < cardX || mx >= cardX + cardW || my < cardY || my >= cardY + cardH) {
@@ -290,6 +294,7 @@ public final class PanelScreen extends PanelDrawing {
             boolean back =
                     button == 1 || OptionRows.backArrow(o, listX + INSET, listW - INSET * 2, mx);
             PanelState.click(o, !back);
+            slider.focus(o); // a slider clicked on its name also takes the wheel
         }
         Ui.click();
     }
@@ -361,13 +366,16 @@ public final class PanelScreen extends PanelDrawing {
         }
         if (wheel != 0 && !wheelSlider(wheel)) {
             scroll = Math.max(0, Math.min(maxScroll(), scroll + (wheel > 0 ? -24 : 24)));
+            // Scrolling lets go of the clicked slider: passing under the mouse on the way, it would
+            // take the rest of the turn and change its value.
+            slider.focus(null);
         }
     }
 
     /**
-     * The wheel over a slider's row moves it one step (up raises it) instead of scrolling the list:
-     * a narrow track has fewer pixels than some sliders have values, so dragging alone skipped many
-     * of them. True when it did.
+     * The wheel over the slider clicked last moves it one step (up raises it) instead of scrolling
+     * the list: a narrow track has fewer pixels than some sliders have values, so dragging alone
+     * skipped many of them. Any other slider lets the list scroll by. True when it moved one.
      */
     private boolean wheelSlider(int wheel) {
         Page page = page();
@@ -380,7 +388,8 @@ public final class PanelScreen extends PanelDrawing {
             if (r.kind != Kind.OPTION || my < r.y || my >= r.y + r.h) {
                 continue;
             }
-            if (PanelState.entries(page).get(r.index).option instanceof Option.Slider s) {
+            if (PanelState.entries(page).get(r.index).option instanceof Option.Slider s
+                    && slider.isFocused(s)) {
                 PanelState.click(s, wheel > 0);
                 return true;
             }

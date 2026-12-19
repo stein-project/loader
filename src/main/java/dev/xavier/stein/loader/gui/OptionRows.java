@@ -124,7 +124,7 @@ public final class OptionRows {
                 y + h / 2.0F,
                 Widgets.TRACK_W,
                 PanelState.fraction(s),
-                overTrack,
+                overTrack || focused == s,
                 sliding == s,
                 alpha,
                 delta);
@@ -383,6 +383,12 @@ public final class OptionRows {
      * its knob is highlighted.
      */
     public static Option.Slider sliding;
+
+    /**
+     * The Option.Slider the mouse wheel moves (the one clicked last, see {@link SliderDrag}): its
+     * knob stays raised, as under the cursor, so it shows which one the wheel will change.
+     */
+    public static Option.Slider focused;
 
     /**
      * The "Restore defaults": icon and name, discreet. The first click asks (the {@link

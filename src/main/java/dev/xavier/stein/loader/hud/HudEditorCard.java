@@ -86,6 +86,7 @@ final class HudEditorCard {
         element = null;
         listing = false;
         optionRows = new ArrayList<>();
+        slider.focus(null);
     }
 
     /** Draws the card on a screen of this size. */
@@ -168,6 +169,8 @@ final class HudEditorCard {
      * options from the list, or null.
      */
     HudElement click(int mx, int my, int button) {
+        // Any click lets go of the slider the wheel was moving; a click on a slider takes it again.
+        slider.focus(null);
         int[] box = rows.isEmpty() ? null : rows.get(rows.size() - 1);
         if (box == null || box[2] != -1) {
             return null;
@@ -209,6 +212,7 @@ final class HudEditorCard {
                 }
                 boolean back = button == 1 || OptionRows.backArrow(o, x + 10, w - 20, mx);
                 PanelState.click(o, !back);
+                slider.focus(o); // a slider clicked on its name also takes the wheel
                 changedOptions();
             }
             return null;
@@ -229,8 +233,8 @@ final class HudEditorCard {
     }
 
     /**
-     * The wheel over a slider's row on the open card moves it one step (up raises it); true when it
-     * did, false to let the card scroll.
+     * The wheel over the slider clicked last on the open card moves it one step (up raises it);
+     * true when it did, false to let the card scroll (over any other slider too).
      */
     boolean wheelSlider(int mx, int my, int wheel) {
         int[] box = rows.isEmpty() ? null : rows.get(rows.size() - 1);
@@ -242,7 +246,7 @@ final class HudEditorCard {
             if (my < r[0] || my >= r[0] + r[1]) {
                 continue;
             }
-            if (optionRows.get(r[2]) instanceof Option.Slider s) {
+            if (optionRows.get(r[2]) instanceof Option.Slider s && slider.isFocused(s)) {
                 PanelState.click(s, wheel > 0);
                 changedOptions();
                 return true;
@@ -254,6 +258,7 @@ final class HudEditorCard {
 
     /** The mouse wheel scrolls the card. */
     void scroll(int wheel) {
+        slider.focus(null); // the clicked slider would take the turn when it passed under the mouse
         scroll = Math.max(0, scroll + (wheel > 0 ? -20 : 20));
     }
 
