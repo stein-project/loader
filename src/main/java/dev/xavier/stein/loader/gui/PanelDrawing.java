@@ -99,8 +99,9 @@ abstract class PanelDrawing extends PanelBase {
                 only != null && page != null
                         ? PanelState.title(page)
                         : I18n.format("steinloader.panel.title");
+        int searchW = hasSearch() ? PanelSearch.width(cardW) + 12 : 0;
         Ui.title(
-                Ui.trim(title, cardW - 90),
+                Ui.trim(title, cardW - 90 - searchW),
                 cardX + PAD + 22,
                 cardY + 11,
                 Theme.TITLE,
@@ -114,6 +115,9 @@ abstract class PanelDrawing extends PanelBase {
             Ui.circle(cx, cy, 9.0F, SURFACE_HOVER);
         }
         Icons.close(cx, cy, 9.0F, hover ? Theme.INK : Theme.MUTED);
+        if (hasSearch()) {
+            search.draw(cx - 16, cy - PanelSearch.H / 2, searchW - 12, mx, my, p);
+        }
     }
 
     /**
@@ -135,7 +139,7 @@ abstract class PanelDrawing extends PanelBase {
         for (int i = 0; i < pages.size(); i++) {
             int top = y + i * RAIL_ROW;
             railRows.add(new int[] {top, RAIL_ROW - 2});
-            boolean on = i == selected;
+            boolean on = i == selected && !search.active();
             boolean hover =
                     inside
                             && mx >= cardX + 6
@@ -167,7 +171,9 @@ abstract class PanelDrawing extends PanelBase {
                         ? target
                         : Ui.towards(
                                 railMark, target, Math.abs(railMark - target) * 12 + 60, delta);
-        Draw2D.rect(cardX + 6, railMark - railScroll, 1.5F, RAIL_ROW - 2, Ui.alpha(ACCENT, p));
+        if (!search.active()) { // the results are no page of the rail
+            Draw2D.rect(cardX + 6, railMark - railScroll, 1.5F, RAIL_ROW - 2, Ui.alpha(ACCENT, p));
+        }
         Ui.unclip();
         railBar(p);
     }
@@ -205,6 +211,17 @@ abstract class PanelDrawing extends PanelBase {
         rows.clear();
         Page page = page();
         if (page == null) {
+            return;
+        }
+        if (search.active() && PanelState.isEmpty(page)) {
+            String none = search.none();
+            Ui.text(
+                    Ui.trim(none, listW - 20),
+                    listX + Math.max(0, (listW - Ui.width(none)) / 2),
+                    listY + 24,
+                    Ui.alpha(Theme.MUTED, p));
+            contentH = 0;
+            scroll = 0;
             return;
         }
         Ui.clip(listX, listY, listW + 6, listH);
@@ -272,7 +289,8 @@ abstract class PanelDrawing extends PanelBase {
         int bodyH = 0;
         int shown = 0;
         int advanced = 0;
-        boolean more = moreShown.contains(pageKey() + "|" + section);
+        // The search shows every option that matched, the advanced ones too.
+        boolean more = search.active() || moreShown.contains(pageKey() + "|" + section);
         for (int i = from; i < to; i++) {
             PanelEntry e = all.get(i);
             if (e.option != null && !PanelState.isVisible(e.option)) {
@@ -291,7 +309,10 @@ abstract class PanelDrawing extends PanelBase {
             // the title, and no height. Asked every frame, so it follows the options live.
             return y;
         }
-        int moreH = advanced > 0 || (more && hasAdvanced(all, from, to)) ? ROW : 0;
+        int moreH =
+                !search.active() && (advanced > 0 || (more && hasAdvanced(all, from, to)))
+                        ? ROW
+                        : 0;
         int headH = section == null ? 0 : TITLE_H;
         int full = headH + Math.round((bodyH + moreH + (shown > 0 ? 6 : 0)) * growth);
         if (y + full < listY - 8 || y > listY + listH + 8) { // out of view: only takes up the space
