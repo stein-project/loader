@@ -354,7 +354,7 @@ public final class HudGrid {
             if (s != 1.0F) {
                 GlStateManager.scale(s, s, 1.0F);
             }
-            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            entryState();
             LoaderRender.INSTANCE.nextSession();
             try {
                 e.draw(p.anchorX == 2, partialTicks);
@@ -378,6 +378,23 @@ public final class HudGrid {
         } finally {
             HudText.exit(gameFont);
         }
+    }
+
+    /**
+     * The state the game's HUD gives each of its parts, set before every element: blending on with
+     * the usual function, the alpha test, texturing and white. The game's parts count on it (the
+     * hotbar's frame is drawn without turning blending on, so its translucent slots came out opaque
+     * when the element before it, or the background, had turned blending off), and an element no
+     * longer inherits what the previous one left.
+     */
+    private static void entryState() {
+        GlStateManager.enableTexture2D();
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(
+                GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+        GlStateManager.enableAlpha();
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     /** Default HUD state after drawing (items leave lighting and normal enabled). */
