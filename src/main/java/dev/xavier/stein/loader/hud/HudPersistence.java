@@ -62,6 +62,13 @@ final class HudPersistence {
      * sample, larger than what shows up in game) and so never saved anything. Now it always saves:
      * the red in the editor warns, and warning is enough.
      */
+    /** On the way out: a change still waiting for its second is saved now. */
+    static void saveDue() {
+        if (dirty) {
+            save();
+        }
+    }
+
     static void autosave() {
         if (!dirty || System.nanoTime() - changedAt < 1_000_000_000L) {
             return;
