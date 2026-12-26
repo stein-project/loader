@@ -14,8 +14,6 @@ import dev.xavier.stein.loader.api.event.spi.EventBus;
 import dev.xavier.stein.loader.draw.LoaderDraw;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.FileResourcePack;
-import net.minecraft.client.resources.FolderResourcePack;
 import net.minecraft.client.resources.IResourcePack;
 
 import java.io.File;
@@ -183,10 +181,7 @@ final class ModLoading {
         try {
             List<IResourcePack> packs = Minecraft.getMinecraft().defaultResourcePacks;
             for (File file : files) {
-                packs.add(
-                        file.isDirectory()
-                                ? new FolderResourcePack(file)
-                                : new FileResourcePack(file));
+                packs.add(ModResources.pack(file));
             }
         } catch (RuntimeException | LinkageError e) {
             Log.info("loader", "mod resource packs: " + e);
