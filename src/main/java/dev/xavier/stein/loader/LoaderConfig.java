@@ -116,6 +116,10 @@ final class LoaderConfig {
                         SteinLog.enable(t, e.getAsBoolean());
                     }
                 }
+                JsonElement jfr = topics.get("jfr");
+                if (jfr != null && jfr.isJsonPrimitive() && jfr.getAsBoolean()) {
+                    Diagnostics.setRecording(true);
+                }
             }
             if (list != null && list.isJsonArray()) {
                 for (JsonElement e : list.getAsJsonArray()) {
@@ -148,6 +152,9 @@ final class LoaderConfig {
         JsonObject topics = new JsonObject();
         for (SteinLog.Topic t : SteinLog.Topic.values()) {
             topics.addProperty(t.key, SteinLog.on(t));
+        }
+        if (Diagnostics.available()) {
+            topics.addProperty("jfr", Diagnostics.wanted());
         }
         root.add("registro", topics);
         JsonObject font = new JsonObject();

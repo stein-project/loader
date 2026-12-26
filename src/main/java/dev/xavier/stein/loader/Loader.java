@@ -284,6 +284,15 @@ public final class Loader extends LoaderHooks {
     }
 
     /**
+     * The diagnostic flight recording (Log tab): starts or stops at once, with the game running,
+     * and the choice is stored so the next session records from the start too.
+     */
+    public void setRecording(boolean on) {
+        Diagnostics.setRecording(on);
+        config.save();
+    }
+
+    /**
      * Stein's font in the mods' HUD (Appearance tab of the menu). Disabled, the HUD goes back to
      * Minecraft's font. Applies immediately, and the choice is stored.
      */
