@@ -10,6 +10,7 @@ package dev.xavier.stein.loader.gui;
 
 import dev.xavier.stein.bridge.SteinBridge;
 import dev.xavier.stein.bridge.core.SteinLog;
+import dev.xavier.stein.loader.Diagnostics;
 import dev.xavier.stein.loader.Loader;
 import dev.xavier.stein.loader.ModInfo;
 import dev.xavier.stein.loader.ModView;
@@ -49,6 +50,8 @@ public final class LoaderScreen extends GuiScreen {
     private static final int TOGGLE = 1;
     private static final int CONFIG = 2;
     private static final int OPEN_LOG_DIR = 3;
+    private static final int SAVE_RECORDING = 5;
+    private static final int MAKE_REPORT = 6;
     private static final int LOG = 1;
     private static final int LOOK = 2;
     private static final int ABOUT = 3;
@@ -102,6 +105,8 @@ public final class LoaderScreen extends GuiScreen {
     private PillButton toggle;
     private PillButton config;
     private PillButton openLogDir;
+    private PillButton saveRecording;
+    private PillButton makeReport;
 
     // Geometry of the current frame: the panel slides.
     private int px;
@@ -139,15 +144,23 @@ public final class LoaderScreen extends GuiScreen {
         config = new PillButton(CONFIG, 0, 0, bw, 18, I18n.format("steinloader.button.config"));
         openLogDir =
                 new PillButton(
-                        OPEN_LOG_DIR,
+                        OPEN_LOG_DIR, 0, 0, logButtonW(), 18, I18n.format("steinloader.log.open"));
+        saveRecording =
+                new PillButton(
+                        SAVE_RECORDING,
                         0,
                         0,
-                        Math.max(80, Math.min(140, pw - 20)),
+                        logButtonW(),
                         18,
-                        I18n.format("steinloader.log.open"));
+                        I18n.format("steinloader.log.saveRecording"));
+        makeReport =
+                new PillButton(
+                        MAKE_REPORT, 0, 0, logButtonW(), 18, I18n.format("steinloader.log.report"));
         this.buttonList.add(toggle);
         this.buttonList.add(config);
         this.buttonList.add(openLogDir);
+        this.buttonList.add(saveRecording);
+        this.buttonList.add(makeReport);
         if (openedAt == 0L) {
             openedAt = Ui.now();
         }
@@ -487,15 +500,29 @@ public final class LoaderScreen extends GuiScreen {
                     Theme.INK);
             knob("log|" + topics[i].key, x + w - 18, y + 1, SteinLog.on(topics[i]), false);
         }
-        int y = TOP + topics.length * LOG_ROW + 6;
+        int rows = topics.length;
+        if (Diagnostics.available()) {
+            int y = TOP + rows * LOG_ROW;
+            if (overLogKnob(rows, mx, my)) {
+                Ui.rect(x - 2, y - 3, x + w + 2, y + 13, Widgets.SURFACE_HOVER);
+            }
+            Ui.text(Ui.trim(I18n.format("steinloader.log.jfr"), w - 24), x, y, Theme.INK);
+            knob("log|jfr", x + w - 18, y + 1, Diagnostics.recording(), false);
+            rows++;
+        }
+        int y = TOP + rows * LOG_ROW + 6;
         File f = SteinLog.file();
         if (f != null) {
-            y = logLine(f.getName(), x, y, w, Theme.INK);
+            // one line (name and size), so the diagnostics' message fits under it in a small window
             String lines = I18n.format("steinloader.log.lines", SteinLog.written());
             if (SteinLog.dropped() > 0) {
                 lines += "  §c" + I18n.format("steinloader.log.dropped", SteinLog.dropped());
             }
-            logLine(lines, x, y, w, Theme.MUTED);
+            y = logLine(f.getName() + "  §7" + lines, x, y, w, Theme.INK);
+        }
+        String said = Diagnostics.messageKey();
+        if (said != null) {
+            logLine(I18n.format(said, Diagnostics.messageArg()), x, y + 2, w, Theme.GOLD);
         }
     }
 
@@ -527,6 +554,11 @@ public final class LoaderScreen extends GuiScreen {
     private boolean overLookKnob(int i, int mx, int my) {
         int y = TOP + 18 + i * LOOK_ROW;
         return page == LOOK && my >= y - 3 && my < y + 23 && mx >= px + 10 && mx < px + pw - 10;
+    }
+
+    /** The Log tab's three buttons share the panel's width. */
+    private int logButtonW() {
+        return Math.max(60, Math.min(140, (pw - 28) / 3));
     }
 
     /** Height of a switch row on the Log tab. */
@@ -611,9 +643,19 @@ public final class LoaderScreen extends GuiScreen {
         toggle.visible = show;
         config.visible = show;
         openLogDir.visible = page == LOG;
+        saveRecording.visible = page == LOG && Diagnostics.available();
+        makeReport.visible = page == LOG && Diagnostics.canReport();
         if (openLogDir.visible) {
-            openLogDir.xPosition = px + 10;
-            openLogDir.yPosition = TOP + listH - 22;
+            // the Log tab's buttons in a row at its foot: folder, save the recording, report
+            int bx = px + 10;
+            for (PillButton b : new PillButton[] {openLogDir, saveRecording, makeReport}) {
+                if (b.visible) {
+                    b.xPosition = bx;
+                    b.yPosition = TOP + listH - 22;
+                    bx += logButtonW() + 4;
+                }
+            }
+            saveRecording.enabled = Diagnostics.recording();
         }
         if (!show) {
             return;
@@ -698,6 +740,11 @@ public final class LoaderScreen extends GuiScreen {
                         return;
                     }
                 }
+                if (Diagnostics.available() && overLogKnob(topics.length, mx, my)) {
+                    loader.setRecording(!Diagnostics.recording());
+                    Ui.click();
+                    return;
+                }
             }
             if (page == 0 && updateY >= 0 && mx >= dx && mx < dx + dw) {
                 if (my >= updateY && my < updateY + 12) {
@@ -730,6 +777,14 @@ public final class LoaderScreen extends GuiScreen {
         ModInfo m = selected();
         if (b.id == OPEN_LOG_DIR) {
             openDir(SteinLog.dir());
+            return;
+        }
+        if (b.id == SAVE_RECORDING) {
+            Diagnostics.saveRecording();
+            return;
+        }
+        if (b.id == MAKE_REPORT) {
+            Diagnostics.report(LoaderScreen::openDir);
             return;
         }
         if (b.id == TOGGLE) {
